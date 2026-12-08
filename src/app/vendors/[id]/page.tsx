@@ -9,7 +9,7 @@ import VendorProfileDetailView from '@/components/VendorProfileDetailView';
 import { useAuth } from '@/contexts/AuthContext';
 import { getDocument, getDocuments, addDocument, updateDocument } from '@/lib/db';
 import { createNotification } from '@/lib/notifications';
-import { sendEmail } from '@/lib/email';
+import { notifyMessageEmail } from '@/lib/email';
 import { renderContactEmail } from '@/lib/email-template';
 import { getClientFullData, getClientEvent } from '@/lib/client-helpers';
 import { toast } from 'sonner';
@@ -190,13 +190,7 @@ export default function VendorProfilePage() {
         message: form.message.trim().slice(0, 100),
         link: '/espace-prestataire/messages',
       });
-      if (vendor.email) {
-        sendEmail({
-          to: vendor.email,
-          subject: `Nouveau message de ${coupleName}`,
-          html: renderContactEmail({ vendorName: vendor.name || 'Prestataire', clientName: coupleName, message: form.message.trim(), replyEmail: user.email || undefined }),
-        });
-      }
+      notifyMessageEmail(convId, form.message.trim());
       toast.success('Message envoyé');
     } catch {
       toast.error('Impossible d\'envoyer le message');
@@ -259,13 +253,7 @@ export default function VendorProfilePage() {
       message: message.trim().slice(0, 100),
       link: '/espace-prestataire/messages',
     });
-    if (targetVendor?.email) {
-      sendEmail({
-        to: targetVendor.email,
-        subject: `Nouveau message de ${coupleName}`,
-        html: renderContactEmail({ vendorName: targetVendor.name || 'Prestataire', clientName: coupleName, message: message.trim(), replyEmail: user.email || undefined }),
-      });
-    }
+    notifyMessageEmail(convId, message.trim());
   };
 
   const handleContactSimilar = async (vendors: any[], message: string) => {

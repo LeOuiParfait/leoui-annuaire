@@ -7,6 +7,7 @@ import { useClientData } from '@/contexts/ClientDataContext';
 import { addDocument, getDocuments, updateDocument, getDocument } from '@/lib/db';
 import { Send, Paperclip, Camera, Search, Store, ChevronLeft, ChevronRight, X, FileText, Image as ImageIcon, Loader2, Check } from 'lucide-react';
 import { toast } from 'sonner';
+import { notifyMessageEmail } from '@/lib/email';
 import { uploadFile } from '@/lib/storage';
 import LinkifyText from '@/components/LinkifyText';
 
@@ -209,6 +210,7 @@ export default function MessagesPage() {
         last_message_at: new Date().toISOString(),
         [recipientField]: currentUnread + 1,
       });
+      notifyMessageEmail(selected.id, content || lastLabel);
       setMessages(prev => [...prev, msg]);
       setNewMessage('');
       setPendingFiles([]);

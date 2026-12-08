@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
       text: `${name} <${email}>, ${subject || 'Question générale'}\n\n${message}`,
     });
 
-    void sendEmailServer({
+    await sendEmailServer({
       to: email,
       subject: 'Nous avons bien reçu votre message',
       html: renderSupportReceivedEmail({ name, subject: subject || 'Question générale', category: 'Contact', message }),

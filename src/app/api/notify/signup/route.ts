@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     const allowed = await consumeRateLimit(adminDb, `signup_alert_${decoded.uid}`, Date.now(), { limit: 1, windowMs: 24 * 3600_000 });
     const to = getAdminEmail();
     if (allowed && to) {
-      void sendEmailServer({
+      await sendEmailServer({
         to,
         subject: `Nouvelle inscription couple : ${decoded.name || decoded.email || decoded.uid}`,
         html: renderAdminAlertEmail({

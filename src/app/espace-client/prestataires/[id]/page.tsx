@@ -7,7 +7,7 @@ import { useClientData } from '@/contexts/ClientDataContext';
 import VendorProfileDetailView from '@/components/VendorProfileDetailView';
 import { getDocument, getDocuments, addDocument, incrementDocumentFields, updateDocument, deleteDocument } from '@/lib/db';
 import { createNotification } from '@/lib/notifications';
-import { sendEmail } from '@/lib/email';
+import { sendEmail, notifyMessageEmail } from '@/lib/email';
 import { renderContactEmail, renderNewReviewEmail } from '@/lib/email-template';
 import { toast } from 'sonner';
 import { Image as ImageIcon, UserCheck, UserPlus } from 'lucide-react';
@@ -272,13 +272,7 @@ export default function ClientVendorProfilePage({ params }: { params: { id: stri
       message: message.trim().slice(0, 100),
       link: '/espace-prestataire/messages',
     });
-    if (targetVendor?.email) {
-      sendEmail({
-        to: targetVendor.email,
-        subject: `Nouveau message de ${senderName}`,
-        html: renderContactEmail({ vendorName: targetVendor.name || 'Prestataire', clientName: senderName, message: message.trim(), replyEmail: user?.email || undefined }),
-      });
-    }
+    notifyMessageEmail(convId, message.trim());
   };
 
   const handleContact = async (form: { name: string; email: string; phone: string; message: string }) => {

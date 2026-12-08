@@ -22,7 +22,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     const message = await svc.reply(params.id, staff, body);
     const { ticket } = await svc.getThread(params.id, staff);
     if (ticket.requester_email) {
-      void sendEmailServer({
+      await sendEmailServer({
         to: ticket.requester_email,
         subject: `Re: ${ticket.subject}`,
         html: renderSupportReplyEmail({ name: ticket.requester_name, subject: ticket.subject, reply: message.body }),

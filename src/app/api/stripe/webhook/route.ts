@@ -149,7 +149,7 @@ export async function POST(req: Request) {
         const contact = await getVendorContact(uid);
         if (contact.email) {
           const planName = session.metadata?.planId || (sub.items?.data?.[0]?.price?.nickname) || 'Premium';
-          sendEmailServer({
+          await sendEmailServer({
             to: contact.email,
             subject: 'Votre abonnement LeOui.net est actif',
             html: renderSubscriptionConfirmedEmail({ name: contact.name || 'Prestataire', planName, provider: 'Stripe' }),
@@ -195,7 +195,7 @@ export async function POST(req: Request) {
         if (resolvedUid) {
           const contact = await getVendorContact(resolvedUid);
           if (contact.email) {
-            sendEmailServer({
+            await sendEmailServer({
               to: contact.email,
               subject: 'Votre abonnement LeOui.net a été résilié',
               html: renderSubscriptionCanceledEmail({ name: contact.name || 'Prestataire' }),
@@ -304,7 +304,7 @@ export async function POST(req: Request) {
           }, { merge: true });
           const contact = await getVendorContact(vendorDocId);
           if (contact.email) {
-            sendEmailServer({
+            await sendEmailServer({
               to: contact.email,
               subject: 'Un paiement LeOui.net a échoué',
               html: renderPaymentFailedEmail({ name: contact.name || 'Prestataire' }),

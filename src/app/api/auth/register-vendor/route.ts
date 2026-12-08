@@ -66,7 +66,7 @@ export async function POST(req: Request) {
     const customToken = await adminAuth.createCustomToken(uid, { role: 'vendor' });
 
     // Email de bienvenue au prestataire (non-bloquant)
-    sendEmailServer({
+    await sendEmailServer({
       to: email,
       subject: 'Bienvenue sur LeOui.net, votre espace prestataire est prêt',
       html: renderWelcomeVendorEmail({ name, businessName }),
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
     // Alerte admin : nouvelle inscription pro
     const adminEmail = getAdminEmail();
     if (adminEmail) {
-      sendEmailServer({
+      await sendEmailServer({
         to: adminEmail,
         subject: `Nouveau prestataire inscrit : ${businessName || name}`,
         html: renderAdminAlertEmail({

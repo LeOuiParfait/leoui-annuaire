@@ -92,7 +92,7 @@ export async function POST(req: Request) {
       // Email de confirmation d'abonnement
       const contact = await getVendorContact(vendorDocId);
       if (contact.email) {
-        sendEmailServer({
+        await sendEmailServer({
           to: contact.email,
           subject: 'Votre abonnement LeOui.net est actif',
           html: renderSubscriptionConfirmedEmail({ name: contact.name || 'Prestataire', planName: tier, provider: 'PayPal' }),
@@ -132,7 +132,7 @@ export async function POST(req: Request) {
       // Email de résiliation
       const contact = await getVendorContact(vendorDocId);
       if (contact.email) {
-        sendEmailServer({
+        await sendEmailServer({
           to: contact.email,
           subject: 'Votre abonnement LeOui.net a été résilié',
           html: renderSubscriptionCanceledEmail({ name: contact.name || 'Prestataire' }),
@@ -165,7 +165,7 @@ export async function POST(req: Request) {
       // Email d'échec de paiement
       const contact = await getVendorContact(vendorDocId);
       if (contact.email) {
-        sendEmailServer({
+        await sendEmailServer({
           to: contact.email,
           subject: 'Un paiement LeOui.net a échoué',
           html: renderPaymentFailedEmail({ name: contact.name || 'Prestataire' }),

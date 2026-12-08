@@ -25,3 +25,22 @@ export async function sendEmail(params: {
     return false;
   }
 }
+
+/**
+ * Notifie par e-mail le destinataire d'un message de messagerie.
+ * L'adresse est résolue côté serveur à partir de la conversation. Non-bloquant.
+ */
+export async function notifyMessageEmail(conversationId: string, message: string): Promise<boolean> {
+  try {
+    const token = await auth.currentUser?.getIdToken();
+    if (!token || !conversationId) return false;
+    const res = await fetch('/api/notify/message', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ conversationId, message }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

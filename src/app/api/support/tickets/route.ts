@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
 
     const adminEmail = getAdminEmail();
     if (adminEmail) {
-      void sendEmailServer({
+      await sendEmailServer({
         to: adminEmail,
         subject: `[Support LeOui.net · ${CATEGORY_LABELS[ticket.category]}] ${staffNotice}`,
         html: renderSupportStaffAlertEmail({
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       });
     }
     if (ticket.requester_email) {
-      void sendEmailServer({
+      await sendEmailServer({
         to: ticket.requester_email,
         subject: `Votre demande a bien été reçue : ${ticket.subject}`,
         html: renderSupportReceivedEmail({

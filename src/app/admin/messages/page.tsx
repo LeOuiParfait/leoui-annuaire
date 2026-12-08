@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { addDocument, getDocuments, updateDocument } from '@/lib/db';
 import { MessageSquare, Send, Paperclip, Search } from 'lucide-react';
 import { toast } from 'sonner';
+import { notifyMessageEmail } from '@/lib/email';
 import { uploadFile } from '@/lib/storage';
 
 interface Conversation {
@@ -107,6 +108,7 @@ export default function AdminMessagesPage() {
         last_message_at: new Date(),
         unread_count_client: 1,
       });
+      notifyMessageEmail(selectedConv.id, content);
       await fetchMessages(selectedConv);
     } catch {
       toast.error("Impossible d'envoyer le message");

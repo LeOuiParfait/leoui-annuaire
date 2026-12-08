@@ -48,11 +48,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: 'Envoi d’email indisponible' }, { status: 503 });
     }
 
-    // Journal minimal pour retrouver l'origine d'un abus.
-    adminDb
-      .collection('email_log')
-      .add({ uid: decoded.uid, to, subject: subject.trim(), at: new Date().toISOString() })
-      .catch(() => {});
 
     return NextResponse.json({ ok: true, success: true });
   } catch (e) {

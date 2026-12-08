@@ -1,5 +1,13 @@
+import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+
+export const metadata: Metadata = pageMeta({
+  title: 'Politique de confidentialité',
+  description: 'Comment LeOui.net collecte, utilise et protège vos données personnelles.',
+  path: '/privacy',
+});
 
 export default function PrivacyPage() {
   return (

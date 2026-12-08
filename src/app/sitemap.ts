@@ -1,0 +1,71 @@
+import type { MetadataRoute } from 'next';
+import { adminDb } from '@/lib/firebase-admin';
+import { SITE_URL } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
+
+const STATIC: { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' }[] = [
+  { path: '/', priority: 1, changeFrequency: 'daily' },
+  { path: '/vendors', priority: 0.9, changeFrequency: 'daily' },
+  { path: '/market', priority: 0.8, changeFrequency: 'daily' },
+  { path: '/market/annonces', priority: 0.8, changeFrequency: 'daily' },
+  { path: '/inspiration', priority: 0.7, changeFrequency: 'weekly' },
+  { path: '/guide', priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/bon-plan', priority: 0.6, changeFrequency: 'weekly' },
+  { path: '/planifier-votre-mariage', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/planifier-votre-mariage/expertise', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/planifier-votre-mariage/jour-j', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/planifier-votre-mariage/vision', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/planifier-votre-mariage/espace', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/vendors/join', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/about', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/contact', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/privacy', priority: 0.2, changeFrequency: 'monthly' },
+  { path: '/terms', priority: 0.2, changeFrequency: 'monthly' },
+];
+
+async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await fn();
+  } catch {
+    return fallback;
+  }
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+
+  const [vendors, articles, listings] = await Promise.all([
+    safe(async () => (await adminDb.collection('vendors').limit(2000).get()).docs, [] as any[]),
+    safe(async () => (await adminDb.collection('articles').where('status', '==', 'published').get()).docs, [] as any[]),
+    safe(async () => (await adminDb.collection('market_listings').where('status', '==', 'active').limit(2000).get()).docs, [] as any[]),
+  ]);
+
+  const dated = (v?: string) => (v && !isNaN(Date.parse(v)) ? new Date(v) : now);
+
+  return [
+    ...STATIC.map((s) => ({ url: `${SITE_URL}${s.path}`, lastModified: now, changeFrequency: s.changeFrequency, priority: s.priority })),
+    ...vendors
+      .filter((d) => (d.data() as any)?.name && (d.data() as any)?.status !== 'inactive')
+      .map((d) => ({
+        url: `${SITE_URL}/vendors/${d.id}`,
+        lastModified: dated((d.data() as any).updated_at),
+        changeFrequency: 'weekly' as const,
+        priority: 0.7,
+      })),
+    ...articles.map((d) => ({
+      url: `${SITE_URL}/inspiration/${d.id}`,
+      lastModified: dated((d.data() as any).updated_at || (d.data() as any).published_at),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+    ...listings
+      .filter((d) => (d.data() as any)?.slug)
+      .map((d) => ({
+        url: `${SITE_URL}/market/produit/${(d.data() as any).slug}`,
+        lastModified: dated((d.data() as any).updated_at),
+        changeFrequency: 'weekly' as const,
+        priority: 0.5,
+      })),
+  ];
+}

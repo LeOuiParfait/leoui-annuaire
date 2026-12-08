@@ -1,15 +1,10 @@
-import PageLoader from '@/components/loaders/PageLoader';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { DM_Sans, Cormorant_Garamond } from 'next/font/google';
 import './globals.css';
-import nextDynamic from 'next/dynamic';
+import Providers from '@/components/Providers';
+import { SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, absoluteUrl, jsonLd } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
-
-const Providers = nextDynamic(() => import('@/components/Providers'), {
-  ssr: false,
-  loading: () => <PageLoader variant="toast" fullscreen />,
-});
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -26,19 +21,83 @@ const cormorant = Cormorant_Garamond({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  themeColor: '#e11d48',
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
-  title: 'LeOui.net, Organisez votre mariage avec élégance',
-  description: 'La plateforme premium pour organiser votre mariage de rêve en France. Découvrez les meilleurs prestataires et lieux de réception.',
-  keywords: ['mariage', 'wedding', 'france', 'prestataire mariage', 'organisation mariage'],
-  icons: {
-    icon: '/favicon.svg',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'LeOui.net, organisez votre mariage avec élégance',
+    template: '%s | LeOui.net',
+  },
+  description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'mariage',
+    'organisation mariage',
+    'prestataires mariage',
+    'photographe mariage',
+    'traiteur mariage',
+    'lieu de réception mariage',
+    'DJ mariage',
+    'fleuriste mariage',
+    'wedding planner',
+    'planning jour J',
+    'budget mariage',
+    'France',
+  ],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  alternates: { canonical: '/' },
+  formatDetection: { telephone: false, email: false, address: false },
+  icons: { icon: '/favicon.svg' },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
   },
   openGraph: {
-    title: 'LeOui.net, Organisez votre mariage avec élégance',
-    description: 'La plateforme premium pour organiser votre mariage de rêve en France',
+    title: 'LeOui.net, organisez votre mariage avec élégance',
+    description: DEFAULT_DESCRIPTION,
+    url: '/',
+    siteName: SITE_NAME,
+    locale: 'fr_FR',
     type: 'website',
+    images: [{ url: DEFAULT_OG_IMAGE, alt: 'LeOui.net, la plateforme du mariage' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'LeOui.net, organisez votre mariage avec élégance',
+    description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
 };
+
+const siteJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: absoluteUrl('/favicon.svg'),
+    description: DEFAULT_DESCRIPTION,
+    areaServed: 'FR',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: 'fr-FR',
+    publisher: { '@id': `${SITE_URL}/#organization` },
+  },
+];
 
 export default function RootLayout({
   children,
@@ -48,6 +107,7 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`${dmSans.variable} ${cormorant.variable}`}>
       <body className="font-sans antialiased bg-white text-charcoal-900">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(siteJsonLd) }} />
         <Providers>
           {children}
         </Providers>

@@ -1,5 +1,13 @@
+import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+
+export const metadata: Metadata = pageMeta({
+  title: "Conditions générales d'utilisation",
+  description: "Conditions générales d'utilisation de la plateforme LeOui.net.",
+  path: '/terms',
+});
 
 export default function TermsPage() {
   return (

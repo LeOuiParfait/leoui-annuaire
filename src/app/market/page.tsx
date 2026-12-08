@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -37,6 +39,12 @@ function StatsRow() {
     </div>
   );
 }
+
+export const metadata: Metadata = pageMeta({
+  title: 'LeOui Market : marketplace du mariage entre particuliers',
+  description: 'Achetez et vendez décoration, accessoires et tenues de mariage entre particuliers, avec paiement sécurisé par un prestataire de paiement.',
+  path: '/market',
+});
 
 export default function MarketHomePage() {
   return (

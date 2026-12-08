@@ -1,5 +1,25 @@
+const PRIVATE = [
+  '/admin/:path*',
+  '/espace-client/:path*',
+  '/espace-prestataire/:path*',
+  '/dashboard/:path*',
+  '/app/:path*',
+  '/avis/:path*',
+  '/livre-or/:path*',
+  '/planning-jour-j/:path*',
+  '/playlist/:path*',
+  '/loaders',
+  '/market/connexion',
+  '/market/inscription',
+  '/market/deposer-une-annonce',
+  '/market/modifier-annonce/:path*',
+  '/market/achat/:path*',
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+  compress: true,
   images: {
     remotePatterns: [
       {
@@ -11,6 +31,21 @@ const nextConfig = {
         hostname: 'images.unsplash.com',
       },
     ],
+  },
+  async headers() {
+    return [
+      ...PRIVATE.map((source) => ({
+        source,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+    ];
   },
 };
 

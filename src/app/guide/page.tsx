@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -48,6 +50,12 @@ const CHECKLIST = [
   { timing: '6 mois avant', items: ['Confirmer tous les prestataires', 'Choisir le fleuriste', 'Organiser la musique', 'Réserver les hébergements'] },
   { timing: '1 mois avant', items: ['Confirmer les plans de table', 'Derniers essayages', 'Briefer tous les prestataires', 'Préparer les derniers règlements'] },
 ];
+
+export const metadata: Metadata = pageMeta({
+  title: 'Le guide du mariage parfait',
+  description: 'De la date à la lune de miel, toutes les étapes pour organiser un mariage inoubliable : budget, prestataires, planning et jour J.',
+  path: '/guide',
+});
 
 export default function GuidePage() {
   return (

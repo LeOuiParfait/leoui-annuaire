@@ -186,7 +186,7 @@ export default function JourJPage() {
                 Commencer mon projet <ArrowRight className="w-4 h-4" />
               </Link>
               <Link 
-                href="/vendors" 
+                href="/prestataires-mariage" 
                 className="inline-flex items-center justify-center gap-2 border border-stone-300 hover:border-stone-400 text-stone-700 font-medium px-8 py-4 transition-colors"
               >
                 Explorer les prestataires <ArrowRight className="w-4 h-4" />

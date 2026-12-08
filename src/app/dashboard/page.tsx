@@ -293,7 +293,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-3">
-                    <Link href="/vendors" className="btn-primary flex items-center space-x-2 text-body-sm py-2.5">
+                    <Link href="/prestataires-mariage" className="btn-primary flex items-center space-x-2 text-body-sm py-2.5">
                       <span>Trouver un prestataire</span>
                       <ArrowRight className="w-4 h-4" />
                     </Link>
@@ -345,7 +345,7 @@ export default function DashboardPage() {
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <h1 className="font-display text-display-md text-charcoal-900">Mes prestataires</h1>
-                  <Link href="/vendors" className="btn-primary text-body-sm py-2.5 flex items-center space-x-2">
+                  <Link href="/prestataires-mariage" className="btn-primary text-body-sm py-2.5 flex items-center space-x-2">
                     <span>Chercher</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>

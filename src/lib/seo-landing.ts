@@ -1,6 +1,7 @@
 import { cache } from 'react';
-import { adminDb } from '@/lib/firebase-admin';
-import { VENDOR_CATEGORIES, categoryMatchValues } from '@/lib/vendor-categories';
+import { loadPublicVendors } from '@/lib/public-vendors';
+import { categoryMatchValues } from '@/lib/vendor-categories';
+import { slugify, CATEGORY_SLUGS, categoryFromSlug } from '@/lib/vendor-slugs';
 
 export interface LandingVendor {
   id: string;
@@ -15,28 +16,15 @@ export interface LandingVendor {
   description: string;
 }
 
-export const slugify = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' et ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+export { slugify, CATEGORY_SLUGS, categoryFromSlug };
 
-export const cityOf = (location: string) => (location || '').split(/[,(\-/]/)[0].trim();
-
-export const CATEGORY_SLUGS = VENDOR_CATEGORIES.map((c) => ({ name: c as string, slug: slugify(c) }));
-
-export const categoryFromSlug = (slug: string) => CATEGORY_SLUGS.find((c) => c.slug === slug)?.name ?? null;
+export const cityOf = (location: string) => (location || '').split(/[,(/]|\s-\s/)[0].trim();
 
 export const loadLandingVendors = cache(async (): Promise<LandingVendor[]> => {
   try {
-    const snap = await adminDb.collection('vendors').limit(1000).get();
-    return snap.docs
-      .map((d) => ({ ...(d.data() as any), id: d.id }))
-      .filter((v) => v?.name && v?.status !== 'inactive')
-      .map((v) => ({
+    const { vendors } = await loadPublicVendors();
+    return vendors
+      .map((v: any) => ({
         id: String(v.id),
         name: String(v.name),
         category: String(v.category || ''),
@@ -44,7 +32,7 @@ export const loadLandingVendors = cache(async (): Promise<LandingVendor[]> => {
         city: cityOf(String(v.location || '')),
         rating: Number(v.rating || 0),
         reviewCount: Number(v.reviewCount || 0),
-        imageUrl: (Array.isArray(v.images) && v.images[0]) || v.imageUrl || v.photo || '',
+        imageUrl: v.imageUrl || '',
         startingPrice: String(v.startingPrice || ''),
         description: String(v.description || ''),
       }))

@@ -8,7 +8,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: 'Explorer',
     links: [
-      { href: '/vendors', label: 'Prestataires' },
+      { href: '/prestataires-mariage', label: 'Prestataires' },
       { href: '/market', label: 'Marketplace' },
       { href: '/bon-plan', label: 'Bon plans' },
       { href: '/inspiration', label: 'Inspiration' },

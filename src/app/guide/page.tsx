@@ -137,7 +137,7 @@ export default function GuidePage() {
       <section className="py-16 bg-rose-600 text-center px-6">
         <h2 className="font-display text-display-sm text-white mb-4" style={{ fontWeight: 300 }}>Trouvez vos prestataires idéaux</h2>
         <p className="text-body-md text-white/60 mb-8">Des professionnels d'exception pour chaque étape de votre mariage.</p>
-        <Link href="/vendors" className="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-8 py-3 rounded-xl transition-colors inline-block">
+        <Link href="/prestataires-mariage" className="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-8 py-3 rounded-xl transition-colors inline-block">
           Explorer les prestataires
         </Link>
       </section>

@@ -114,7 +114,7 @@ export default function AboutPage() {
         <h2 className="font-display text-display-sm text-white mb-4" style={{ fontWeight: 300 }}>Prêts à commencer ?</h2>
         <p className="text-body-md text-white/60 mb-8">Trouvez les prestataires idéaux pour votre mariage dès aujourd'hui.</p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link href="/vendors" className="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-8 py-3 rounded-xl transition-colors">
+          <Link href="/prestataires-mariage" className="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-8 py-3 rounded-xl transition-colors">
             Découvrir les prestataires
           </Link>
           <Link href="/contact" className="border border-white/30 text-white hover:bg-white/10 font-semibold px-8 py-3 rounded-xl transition-colors">

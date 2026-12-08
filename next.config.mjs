@@ -18,6 +18,7 @@ const PRIVATE = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
   compress: true,
   images: {
@@ -31,6 +32,9 @@ const nextConfig = {
         hostname: 'images.unsplash.com',
       },
     ],
+  },
+  async redirects() {
+    return [{ source: '/vendors', destination: '/prestataires-mariage', permanent: true }];
   },
   async headers() {
     return [

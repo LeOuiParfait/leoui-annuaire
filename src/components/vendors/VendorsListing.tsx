@@ -2,7 +2,7 @@
 
 import PageLoader from '@/components/loaders/PageLoader';
 import { VendorSkeletonList } from '@/components/loaders/VendorCardSkeleton';
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import Header from '@/components/Header';
@@ -15,6 +15,7 @@ import CategoryPicker from '@/components/CategoryPicker';
 import VendorSearchAutocomplete from '@/components/VendorSearchAutocomplete';
 import CityAutocompleteInput, { LocationSuggestion } from '@/components/CityAutocompleteInput';
 import TitleDecoration from '@/components/market/TitleDecoration';
+import { LISTING_BASE, categoryHref } from '@/lib/vendor-slugs';
 
 const bounceXKeyframes = `
 @keyframes bounce-x {
@@ -55,9 +56,46 @@ async function resolveAreaCities(type: 'department' | 'region', code: string): P
   return Array.from(names);
 }
 
-function VendorsPageContent() {
+export interface VendorsListingProps {
+  /** Catégorie imposée par l'URL (page /prestataires-mariage/[categorie]). */
+  initialCategory?: string;
+  /** Ville imposée par l'URL (page /prestataires-mariage/[categorie]/[ville]). */
+  initialCity?: string;
+  /** Prestataires chargés côté serveur : visibles par les moteurs de recherche, évite un aller-retour réseau. */
+  initialVendors?: any[];
+  /** Contenu serveur affiché sous la liste (FAQ, maillage interne). */
+  belowContent?: ReactNode;
+}
+
+const titleWithDecoration = (category: string) => {
+  const words = category.split(' ');
+  const idx = words.findIndex((w) => /^mariage$/i.test(w));
+  if (idx === -1) {
+    return (
+      <>
+        {category} de{' '}
+        <span className="relative inline-block">
+          mariage
+          <TitleDecoration />
+        </span>
+      </>
+    );
+  }
+  return (
+    <>
+      {words.slice(0, idx).join(' ')}{idx > 0 ? ' ' : ''}
+      <span className="relative inline-block">
+        {words[idx]}
+        <TitleDecoration />
+      </span>
+      {words.length > idx + 1 ? ` ${words.slice(idx + 1).join(' ')}` : ''}
+    </>
+  );
+};
+
+function VendorsListingContent({ initialCategory, initialCity, initialVendors, belowContent }: VendorsListingProps) {
   const searchParams = useSearchParams();
-  const catFromUrl = searchParams.get('cat');
+  const catFromUrl = initialCategory || searchParams.get('cat');
   const [selectedCategory, setSelectedCategory] = useState(catFromUrl || 'Tous');
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
   const [priceFilters, setPriceFilters] = useState<string[]>([]);
@@ -66,11 +104,11 @@ function VendorsPageContent() {
   const [hasAward, setHasAward] = useState(false);
   const [sortBy, setSortBy] = useState('recommandés');
   const [searchQuery, setSearchQuery] = useState('');
-  const [allVendors, setAllVendors] = useState<any[]>([]);
-  const [vendorsLoading, setVendorsLoading] = useState(true);
+  const [allVendors, setAllVendors] = useState<any[]>(initialVendors ?? []);
+  const [vendorsLoading, setVendorsLoading] = useState(!initialVendors);
   const [currentPage, setCurrentPage] = useState(1);
   const [ratingFilter, setRatingFilter] = useState<number | null>(null);
-  const [cityFilter, setCityFilter] = useState('');
+  const [cityFilter, setCityFilter] = useState(initialCity || '');
   const [selectedLocation, setSelectedLocation] = useState<LocationSuggestion | null>(null);
   const [areaCities, setAreaCities] = useState<Set<string>>(new Set());
   const [areaLoading, setAreaLoading] = useState(false);
@@ -94,6 +132,7 @@ function VendorsPageContent() {
     setServiceFilters(prev => prev.includes(v) ? prev.filter(x => x !== v) : [...prev, v]);
 
   useEffect(() => {
+    if (initialVendors) return;
     const minDelay = new Promise((r) => setTimeout(r, 700));
     fetch('/api/public/vendors')
       .then(async (r) => {
@@ -108,11 +147,12 @@ function VendorsPageContent() {
 
   // Update selected category when URL changes
   useEffect(() => {
+    if (initialCategory) return;
     const cat = searchParams.get('cat');
     if (cat) {
       setSelectedCategory(cat);
     }
-  }, [searchParams]);
+  }, [searchParams, initialCategory]);
 
   // Update city / region filter when URL changes
   useEffect(() => {
@@ -121,6 +161,8 @@ function VendorsPageContent() {
     const locCode = searchParams.get('locCode') || '';
     if (city) {
       setCityFilter(city);
+    } else if (initialCity) {
+      return;
     }
     if (locType && locCode && locType !== 'city') {
       const labelSuffix = locType === 'department' ? 'département' : 'région';
@@ -154,7 +196,7 @@ function VendorsPageContent() {
 
   // Update search query when URL changes
   useEffect(() => {
-    const q = searchParams.get('q');
+    const q = searchParams.get('q') || searchParams.get('search');
     if (q) {
       setSearchQuery(q);
     }
@@ -247,7 +289,25 @@ function VendorsPageContent() {
             <div className="flex items-center gap-2 text-body-sm text-white/60 mb-4">
               <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
               <span>/</span>
-              <span className="text-white/90">{selectedCategory === 'Tous' ? 'Tous les prestataires' : selectedCategory}</span>
+              {selectedCategory === 'Tous' ? (
+                <span className="text-white/90">Tous les prestataires</span>
+              ) : (
+                <>
+                  <Link href={LISTING_BASE} className="hover:text-white transition-colors">Prestataires</Link>
+                  <span>/</span>
+                  {initialCity ? (
+                    <Link href={categoryHref(selectedCategory)} className="hover:text-white transition-colors">{selectedCategory}</Link>
+                  ) : (
+                    <span className="text-white/90">{selectedCategory}</span>
+                  )}
+                  {initialCity && (
+                    <>
+                      <span>/</span>
+                      <span className="text-white/90">{initialCity}</span>
+                    </>
+                  )}
+                </>
+              )}
             </div>
             <h1 className="font-serif text-white mb-3" style={{ fontSize: 'clamp(2rem, 3.8vw, 3.2rem)', fontWeight: 400, lineHeight: 1.15 }}>
               {selectedCategory === 'Tous' ? (
@@ -260,11 +320,8 @@ function VendorsPageContent() {
                 </>
               ) : (
                 <>
-                  {selectedCategory} de{' '}
-                  <span className="relative inline-block">
-                    mariage
-                    <TitleDecoration />
-                  </span>
+                  {titleWithDecoration(selectedCategory)}
+                  {initialCity ? ` à ${initialCity}` : ''}
                 </>
               )}
             </h1>
@@ -314,9 +371,10 @@ function VendorsPageContent() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center gap-2 overflow-x-auto py-3">
             {['Tous', ...VENDOR_CATEGORIES].map(cat => (
-              <button
+              <Link
                 key={cat}
-                onClick={() => { setSelectedCategory(cat); setCurrentPage(1); }}
+                href={cat === 'Tous' ? LISTING_BASE : categoryHref(cat)}
+                scroll={false}
                 className={`px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-all flex-shrink-0 rounded-full ${
                   selectedCategory === cat
                     ? 'bg-rose-600 text-white'
@@ -324,7 +382,7 @@ function VendorsPageContent() {
                 }`}
               >
                 {cat}
-              </button>
+              </Link>
             ))}
           </div>
         </div>
@@ -655,20 +713,22 @@ function VendorsPageContent() {
         </div>
       </div>
 
+      {belowContent}
+
       <Footer />
     </div>
   );
 }
 
 // Wrapper component with Suspense
-export default function VendorsPage() {
+export default function VendorsListing(props: VendorsListingProps) {
   return (
     <Suspense fallback={
       <div className="min-h-screen bg-white flex items-center justify-center">
         <PageLoader variant="toast" className="!py-8" />
       </div>
     }>
-      <VendorsPageContent />
+      <VendorsListingContent {...props} />
     </Suspense>
   );
 }

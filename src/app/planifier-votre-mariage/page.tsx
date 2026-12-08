@@ -273,7 +273,7 @@ export default function WeddingPlannerPageV1() {
                   <p className="text-xs text-white/70 leading-relaxed mb-3">
                     Accédez à notre réseau exclusif de professionnels sélectionnés avec soin.
                   </p>
-                  <Link href="/vendors" className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-rose-300 transition-colors">
+                  <Link href="/prestataires-mariage" className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-rose-300 transition-colors">
                     Découvrir <ArrowUpRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -420,7 +420,7 @@ export default function WeddingPlannerPageV1() {
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link 
-                href="/vendors" 
+                href="/prestataires-mariage" 
                 className="inline-flex items-center justify-center gap-2 border border-stone-300 hover:border-stone-400 text-stone-700 font-medium px-8 py-4 transition-colors"
               >
                 Explorer les prestataires

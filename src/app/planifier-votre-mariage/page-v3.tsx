@@ -267,7 +267,7 @@ export default function WeddingPlannerPage() {
             <Link href="/signup" className="inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-8 py-3.5 rounded-xl transition-colors text-sm">
               Créer mon espace couple gratuit <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link href="/vendors" className="inline-flex items-center justify-center gap-2 border border-charcoal-200 hover:bg-charcoal-50 text-charcoal-700 font-medium px-8 py-3.5 rounded-xl transition-colors text-sm">
+            <Link href="/prestataires-mariage" className="inline-flex items-center justify-center gap-2 border border-charcoal-200 hover:bg-charcoal-50 text-charcoal-700 font-medium px-8 py-3.5 rounded-xl transition-colors text-sm">
               Parcourir les prestataires
             </Link>
           </div>

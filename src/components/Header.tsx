@@ -37,7 +37,7 @@ export default function Header() {
 
   const navLinks = [
     { href: '/',                label: 'Accueil' },
-    { href: '/vendors',         label: 'Prestataires' },
+    { href: '/prestataires-mariage',         label: 'Prestataires' },
     { href: '/market',          label: 'Marketplace' },
     { href: '/bon-plan',        label: 'Bon plans' },
     { href: '/inspiration',     label: 'Inspiration' },

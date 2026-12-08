@@ -104,7 +104,7 @@ export default function VendorProfilePage() {
       <Header />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-32 text-center">
         <p className="font-serif text-2xl text-charcoal-600">Prestataire introuvable</p>
-        <Link href="/vendors" className="mt-4 inline-block text-rose-600 hover:underline">Retour</Link>
+        <Link href="/prestataires-mariage" className="mt-4 inline-block text-rose-600 hover:underline">Retour</Link>
       </div>
     </div>
   );
@@ -284,7 +284,7 @@ export default function VendorProfilePage() {
         promotions={promotions}
         similarVendors={similarVendors}
         homeHref="/"
-        vendorsIndexHref="/vendors"
+        vendorsIndexHref="/prestataires-mariage"
         similarHrefBase="/vendors"
         onSubmitContact={handleContact}
         onContactSimilar={handleContactSimilar}

@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 const STATIC: { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' }[] = [
   { path: '/', priority: 1, changeFrequency: 'daily' },
-  { path: '/vendors', priority: 0.9, changeFrequency: 'daily' },
+  { path: '/prestataires-mariage', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/market', priority: 0.8, changeFrequency: 'daily' },
   { path: '/market/annonces', priority: 0.8, changeFrequency: 'daily' },
   { path: '/inspiration', priority: 0.7, changeFrequency: 'weekly' },

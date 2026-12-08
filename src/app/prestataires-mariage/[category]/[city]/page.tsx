@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import LandingView from '@/components/seo/LandingView';
+import VendorsListing from '@/components/vendors/VendorsListing';
+import SeoExtras from '@/components/seo/SeoExtras';
 import { absoluteUrl, jsonLd, pageMeta } from '@/lib/seo';
-import { categoryFromSlug, citiesOf, loadLandingVendors, slugify, vendorsForCategory } from '@/lib/seo-landing';
+import { categoryFaq } from '@/lib/seo-faq';
+import { citiesOf, loadLandingVendors, vendorsForCategory } from '@/lib/seo-landing';
+import { loadPublicVendors } from '@/lib/public-vendors';
+import { LISTING_BASE, categoryFromSlug, slugify } from '@/lib/vendor-slugs';
+import { categoryMatchValues } from '@/lib/vendor-categories';
 
 async function resolve(categorySlug: string, citySlug: string) {
   const category = categoryFromSlug(categorySlug);
@@ -21,16 +26,24 @@ export async function generateMetadata({ params }: { params: { category: string;
   const base = pageMeta({
     title: `${r.category} à ${r.cityName} : prestataires et tarifs`,
     description: `${r.vendors.length > 1 ? `${r.vendors.length} prestataires` : 'Prestataires'} ${r.category.toLowerCase()} à ${r.cityName} : avis de couples, photos, tarifs et devis gratuit sur LeOui.net.`,
-    path: `/prestataires-mariage/${params.category}/${params.city}`,
+    path: `${LISTING_BASE}/${params.category}/${params.city}`,
   });
   return r.vendors.length === 0 ? { ...base, robots: { index: false, follow: true } } : base;
 }
 
-export default async function CityLanding({ params }: { params: { category: string; city: string } }) {
+export default async function CityPage({ params }: { params: { category: string; city: string } }) {
   const r = await resolve(params.category, params.city);
   if (!r) notFound();
-  const { category, vendors, cityName, otherCities } = r;
-  const path = `/prestataires-mariage/${params.category}/${params.city}`;
+  const { category, vendors: inCity, cityName, otherCities } = r;
+  const path = `${LISTING_BASE}/${params.category}/${params.city}`;
+
+  let vendors: any[] | undefined;
+  try {
+    const values = categoryMatchValues(category).map((c) => c.toLowerCase());
+    vendors = (await loadPublicVendors()).vendors.filter((v: any) => values.some((c) => String(v.category).toLowerCase().includes(c)));
+  } catch {
+    vendors = undefined;
+  }
 
   const ld = {
     '@context': 'https://schema.org',
@@ -39,29 +52,30 @@ export default async function CityLanding({ params }: { params: { category: stri
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Accueil', item: absoluteUrl('/') },
-          { '@type': 'ListItem', position: 2, name: category, item: absoluteUrl(`/prestataires-mariage/${params.category}`) },
+          { '@type': 'ListItem', position: 2, name: category, item: absoluteUrl(`${LISTING_BASE}/${params.category}`) },
           { '@type': 'ListItem', position: 3, name: cityName, item: absoluteUrl(path) },
         ],
       },
       {
         '@type': 'ItemList',
         name: `${category} à ${cityName}`,
-        itemListElement: vendors.slice(0, 30).map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(`/vendors/${v.id}`), name: v.name })),
+        itemListElement: inCity.slice(0, 30).map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(`/vendors/${v.id}`), name: v.name })),
       },
     ],
   };
 
+  const groups = [
+    { title: `${category} dans d'autres villes`, links: otherCities.map((c) => ({ label: `${category} à ${c.name}`, href: `${LISTING_BASE}/${params.category}/${c.slug}` })) },
+  ];
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
-      <LandingView
-        h1={`${category} à ${cityName}`}
-        intro={`Trouvez votre prestataire ${category.toLowerCase()} à ${cityName} et ses environs. Photos, avis de couples et tarifs : comparez, puis demandez un devis gratuit sur LeOui.net.`}
-        vendors={vendors}
-        breadcrumb={[{ name: 'Accueil', href: '/' }, { name: category, href: `/prestataires-mariage/${params.category}` }, { name: cityName }]}
-        linksTitle={`${category} dans d'autres villes`}
-        links={otherCities.map((c) => ({ label: `${category} à ${c.name}`, href: `/prestataires-mariage/${params.category}/${c.slug}` }))}
-        emptyText={`Aucun prestataire ${category.toLowerCase()} n'est encore référencé à ${cityName}.`}
+      <VendorsListing
+        initialCategory={category}
+        initialCity={cityName}
+        initialVendors={vendors}
+        belowContent={<SeoExtras faqTitle={`${category} à ${cityName} : vos questions`} faq={categoryFaq(category, inCity, cityName)} groups={groups} />}
       />
     </>
   );

@@ -115,7 +115,7 @@ export default function EspaceClientPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && searchQuery.trim()) {
-                  router.push(`/vendors?search=${encodeURIComponent(searchQuery.trim())}`);
+                  router.push(`/prestataires-mariage?q=${encodeURIComponent(searchQuery.trim())}`);
                 }
               }}
               placeholder="Rechercher…"

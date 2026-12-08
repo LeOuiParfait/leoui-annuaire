@@ -226,7 +226,7 @@ export default function AvisPublicPage() {
         <Header />
         <div className="max-w-2xl mx-auto px-4 py-20 text-center">
           <p className="font-serif text-2xl text-charcoal-600">Prestataire introuvable</p>
-          <Link href="/vendors" className="mt-4 inline-block text-rose-600 hover:underline">Voir les prestataires</Link>
+          <Link href="/prestataires-mariage" className="mt-4 inline-block text-rose-600 hover:underline">Voir les prestataires</Link>
         </div>
       </div>
     );

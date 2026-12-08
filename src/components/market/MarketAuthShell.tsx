@@ -46,15 +46,17 @@ export default function MarketAuthShell({
         </div>
       </aside>
 
-      <main className="flex-1 flex flex-col justify-center px-6 sm:px-10 lg:px-14 py-10">
-        <div className="lg:hidden mb-8 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="w-7 h-7 border border-rose-600 flex items-center justify-center">
-              <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-600" />
+      <main className="flex-1 flex flex-col lg:justify-center px-6 sm:px-10 lg:px-14 py-10">
+        <div className="lg:hidden relative -mx-6 sm:-mx-10 -mt-10 mb-8 h-44 overflow-hidden">
+          <img src="/mariage%20(4).jpg" alt="" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/25" />
+          <Link href="/" className="absolute bottom-4 left-5 flex items-center gap-2.5">
+            <span className="w-7 h-7 border border-white/50 flex items-center justify-center">
+              <Heart className="w-3.5 h-3.5 text-white fill-white" />
             </span>
-            <span className="font-serif text-xl text-charcoal-900">LeOui.net</span>
+            <span className="font-serif text-[1.3rem] tracking-wide text-white">LeOui.net</span>
           </Link>
-          <Link href="/occasions-mariage" className="label-xs text-charcoal-500 hover:text-rose-600">
+          <Link href="/occasions-mariage" className="absolute bottom-4 right-5 label-xs text-white/80 hover:text-white">
             Market
           </Link>
         </div>

@@ -131,7 +131,7 @@ export default function ResetPasswordPage() {
       </div>
 
       {/* RIGHT — form panel */}
-      <div className="flex-1 flex flex-col justify-center px-6 sm:px-10 lg:px-14 py-10 bg-white overflow-y-auto">
+      <div className="flex-1 flex flex-col lg:justify-center px-6 sm:px-10 lg:px-14 py-10 bg-white overflow-y-auto">
         <div className="lg:hidden relative -mx-6 sm:-mx-10 -mt-10 mb-8 h-44 overflow-hidden">
           <img
             src="https://images.pexels.com/photos/32795181/pexels-photo-32795181.jpeg"

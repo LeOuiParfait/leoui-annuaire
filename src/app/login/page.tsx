@@ -126,12 +126,20 @@ export default function LoginPage() {
 
       {/* RIGHT — form panel */}
       <div className="flex-1 flex flex-col justify-center px-6 sm:px-10 lg:px-14 py-10 bg-white overflow-y-auto">
-        {/* Mobile logo */}
-        <div className="lg:hidden mb-8 flex items-center gap-3">
-          <div className="w-9 h-9 bg-rose-50 flex items-center justify-center">
-            <Heart className="w-5 h-5 text-rose-600 fill-rose-200" />
-          </div>
-          <span className="font-display text-xl text-charcoal-900">LeOui.net</span>
+        {/* Mobile photo banner */}
+        <div className="lg:hidden relative -mx-6 sm:-mx-10 -mt-10 mb-8 h-44 overflow-hidden">
+          <img
+            src="https://images.pexels.com/photos/32795181/pexels-photo-32795181.jpeg"
+            alt="Mariage"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 overlay-full" />
+          <Link href="/" className="absolute bottom-4 left-5 flex items-center gap-2.5">
+            <div className="w-7 h-7 border border-white/50 flex items-center justify-center">
+              <Heart className="w-3.5 h-3.5 text-white fill-white" />
+            </div>
+            <span className="font-serif text-[1.3rem] tracking-wide text-white">LeOui.net</span>
+          </Link>
         </div>
 
         <div className="max-w-md w-full mx-auto">
@@ -176,12 +184,6 @@ export default function LoginPage() {
             <div>
               <div className="flex justify-between items-center mb-1.5">
                 <label className="block text-xs font-medium text-charcoal-700">Mot de passe</label>
-                <Link
-                  href="/forgot-password"
-                  className="text-xs font-medium text-charcoal-400 hover:text-charcoal-700 transition-colors"
-                >
-                  Oublié ?
-                </Link>
               </div>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-charcoal-400" />

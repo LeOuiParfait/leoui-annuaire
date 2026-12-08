@@ -7,13 +7,12 @@ import Link from 'next/link';
 import {
   EmailAuthProvider,
   reauthenticateWithCredential,
-  sendEmailVerification,
   updatePassword,
   updateProfile,
 } from 'firebase/auth';
 import { BadgeCheck, Camera, Eye, EyeOff, Loader2, Mail, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { sendEmail } from '@/lib/email';
+import { sendEmail, requestVerificationEmail } from '@/lib/email';
 import { renderPasswordChangedEmail } from '@/lib/email-template';
 import CityAutocompleteInput, { LocationSuggestion } from '@/components/CityAutocompleteInput';
 import AddressAutocompleteInput, { AddressSuggestion } from '@/components/AddressAutocompleteInput';
@@ -166,10 +165,11 @@ export default function MarketProfilePage() {
     if (!auth.currentUser) return;
     setSendingVerif(true);
     try {
-      await sendEmailVerification(auth.currentUser);
-      toast.success('Email de vérification envoyé');
-    } catch (err: any) {
-      toast.error(err?.code === 'auth/too-many-requests' ? 'Patientez avant de redemander un email' : 'Envoi impossible');
+      const ok = await requestVerificationEmail();
+      if (ok) toast.success('Email de vérification envoyé');
+      else toast.error('Envoi impossible pour le moment');
+    } catch {
+      toast.error('Envoi impossible');
     } finally {
       setSendingVerif(false);
     }

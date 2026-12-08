@@ -5,20 +5,21 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  sendPasswordResetEmail,
   verifyPasswordResetCode,
   confirmPasswordReset,
+  applyActionCode,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Eye, EyeOff, Mail, Lock, ArrowRight, Heart, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-type Stage = 'request' | 'verify' | 'form' | 'done' | 'invalid';
+type Stage = 'request' | 'verify' | 'form' | 'done' | 'verified' | 'invalid';
 
 export default function ResetPasswordPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const oobCode = searchParams?.get('oobCode') || '';
+  const mode = searchParams?.get('mode') || 'resetPassword';
 
   const [stage, setStage] = useState<Stage>(oobCode ? 'verify' : 'request');
   const [email, setEmail] = useState('');
@@ -31,30 +32,35 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     if (!oobCode) return;
+    if (mode === 'verifyEmail') {
+      applyActionCode(auth, oobCode)
+        .then(() => setStage('verified'))
+        .catch(() => setStage('invalid'));
+      return;
+    }
     verifyPasswordResetCode(auth, oobCode)
       .then((mail) => {
         setTargetEmail(mail);
         setStage('form');
       })
       .catch(() => setStage('invalid'));
-  }, [oobCode]);
+  }, [oobCode, mode]);
 
   const handleRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      await sendPasswordResetEmail(auth, email.trim(), {
-        url: `${window.location.origin}/reset-password`,
+      const res = await fetch('/api/auth/password-reset-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
       });
+      if (!res.ok) throw new Error('request failed');
       toast.success('E-mail de réinitialisation envoyé');
       setStage('done');
-    } catch (err: any) {
-      const code = err?.code || '';
-      if (code === 'auth/user-not-found') setError('Aucun compte ne correspond à cette adresse.');
-      else if (code === 'auth/invalid-email') setError('Adresse e-mail invalide.');
-      else if (code === 'auth/too-many-requests') setError('Trop de tentatives. Réessayez plus tard.');
-      else setError('Une erreur est survenue. Veuillez réessayer.');
+    } catch {
+      setError("Impossible d'envoyer l'e-mail pour le moment. Réessayez dans un instant.");
     } finally {
       setLoading(false);
     }
@@ -227,6 +233,24 @@ export default function ResetPasswordPage() {
                 className="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 flex items-center justify-center gap-2 transition-colors"
               >
                 Se connecter <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {stage === 'verified' && (
+            <div className="text-center">
+              <CheckCircle2 className="w-12 h-12 text-rose-600 mx-auto mb-5" />
+              <h1 className="font-serif text-charcoal-900 mb-3" style={{ fontSize: 'clamp(1.6rem, 3vw, 2rem)', fontWeight: 500 }}>
+                Adresse e-mail vérifiée
+              </h1>
+              <p className="text-sm text-charcoal-500 leading-relaxed mb-8">
+                Votre adresse e-mail est confirmée. Votre compte LeOui.net est pleinement actif.
+              </p>
+              <button
+                onClick={() => router.push('/espace-client')}
+                className="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 flex items-center justify-center gap-2 transition-colors"
+              >
+                Accéder à mon espace <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           )}

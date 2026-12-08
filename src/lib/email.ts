@@ -44,3 +44,21 @@ export async function notifyMessageEmail(conversationId: string, message: string
     return false;
   }
 }
+
+/**
+ * Envoie l'e-mail de vérification d'adresse via notre route serveur
+ * (template + SMTP maison). Remplace sendEmailVerification de Firebase.
+ */
+export async function requestVerificationEmail(): Promise<boolean> {
+  try {
+    const token = await auth.currentUser?.getIdToken();
+    if (!token) return false;
+    const res = await fetch('/api/auth/verify-email-request', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

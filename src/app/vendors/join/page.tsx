@@ -8,8 +8,9 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CityAutocompleteInput from '@/components/CityAutocompleteInput';
 import { VENDOR_CATEGORY_GROUPS } from '@/lib/vendor-categories';
-import { signInWithCustomToken, sendEmailVerification } from 'firebase/auth';
+import { signInWithCustomToken } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { requestVerificationEmail } from '@/lib/email';
 import {
   ArrowRight, Star, MessageCircle, Loader2, X,
 } from 'lucide-react';
@@ -138,7 +139,7 @@ export default function VendorJoinPage() {
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'Erreur lors de l\'inscription');
       await signInWithCustomToken(auth, data.customToken);
-      sendEmailVerification(auth.currentUser!).catch(() => {});
+      requestVerificationEmail();
       router.push('/espace-prestataire');
     } catch (e: any) {
       setError(e?.message || 'Une erreur est survenue.');

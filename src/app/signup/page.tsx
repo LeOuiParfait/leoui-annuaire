@@ -9,10 +9,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Heart, Mail, Lock, User, Users, Euro, ArrowRight, Eye, EyeOff, Check, Calendar, Search, ClipboardList, MessageSquare, BarChart3, MapPin, Home } from 'lucide-react';
 import { signUp } from '@/lib/auth-helpers';
-import { sendEmailVerification } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
 import { useAuth, googleAuthErrorMessage } from '@/contexts/AuthContext';
-import { sendEmail } from '@/lib/email';
+import { sendEmail, requestVerificationEmail } from '@/lib/email';
 import { renderWelcomeEmail } from '@/lib/email-template';
 import CityAutocompleteInput from '@/components/CityAutocompleteInput';
 import { toast } from 'sonner';
@@ -102,7 +100,7 @@ export default function SignupPage() {
         address: { street, city, postalCode, country }
       });
       notifySignup();
-      sendEmailVerification(auth.currentUser!).catch(() => {});
+      requestVerificationEmail();
       sendEmail({
         to: email,
         subject: 'Bienvenue sur LeOui.net',

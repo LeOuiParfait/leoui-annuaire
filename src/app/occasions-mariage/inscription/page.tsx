@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import GoogleLogo from '@/components/GoogleLogo';
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight } from 'lucide-react';
-import { sendEmailVerification } from 'firebase/auth';
 import { signUp } from '@/lib/auth-helpers';
 import { useAuth, googleAuthErrorMessage } from '@/contexts/AuthContext';
 import CityAutocompleteInput, { LocationSuggestion } from '@/components/CityAutocompleteInput';
@@ -16,6 +15,7 @@ import { Field, inputCls, primaryBtn } from '@/components/market/ui';
 import LeOuiNetEntryCard from '@/components/market/LeOuiNetEntryCard';
 import { splitCityLabel } from '@/lib/market/utils';
 import { toast } from 'sonner';
+import { requestVerificationEmail } from '@/lib/email';
 
 const safeNext = (n: string | null | undefined) => (n && n.startsWith('/') && !n.startsWith('//') ? n : '/app/market');
 
@@ -70,7 +70,7 @@ export default function MarketSignupPage() {
         address: { street: street || undefined, city: cityOnly, postalCode },
       });
 
-      sendEmailVerification(created).catch(() => {});
+      requestVerificationEmail();
 
       // Profil vendeur créé systématiquement
       const token = await created.getIdToken();

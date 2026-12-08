@@ -377,6 +377,37 @@ export function renderPaymentFailedEmail(opts: { name: string }) {
 
 /* ── Sécurité compte ── */
 
+export function renderPasswordResetEmail(opts: { name: string; link: string }) {
+  return renderEmailTemplate({
+    kicker: 'Sécurité du compte',
+    title: 'Réinitialiser votre mot de passe',
+    preheader: 'Vous avez demandé à réinitialiser votre mot de passe',
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p('Vous avez demandé la réinitialisation du mot de passe de votre compte LeOui.net. Cliquez sur le bouton ci-dessous pour en choisir un nouveau — le lien est valable <strong>1 heure</strong> et à usage unique.') +
+      `<p style="margin:16px 0 0;font-size:13.5px;color:${BRAND.muted};line-height:1.5;">Si vous n’êtes pas à l’origine de cette demande, ignorez simplement cet e-mail : votre mot de passe actuel reste inchangé.</p>`,
+    ctaLabel: 'Choisir un nouveau mot de passe',
+    ctaUrl: opts.link,
+    footerNote: 'Vous recevez cet e-mail suite à une demande de réinitialisation sur LeOui.net.',
+  });
+}
+
+export function renderVerifyEmailEmail(opts: { name: string; link: string }) {
+  return renderEmailTemplate({
+    kicker: 'Bienvenue',
+    title: 'Confirmez votre adresse e-mail',
+    preheader: 'Une dernière étape pour activer votre compte',
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p('Bienvenue sur LeOui.net ! Confirmez votre adresse e-mail en cliquant sur le bouton ci-dessous — cela sécurise votre compte et nous permet de vous joindre pour vos prestataires et vos commandes.') +
+      `<p style="margin:16px 0 0;font-size:13.5px;color:${BRAND.muted};line-height:1.5;">Si vous n’avez pas créé de compte, ignorez cet e-mail.</p>`,
+    ctaLabel: 'Vérifier mon adresse e-mail',
+    ctaUrl: opts.link,
+    footerNote: 'Vous recevez cet e-mail suite à la création de votre compte LeOui.net.',
+  });
+}
+
+
 export function renderPasswordChangedEmail(opts: { name: string; email: string }) {
   return renderEmailTemplate({
     kicker: 'Sécurité du compte',

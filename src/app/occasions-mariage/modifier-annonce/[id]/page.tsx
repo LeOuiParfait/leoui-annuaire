@@ -24,7 +24,7 @@ export default function ModifierAnnoncePage() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push(`/market/connexion?next=${encodeURIComponent(`/market/modifier-annonce/${id}`)}`);
+      router.push(`/occasions-mariage/connexion?next=${encodeURIComponent(`/occasions-mariage/modifier-annonce/${id}`)}`);
     }
   }, [authLoading, user, id, router]);
 

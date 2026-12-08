@@ -8,8 +8,8 @@ export const dynamic = 'force-dynamic';
 const STATIC: { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' }[] = [
   { path: '/', priority: 1, changeFrequency: 'daily' },
   { path: '/prestataires-mariage', priority: 0.9, changeFrequency: 'weekly' },
-  { path: '/market', priority: 0.8, changeFrequency: 'daily' },
-  { path: '/market/annonces', priority: 0.8, changeFrequency: 'daily' },
+  { path: '/occasions-mariage', priority: 0.8, changeFrequency: 'daily' },
+  { path: '/occasions-mariage/annonces', priority: 0.8, changeFrequency: 'daily' },
   { path: '/inspiration', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/guide', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/bon-plan', priority: 0.6, changeFrequency: 'weekly' },
@@ -79,7 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...listings
       .filter((d) => (d.data() as any)?.slug)
       .map((d) => ({
-        url: `${SITE_URL}/market/produit/${(d.data() as any).slug}`,
+        url: `${SITE_URL}/occasions-mariage/produit/${(d.data() as any).slug}`,
         lastModified: dated((d.data() as any).updated_at),
         changeFrequency: 'weekly' as const,
         priority: 0.5,

@@ -394,7 +394,7 @@ export default function MarketProfilePage() {
             <p className="text-sm text-charcoal-600 max-w-md">
               Vous n’avez pas encore de profil vendeur. Il est nécessaire pour publier une annonce.
             </p>
-            <Link href="/market/deposer-une-annonce" className={primaryBtn}>
+            <Link href="/occasions-mariage/deposer-une-annonce" className={primaryBtn}>
               Créer mon profil vendeur
             </Link>
           </div>

@@ -204,7 +204,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           role: 'client',
           created_at: new Date().toISOString(),
         });
-        const marketOnly = !!redirectTo && (redirectTo.startsWith('/market') || redirectTo.startsWith('/app/market'));
+        const marketOnly = !!redirectTo && (redirectTo.startsWith('/occasions-mariage') || redirectTo.startsWith('/market') || redirectTo.startsWith('/app/market'));
         if (!marketOnly) {
           await addDocument('events', {
             client_id: firebaseUser.uid,

@@ -40,7 +40,7 @@ export default function DeposerAnnoncePage() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push(`/market/connexion?next=${encodeURIComponent('/market/deposer-une-annonce')}`);
+      router.push(`/occasions-mariage/connexion?next=${encodeURIComponent('/occasions-mariage/deposer-une-annonce')}`);
     }
   }, [user, authLoading, router]);
 

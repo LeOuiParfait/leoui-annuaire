@@ -16,7 +16,7 @@ export default function ListingCard({ listing }: { listing: MarketListing }) {
   const img = listing.images?.[0];
   return (
     <Link
-      href={`/market/produit/${listing.slug}`}
+      href={`/occasions-mariage/produit/${listing.slug}`}
       className="group bg-white rounded-2xl border border-charcoal-100 overflow-hidden hover:shadow-lg transition-all duration-200 flex flex-col"
     >
       <div className="relative aspect-[4/3] bg-charcoal-50 overflow-hidden">

@@ -95,7 +95,7 @@ export default function ContactSeller({ sellerId, sellerName, sellerPhoto, listi
     if (!user) {
       saveDraft(text);
       const next = `${window.location.pathname}?contact=1`;
-      router.push(`/market/connexion?next=${encodeURIComponent(next)}`);
+      router.push(`/occasions-mariage/connexion?next=${encodeURIComponent(next)}`);
       return;
     }
 
@@ -232,7 +232,7 @@ export default function ContactSeller({ sellerId, sellerName, sellerPhoto, listi
                 onClick={() => {
                   saveDraft(text);
                   const next = `${window.location.pathname}?contact=1`;
-                  router.push(`/market/inscription?next=${encodeURIComponent(next)}`);
+                  router.push(`/occasions-mariage/inscription?next=${encodeURIComponent(next)}`);
                 }}
                 className="w-full text-center text-sm font-semibold text-charcoal-600 hover:text-rose-600 transition-colors -mt-1"
               >

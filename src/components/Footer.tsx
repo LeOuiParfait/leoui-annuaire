@@ -9,7 +9,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     title: 'Explorer',
     links: [
       { href: '/prestataires-mariage', label: 'Prestataires' },
-      { href: '/market', label: 'Marketplace' },
+      { href: '/occasions-mariage', label: 'Marketplace' },
       { href: '/bon-plan', label: 'Bon plans' },
       { href: '/inspiration', label: 'Inspiration' },
       { href: '/planifier-votre-mariage', label: 'Planifier votre mariage' },
@@ -18,8 +18,8 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: 'Market',
     links: [
-      { href: '/market/annonces', label: 'Parcourir les annonces' },
-      { href: '/market/deposer-une-annonce', label: 'Déposer une annonce' },
+      { href: '/occasions-mariage/annonces', label: 'Parcourir les annonces' },
+      { href: '/occasions-mariage/deposer-une-annonce', label: 'Déposer une annonce' },
       { href: '/app/market/mes-commandes', label: 'Mes achats' },
       { href: '/app/market/mes-ventes', label: 'Mes ventes' },
       { href: '/app/market/litiges', label: 'Litiges' },
@@ -61,7 +61,7 @@ export default function Footer() {
         { href: '/app/market/messages', label: 'Messages' },
       ]
     : [
-        { href: '/market/connexion', label: 'Espace Market' },
+        { href: '/occasions-mariage/connexion', label: 'Espace Market' },
         { href: '/login', label: 'Connexion' },
       ];
 
@@ -104,13 +104,13 @@ export default function Footer() {
             </p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mt-6">
               <Link
-                href="/market/annonces"
+                href="/occasions-mariage/annonces"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-ivory-50 hover:text-rose-300 transition-colors"
               >
                 Parcourir les annonces <ArrowUpRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/market/deposer-une-annonce"
+                href="/occasions-mariage/deposer-une-annonce"
                 className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition-colors"
               >
                 Vendre un article

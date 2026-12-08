@@ -16,7 +16,7 @@ export default function MarketSearchBar() {
     const params = new URLSearchParams();
     if (q.trim()) params.set('q', q.trim());
     if (city.trim()) params.set('city', city.trim());
-    router.push(`/market/annonces?${params.toString()}`);
+    router.push(`/occasions-mariage/annonces?${params.toString()}`);
   };
 
   return (

@@ -26,7 +26,7 @@ export default function LoginPage() {
     if (n && n.startsWith('/')) return decodeURIComponent(n);
     return '/espace-client';
   })();
-  const fromMarket = nextUrl.startsWith('/market') || nextUrl.startsWith('/app/market');
+  const fromMarket = nextUrl.startsWith('/occasions-mariage') || nextUrl.startsWith('/app/market');
   const hasRedirectedRef = useRef(false);
 
   useEffect(() => {

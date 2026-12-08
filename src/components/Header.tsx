@@ -12,7 +12,7 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, hasCoupleSpace, signOut, signOutTo } = useAuth();
   const pathname = usePathname();
-  const inMarket = !!pathname && (pathname.startsWith('/app/market') || pathname.startsWith('/market'));
+  const inMarket = !!pathname && (pathname.startsWith('/app/market') || pathname.startsWith('/occasions-mariage'));
 
   const displayName = user?.displayName || 'Mon compte';
   const firstName = displayName.split(' ')[0];
@@ -32,13 +32,13 @@ export default function Header() {
   const handleSignOut = async () => {
     setMenuOpen(false);
     setDrawerOpen(false);
-    if (inMarket) await signOutTo("/market"); else await signOut();
+    if (inMarket) await signOutTo("/occasions-mariage"); else await signOut();
   };
 
   const navLinks = [
     { href: '/',                label: 'Accueil' },
     { href: '/prestataires-mariage',         label: 'Prestataires' },
-    { href: '/market',          label: 'Marketplace' },
+    { href: '/occasions-mariage',          label: 'Marketplace' },
     { href: '/bon-plan',        label: 'Bon plans' },
     { href: '/inspiration',     label: 'Inspiration' },
     { href: '/planifier-votre-mariage', label: 'Planifier votre mariage' },
@@ -51,7 +51,7 @@ export default function Header() {
         <div className="hidden sm:block bg-charcoal-900 text-white">
           <div className="max-w-7xl mx-auto px-6 lg:px-10 h-9 flex items-center justify-end gap-6">
             <Link
-              href={user ? '/app/market' : '/market/connexion'}
+              href={user ? '/app/market' : '/occasions-mariage/connexion'}
               className="flex items-center gap-1.5 text-[0.7rem] font-medium tracking-[0.04em] hover:text-rose-200 transition-colors"
               title="Espace Market : acheter et vendre"
               aria-label="Espace Market"
@@ -249,7 +249,7 @@ export default function Header() {
               </Link>
               {!user && (
                 <Link
-                  href="/market/connexion"
+                  href="/occasions-mariage/connexion"
                   onClick={() => setDrawerOpen(false)}
                   className="block py-3.5 border-b border-charcoal-100 text-[0.9375rem] font-medium text-charcoal-800 hover:text-rose-600 transition-colors"
                   aria-label="Espace Market"

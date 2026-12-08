@@ -189,7 +189,7 @@ function MesVentesInner() {
           <p className="label-xs text-rose-600 mb-2">Vendre</p>
           <h1 className="font-serif text-4xl text-charcoal-900 leading-none">Mes ventes</h1>
         </div>
-        <Link href="/market/deposer-une-annonce" className="label-xs text-charcoal-500 hover:text-rose-600 transition-colors">
+        <Link href="/occasions-mariage/deposer-une-annonce" className="label-xs text-charcoal-500 hover:text-rose-600 transition-colors">
           Déposer une annonce →
         </Link>
       </div>

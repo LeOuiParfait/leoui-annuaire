@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import ListingCard from './ListingCard';
+import ListingRow from './ListingRow';
 import { MarketListing } from '@/lib/market/types';
 import { Plus } from 'lucide-react';
 
@@ -35,7 +36,7 @@ export default function LatestListings({ limit = 8 }: { limit?: number }) {
         <p className="text-charcoal-500 font-medium">Les premières annonces arrivent</p>
         <p className="text-sm text-charcoal-400 mt-1">Soyez parmi les premiers vendeurs de LeOui Market</p>
         <Link
-          href="/market/deposer-une-annonce"
+          href="/occasions-mariage/deposer-une-annonce"
           className="inline-flex items-center gap-1.5 mt-5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-5 py-2.5 rounded-full transition-colors"
         >
           <Plus className="w-4 h-4" /> Déposer une annonce
@@ -45,10 +46,17 @@ export default function LatestListings({ limit = 8 }: { limit?: number }) {
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-      {listings.map((l) => (
-        <ListingCard key={l.id} listing={l} />
-      ))}
-    </div>
+    <>
+      <div className="space-y-3 sm:hidden">
+        {listings.map((l) => (
+          <ListingRow key={l.id} listing={l} />
+        ))}
+      </div>
+      <div className="hidden sm:grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+        {listings.map((l) => (
+          <ListingCard key={l.id} listing={l} />
+        ))}
+      </div>
+    </>
   );
 }

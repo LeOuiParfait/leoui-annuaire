@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return pageMeta({
     title: `${l.title}${price ? `, ${price}` : ''}`,
     description: truncate(l.description || `${l.title} sur LeOui Market, la marketplace du mariage.`),
-    path: `/market/produit/${params.slug}`,
+    path: `/occasions-mariage/produit/${params.slug}`,
   });
 }
 
@@ -45,7 +45,7 @@ export default async function ListingLayout({ children, params }: { children: Re
     itemCondition: CONDITIONS[l.condition],
     offers: {
       '@type': 'Offer',
-      url: absoluteUrl(`/market/produit/${params.slug}`),
+      url: absoluteUrl(`/occasions-mariage/produit/${params.slug}`),
       priceCurrency: 'EUR',
       price: l.price,
       availability: l.status === 'sold' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',

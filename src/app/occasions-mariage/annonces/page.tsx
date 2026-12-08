@@ -43,7 +43,7 @@ function CatalogueContent() {
       if (value) params.set(key, value);
       else params.delete(key);
       if (key !== 'offset') params.delete('offset');
-      router.push(`/market/annonces?${params.toString()}`);
+      router.push(`/occasions-mariage/annonces?${params.toString()}`);
     },
     [searchParams, router]
   );
@@ -75,7 +75,7 @@ function CatalogueContent() {
   }, [q, city, minPrice, maxPrice]);
 
   const hasFilters = category || condition || q || city || minPrice || maxPrice;
-  const resetFilters = () => router.push('/market/annonces');
+  const resetFilters = () => router.push('/occasions-mariage/annonces');
 
   const filtersPanel = (
     <div className="space-y-6">
@@ -184,7 +184,7 @@ function CatalogueContent() {
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-12">
             <div className="flex items-center gap-2 text-sm text-white/60 mb-3">
-              <Link href="/market" className="hover:text-white transition-colors">LeOui Market</Link>
+              <Link href="/occasions-mariage" className="hover:text-white transition-colors">LeOui Market</Link>
               <span>/</span>
               <span className="text-white/90">Annonces</span>
             </div>
@@ -241,7 +241,7 @@ function CatalogueContent() {
                   <option value="price_desc">Prix décroissant</option>
                 </select>
                 <Link
-                  href="/market/deposer-une-annonce"
+                  href="/occasions-mariage/deposer-une-annonce"
                   className="hidden sm:flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
                 >
                   <Plus className="w-4 h-4" /> Déposer une annonce
@@ -256,7 +256,7 @@ function CatalogueContent() {
                   {hasFilters ? 'Essayez d\'élargir vos critères de recherche' : 'Soyez le premier à publier un article'}
                 </p>
                 <Link
-                  href="/market/deposer-une-annonce"
+                  href="/occasions-mariage/deposer-une-annonce"
                   className="inline-flex items-center gap-1.5 mt-5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors"
                 >
                   <Plus className="w-4 h-4" /> Déposer une annonce

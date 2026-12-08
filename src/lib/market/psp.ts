@@ -136,7 +136,7 @@ export function createPspAdapter(s: Stripe) {
           },
         },
         success_url: `${APP_URL}/app/market/mes-commandes?paid=1`,
-        cancel_url: `${APP_URL}/market/achat/${p.listingId}?canceled=1`,
+        cancel_url: `${APP_URL}/occasions-mariage/achat/${p.listingId}?canceled=1`,
       });
       return session.url!;
     },

@@ -50,7 +50,7 @@ export default function MarketSpaceLayout({ children }: { children: React.ReactN
 
   useEffect(() => {
     if (!loading && !user) {
-      router.replace(`/market/connexion?next=${encodeURIComponent(pathname || '/app/market')}`);
+      router.replace(`/occasions-mariage/connexion?next=${encodeURIComponent(pathname || '/app/market')}`);
     }
   }, [loading, user, pathname, router]);
 
@@ -95,7 +95,7 @@ export default function MarketSpaceLayout({ children }: { children: React.ReactN
 
           {/* CTA — bouton rose franc, angles droits, caps espacé (anti-pilule) */}
           <Link
-            href="/market/deposer-une-annonce"
+            href="/occasions-mariage/deposer-une-annonce"
             className="group flex items-center justify-center gap-2 w-full py-3 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors"
           >
             <Plus className="w-4 h-4 flex-shrink-0" /> Déposer une annonce
@@ -128,7 +128,7 @@ export default function MarketSpaceLayout({ children }: { children: React.ReactN
               </div>
             ))}
             <Link
-              href="/market/annonces"
+              href="/occasions-mariage/annonces"
               className="block pt-4 border-t border-charcoal-200 label-xs text-charcoal-500 hover:text-rose-600 transition-colors"
             >
               ← Retour à la marketplace

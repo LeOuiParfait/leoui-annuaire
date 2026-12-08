@@ -41,7 +41,7 @@ export default function CategoryBentoGrid() {
         return (
           <Link
             key={cat.slug}
-            href={`/market/annonces?category=${cat.slug}`}
+            href={`/occasions-mariage/annonces?category=${cat.slug}`}
             className="group rounded-[24px] bg-ivory-50 hover:bg-champagne-50 p-4 flex flex-col transition-colors duration-300"
           >
             <div className="flex items-start justify-between mb-4 min-h-[2.6em]">

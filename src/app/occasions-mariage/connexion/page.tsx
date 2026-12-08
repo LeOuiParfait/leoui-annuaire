@@ -151,7 +151,7 @@ export default function MarketLoginPage() {
 
       <p className="text-center text-sm text-charcoal-500 mt-8">
         Nouveau sur LeOui Market ?{' '}
-        <Link href={`/market/inscription${nextQuery}`} className="text-rose-600 font-semibold hover:underline">
+        <Link href={`/occasions-mariage/inscription${nextQuery}`} className="text-rose-600 font-semibold hover:underline">
           Créer mon espace
         </Link>
       </p>

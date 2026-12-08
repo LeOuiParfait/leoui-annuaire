@@ -9,11 +9,11 @@ const PRIVATE = [
   '/planning-jour-j/:path*',
   '/playlist/:path*',
   '/loaders',
-  '/market/connexion',
-  '/market/inscription',
-  '/market/deposer-une-annonce',
-  '/market/modifier-annonce/:path*',
-  '/market/achat/:path*',
+  '/occasions-mariage/connexion',
+  '/occasions-mariage/inscription',
+  '/occasions-mariage/deposer-une-annonce',
+  '/occasions-mariage/modifier-annonce/:path*',
+  '/occasions-mariage/achat/:path*',
 ];
 
 /** @type {import('next').NextConfig} */
@@ -34,7 +34,10 @@ const nextConfig = {
     ],
   },
   async redirects() {
-    return [{ source: '/vendors', destination: '/prestataires-mariage', permanent: true }];
+    return [
+      { source: '/vendors', destination: '/prestataires-mariage', permanent: true },
+      { source: '/market/:path*', destination: '/occasions-mariage/:path*', permanent: true },
+    ];
   },
   async headers() {
     return [

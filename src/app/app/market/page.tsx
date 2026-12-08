@@ -158,7 +158,7 @@ export default function MarketOverviewPage() {
               Créez votre profil vendeur en une minute : vous êtes payé dès que l’acheteur confirme la réception.
             </p>
           </div>
-          <Link href="/market/deposer-une-annonce" className={`${primaryBtn} whitespace-nowrap`}>
+          <Link href="/occasions-mariage/deposer-une-annonce" className={`${primaryBtn} whitespace-nowrap`}>
             Commencer à vendre <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

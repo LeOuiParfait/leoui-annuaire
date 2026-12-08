@@ -24,7 +24,7 @@ export default function ListingRow({ listing }: { listing: MarketListing }) {
 
   return (
     <Link
-      href={`/market/produit/${listing.slug}`}
+      href={`/occasions-mariage/produit/${listing.slug}`}
       className="group flex bg-white rounded-2xl border border-charcoal-100 overflow-hidden hover:shadow-lg hover:border-rose-200 transition-all duration-200"
     >
       {/* Image — pleine hauteur, épouse le bord gauche de la carte */}

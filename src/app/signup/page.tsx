@@ -40,7 +40,7 @@ export default function SignupPage() {
     if (n && n.startsWith('/')) return decodeURIComponent(n);
     return '/espace-client';
   })();
-  const fromMarket = nextUrl.startsWith('/market') || nextUrl.startsWith('/app/market');
+  const fromMarket = nextUrl.startsWith('/occasions-mariage') || nextUrl.startsWith('/app/market');
   const { user, loading: authLoading, signInWithGoogle } = useAuth();
   const hasRedirectedRef = useRef(false);
 

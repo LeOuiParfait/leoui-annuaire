@@ -21,7 +21,7 @@ export default function HeroListingsColumn() {
   if (listings !== null && listings.length === 0) {
     return (
       <Link
-        href="/market/deposer-une-annonce"
+        href="/occasions-mariage/deposer-une-annonce"
         className="group relative rounded-none sm:rounded-[28px] overflow-hidden bg-charcoal-800 min-h-[240px] lg:min-h-[560px] flex flex-col items-center justify-center text-center p-8 hover:bg-charcoal-800/90 transition-colors h-full"
       >
         <span className="w-12 h-12 rounded-full bg-rose-600 flex items-center justify-center mb-4">
@@ -42,7 +42,7 @@ export default function HeroListingsColumn() {
       {cards.map((l) => (
         <Link
           key={l.id}
-          href={`/market/produit/${l.slug}`}
+          href={`/occasions-mariage/produit/${l.slug}`}
           className="group relative rounded-none sm:rounded-[28px] overflow-hidden bg-charcoal-900 min-h-[180px] lg:min-h-0"
         >
           {l.images?.[0] ? (
@@ -67,7 +67,7 @@ export default function HeroListingsColumn() {
       {/* Complète la colonne si moins de 3 annonces */}
       {listings !== null && cards.length > 0 && cards.length < 3 && (
         <Link
-          href="/market/deposer-une-annonce"
+          href="/occasions-mariage/deposer-une-annonce"
           className="group relative rounded-none sm:rounded-[28px] overflow-hidden bg-charcoal-800/60 border border-dashed border-white/15 min-h-[180px] lg:min-h-0 flex flex-col items-center justify-center text-center p-6 hover:border-rose-400 transition-colors"
         >
           <Plus className="w-4 h-4 text-rose-400 mb-2" />

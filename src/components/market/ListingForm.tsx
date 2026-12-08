@@ -149,7 +149,7 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
       if (!res.ok || !data.ok) throw new Error(data.error || 'Erreur lors de l’enregistrement');
 
       toast.success(mode === 'edit' ? 'Annonce mise à jour' : 'Votre annonce est en ligne !');
-      router.push(`/market/produit/${data.listing.slug || data.listing.id}`);
+      router.push(`/occasions-mariage/produit/${data.listing.slug || data.listing.id}`);
     } catch (err: any) {
       toast.error(err.message || 'Impossible d’enregistrer l’annonce');
       setSubmitting(false);

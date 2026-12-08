@@ -54,7 +54,7 @@ export default function MarketAuthShell({
             </span>
             <span className="font-serif text-xl text-charcoal-900">LeOui.net</span>
           </Link>
-          <Link href="/market" className="label-xs text-charcoal-500 hover:text-rose-600">
+          <Link href="/occasions-mariage" className="label-xs text-charcoal-500 hover:text-rose-600">
             Market
           </Link>
         </div>

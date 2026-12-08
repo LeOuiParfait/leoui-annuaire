@@ -118,7 +118,7 @@ export default function MesCommandesPage() {
           <p className="label-xs text-rose-600 mb-2">Acheter</p>
           <h1 className="font-serif text-4xl text-charcoal-900 leading-none">Mes achats</h1>
         </div>
-        <Link href="/market/annonces" className="label-xs text-charcoal-500 hover:text-rose-600 transition-colors">
+        <Link href="/occasions-mariage/annonces" className="label-xs text-charcoal-500 hover:text-rose-600 transition-colors">
           Continuer mes achats →
         </Link>
       </div>
@@ -128,7 +128,7 @@ export default function MesCommandesPage() {
           <Package className="w-8 h-8 text-charcoal-300 mx-auto mb-4" />
           <h2 className="font-serif text-xl text-charcoal-900 mb-2">Aucun achat pour le moment</h2>
           <p className="text-sm text-charcoal-500 mb-6">Décoration, tenues, accessoires : trouvez votre bonheur.</p>
-          <Link href="/market/annonces" className={primaryBtn}>
+          <Link href="/occasions-mariage/annonces" className={primaryBtn}>
             Parcourir les annonces
           </Link>
         </div>

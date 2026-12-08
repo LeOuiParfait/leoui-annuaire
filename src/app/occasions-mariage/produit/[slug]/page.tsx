@@ -83,7 +83,7 @@ export default function ListingDetailPage() {
   const [busyAction, setBusyAction] = useState(false);
 
   const isOwner = !!user && !!listing && user.uid === listing.seller_id;
-  const loginUrl = `/market/connexion?next=${encodeURIComponent(`/market/produit/${slug}`)}`;
+  const loginUrl = `/occasions-mariage/connexion?next=${encodeURIComponent(`/occasions-mariage/produit/${slug}`)}`;
 
   useEffect(() => {
     if (!slug) return;
@@ -138,7 +138,7 @@ export default function ListingDetailPage() {
 
   const handleBuy = () => {
     if (!user) return router.push(loginUrl);
-    router.push(`/market/achat/${listing?.id}?qty=${selectedQuantity}&mode=${deliveryMode}`);
+    router.push(`/occasions-mariage/achat/${listing?.id}?qty=${selectedQuantity}&mode=${deliveryMode}`);
   };
 
   const handleReport = async () => {
@@ -180,7 +180,7 @@ export default function ListingDetailPage() {
       if (!res.ok || !data.ok) throw new Error(data.error || 'Erreur');
       if (action === 'delete') {
         toast.success('Annonce supprimée');
-        router.push('/market/annonces');
+        router.push('/occasions-mariage/annonces');
       } else {
         setListing({ ...listing, status: action === 'pause' ? 'paused' : 'active' });
         toast.success(action === 'pause' ? 'Annonce mise en pause' : 'Annonce republiée');
@@ -214,7 +214,7 @@ export default function ListingDetailPage() {
             Cet article n’est plus disponible ou a été retiré de la marketplace.
           </p>
           <Link
-            href="/market/annonces"
+            href="/occasions-mariage/annonces"
             className="inline-flex items-center gap-2 bg-rose-600 text-white font-semibold px-6 py-3 rounded-full text-sm hover:bg-rose-700 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" /> Parcourir les autres annonces
@@ -260,9 +260,9 @@ export default function ListingDetailPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 w-full flex-1 pb-28 lg:pb-10">
         {/* FIL D'ARIANE */}
         <div className="flex items-center gap-2 text-xs text-charcoal-500 mb-5 flex-wrap">
-          <Link href="/market" className="hover:text-rose-600 transition-colors">LeOui Market</Link>
+          <Link href="/occasions-mariage" className="hover:text-rose-600 transition-colors">LeOui Market</Link>
           <ChevronRight className="w-3 h-3 text-charcoal-400" />
-          <Link href={`/market/annonces?category=${listing.category}`} className="hover:text-rose-600 transition-colors">
+          <Link href={`/occasions-mariage/annonces?category=${listing.category}`} className="hover:text-rose-600 transition-colors">
             {cat?.label || listing.category}
           </Link>
           <ChevronRight className="w-3 h-3 text-charcoal-400" />
@@ -329,7 +329,7 @@ export default function ListingDetailPage() {
                     {listing.status === 'active' ? 'Elle est visible par tous les acheteurs.' : 'Elle est actuellement masquée.'}
                   </p>
                   <Link
-                    href={`/market/modifier-annonce/${listing.id}`}
+                    href={`/occasions-mariage/modifier-annonce/${listing.id}`}
                     className="flex items-center justify-center h-11 rounded-xl bg-charcoal-900 hover:bg-black text-white text-sm font-semibold transition-colors"
                   >
                     Modifier l’annonce
@@ -496,7 +496,7 @@ export default function ListingDetailPage() {
                     </p>
                   </div>
                   <Link
-                    href={`/market/vendeur/${listing.seller_id}`}
+                    href={`/occasions-mariage/vendeur/${listing.seller_id}`}
                     className="text-xs font-semibold text-rose-600 hover:underline whitespace-nowrap"
                   >
                     Ses annonces
@@ -592,7 +592,7 @@ export default function ListingDetailPage() {
                       </div>
                     </div>
                     <Link
-                      href={`/market/vendeur/${listing.seller_id}`}
+                      href={`/occasions-mariage/vendeur/${listing.seller_id}`}
                       className="text-xs font-semibold text-charcoal-900 border border-charcoal-200 hover:border-charcoal-900 px-4 py-2 rounded-full transition-colors"
                     >
                       Voir toutes ses annonces
@@ -641,7 +641,7 @@ export default function ListingDetailPage() {
           <div className="mt-16 pt-12 border-t border-charcoal-200">
             <div className="flex items-center justify-between gap-4 mb-6">
               <h2 className="font-serif text-2xl text-charcoal-900">Ces annonces peuvent vous intéresser</h2>
-              <Link href="/market/annonces" className="text-sm font-semibold text-rose-600 hover:underline whitespace-nowrap">
+              <Link href="/occasions-mariage/annonces" className="text-sm font-semibold text-rose-600 hover:underline whitespace-nowrap">
                 Voir plus d’annonces →
               </Link>
             </div>

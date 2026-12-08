@@ -256,7 +256,7 @@ export default function Thread({
         <Avatar name={other?.display_name} photoUrl={other?.photo_url} size={40} />
         <div className="min-w-0 flex-1">
           {isSeller ? (
-            <Link href={`/market/vendeur/${otherId}`} className="text-sm font-semibold text-charcoal-900 hover:text-rose-600 truncate block">
+            <Link href={`/occasions-mariage/vendeur/${otherId}`} className="text-sm font-semibold text-charcoal-900 hover:text-rose-600 truncate block">
               {other?.display_name ?? 'Utilisateur'}
             </Link>
           ) : (
@@ -304,7 +304,7 @@ export default function Thread({
       {/* Annonce concernée */}
       {conversation.listing_snapshot && (
         <Link
-          href={`/market/produit/${conversation.listing_snapshot.slug}`}
+          href={`/occasions-mariage/produit/${conversation.listing_snapshot.slug}`}
           className="flex items-center gap-3 px-4 py-2.5 border-b border-charcoal-100 bg-ivory-50/60 hover:bg-ivory-50 transition-colors flex-shrink-0"
         >
           <div className="w-10 h-10 bg-charcoal-100 overflow-hidden flex-shrink-0 rounded">

@@ -283,7 +283,7 @@ export default function MarketSignupPage() {
 
         <p className="text-center text-sm text-charcoal-500 mt-8">
           Déjà un espace Market ?{' '}
-          <Link href={`/market/connexion${nextQuery}`} className="text-rose-600 font-semibold hover:underline">
+          <Link href={`/occasions-mariage/connexion${nextQuery}`} className="text-rose-600 font-semibold hover:underline">
             Se connecter
           </Link>
         </p>

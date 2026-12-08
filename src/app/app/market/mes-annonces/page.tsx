@@ -111,7 +111,7 @@ export default function MesAnnoncesPage() {
           <p className="text-sm text-charcoal-500 mt-1">Gérez la visibilité de vos articles en vente.</p>
         </div>
         <Link
-          href="/market/deposer-une-annonce"
+          href="/occasions-mariage/deposer-une-annonce"
           className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-colors"
         >
           <Plus className="w-4 h-4" /> Nouvelle annonce
@@ -147,7 +147,7 @@ export default function MesAnnoncesPage() {
           </p>
           {listings.length === 0 && (
             <Link
-              href="/market/deposer-une-annonce"
+              href="/occasions-mariage/deposer-une-annonce"
               className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-colors"
             >
               Déposer une annonce
@@ -162,7 +162,7 @@ export default function MesAnnoncesPage() {
             const engaged = ['sold', 'reserved'].includes(l.status);
             return (
               <li key={l.id} className="rounded-2xl bg-white border border-charcoal-100 p-3 sm:p-4 flex gap-4">
-                <Link href={`/market/produit/${l.slug || l.id}`} className="flex-shrink-0">
+                <Link href={`/occasions-mariage/produit/${l.slug || l.id}`} className="flex-shrink-0">
                   <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-charcoal-100">
                     {l.images?.[0] && <img src={l.images[0]} alt="" className="w-full h-full object-cover" />}
                   </div>
@@ -171,7 +171,7 @@ export default function MesAnnoncesPage() {
                 <div className="min-w-0 flex-1 flex flex-col">
                   <div className="flex items-start justify-between gap-3">
                     <Link
-                      href={`/market/produit/${l.slug || l.id}`}
+                      href={`/occasions-mariage/produit/${l.slug || l.id}`}
                       className="font-serif text-base sm:text-lg text-charcoal-900 leading-snug line-clamp-2 hover:text-rose-600 transition-colors"
                     >
                       {l.title}
@@ -194,14 +194,14 @@ export default function MesAnnoncesPage() {
 
                   <div className="flex items-center gap-2 mt-auto pt-3 flex-wrap">
                     <Link
-                      href={`/market/produit/${l.slug || l.id}`}
+                      href={`/occasions-mariage/produit/${l.slug || l.id}`}
                       className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-charcoal-200 text-xs font-semibold text-charcoal-700 hover:border-charcoal-400 transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5" /> Voir
                     </Link>
                     {!engaged && (
                       <Link
-                        href={`/market/modifier-annonce/${l.id}`}
+                        href={`/occasions-mariage/modifier-annonce/${l.id}`}
                         className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-charcoal-200 text-xs font-semibold text-charcoal-700 hover:border-charcoal-400 transition-colors"
                       >
                         <Pencil className="w-3.5 h-3.5" /> Modifier

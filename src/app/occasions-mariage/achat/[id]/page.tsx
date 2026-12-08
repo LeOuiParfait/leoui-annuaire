@@ -44,7 +44,7 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push(`/market/connexion?next=${encodeURIComponent(`/market/achat/${listingId}?qty=${initialQty}&mode=${initialMode}`)}`);
+      router.push(`/occasions-mariage/connexion?next=${encodeURIComponent(`/occasions-mariage/achat/${listingId}?qty=${initialQty}&mode=${initialMode}`)}`);
       return;
     }
   }, [user, authLoading, listingId, router]);
@@ -83,7 +83,7 @@ export default function CheckoutPage() {
         <Header />
         <div className="max-w-xl mx-auto px-4 py-32 text-center">
           <h1 className="font-serif text-3xl text-charcoal-900 mb-3">Article indisponible</h1>
-          <Link href="/market/annonces" className="text-sm text-rose-600 font-semibold hover:underline">
+          <Link href="/occasions-mariage/annonces" className="text-sm text-rose-600 font-semibold hover:underline">
             Retourner au catalogue
           </Link>
         </div>
@@ -154,7 +154,7 @@ export default function CheckoutPage() {
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 w-full flex-1">
         <Link
-          href={`/market/produit/${listing.slug || listing.id}`}
+          href={`/occasions-mariage/produit/${listing.slug || listing.id}`}
           className="inline-flex items-center gap-1.5 text-xs text-charcoal-500 hover:text-rose-600 transition-colors mb-6 font-medium"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Revenir à l'annonce

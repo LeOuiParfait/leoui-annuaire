@@ -66,7 +66,7 @@ export default function SellerPublicPage() {
     return shell(
       <div className="max-w-xl mx-auto px-4 py-28 text-center">
         <h1 className="font-serif text-3xl text-charcoal-900 mb-3">Vendeur introuvable</h1>
-        <Link href="/market/annonces" className="label-xs text-rose-600 hover:underline">Parcourir les annonces</Link>
+        <Link href="/occasions-mariage/annonces" className="label-xs text-rose-600 hover:underline">Parcourir les annonces</Link>
       </div>
     );
   }

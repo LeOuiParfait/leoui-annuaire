@@ -41,9 +41,9 @@ function StatsRow() {
 }
 
 export const metadata: Metadata = pageMeta({
-  title: 'LeOui Market : marketplace du mariage entre particuliers',
-  description: 'Achetez et vendez décoration, accessoires et tenues de mariage entre particuliers, avec paiement sécurisé par un prestataire de paiement.',
-  path: '/market',
+  title: "Articles de mariage d'occasion entre particuliers",
+  description: "Achetez et vendez décoration, accessoires et tenues de mariage d'occasion entre particuliers, avec paiement sécurisé par un prestataire de paiement.",
+  path: '/occasions-mariage',
 });
 
 export default function MarketHomePage() {
@@ -99,7 +99,7 @@ export default function MarketHomePage() {
               </h2>
             </div>
             <Link
-              href="/market/annonces"
+              href="/occasions-mariage/annonces"
               className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-rose-600 hover:text-rose-700"
             >
               Tout voir <ArrowRight className="w-4 h-4" />
@@ -107,7 +107,7 @@ export default function MarketHomePage() {
           </div>
           <LatestListings limit={8} />
           <Link
-            href="/market/annonces"
+            href="/occasions-mariage/annonces"
             className="sm:hidden flex items-center justify-center gap-1.5 mt-6 text-sm font-medium text-rose-600"
           >
             Voir toutes les annonces <ArrowRight className="w-4 h-4" />
@@ -119,7 +119,7 @@ export default function MarketHomePage() {
           <HowItWorksRow
             eyebrow="Pour les acheteurs"
             title="Trouvez votre article en 3 étapes"
-            cta={{ label: 'Parcourir les annonces', href: '/market/annonces' }}
+            cta={{ label: 'Parcourir les annonces', href: '/occasions-mariage/annonces' }}
             steps={STEPS_BUYER}
             image="https://images.pexels.com/photos/2959192/pexels-photo-2959192.jpeg?auto=compress&cs=tinysrgb&w=900"
             imageAlt="Acheteuse parcourant les annonces"
@@ -127,7 +127,7 @@ export default function MarketHomePage() {
           <HowItWorksRow
             eyebrow="Pour les vendeurs"
             title="Revendez vos articles en 3 étapes"
-            cta={{ label: 'Déposer une annonce', href: '/market/deposer-une-annonce' }}
+            cta={{ label: 'Déposer une annonce', href: '/occasions-mariage/deposer-une-annonce' }}
             steps={STEPS_SELLER}
             image="https://images.pexels.com/photos/33642063/pexels-photo-33642063.jpeg?auto=compress&cs=tinysrgb&w=900"
             imageAlt="Vendeur préparant ses articles"
@@ -145,7 +145,7 @@ export default function MarketHomePage() {
                 Parcourir par catégorie
               </h2>
             </div>
-            <Link href="/market/annonces" className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-rose-600 hover:text-rose-700">
+            <Link href="/occasions-mariage/annonces" className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-rose-600 hover:text-rose-700">
               Tout voir <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -171,7 +171,7 @@ export default function MarketHomePage() {
               dès que l'acheteur confirme la réception.
             </p>
             <Link
-              href="/market/deposer-une-annonce"
+              href="/occasions-mariage/deposer-une-annonce"
               className="inline-flex items-center gap-2 bg-white text-rose-600 font-semibold px-7 py-3.5 rounded-full text-sm hover:bg-rose-50 transition-colors"
             >
               <Plus className="w-4 h-4" /> Déposer une annonce

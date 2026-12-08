@@ -209,7 +209,7 @@ export default function ListingDetailPage() {
       <div className="min-h-screen bg-ivory-50 flex flex-col justify-between">
         <Header />
         <div className="max-w-xl mx-auto px-4 py-32 text-center">
-          <h1 className="font-serif text-3xl text-charcoal-900 mb-3">Annonce introuvable</h1>
+          <h2 className="font-serif text-3xl text-charcoal-900 mb-3">Annonce introuvable</h2>
           <p className="text-sm text-charcoal-500 mb-8">
             Cet article n’est plus disponible ou a été retiré de la marketplace.
           </p>
@@ -301,7 +301,7 @@ export default function ListingDetailPage() {
                       </span>
                     )}
                   </div>
-                  <h1 className="font-serif text-2xl text-charcoal-900 leading-snug">{listing.title}</h1>
+                  <h2 className="font-serif text-2xl text-charcoal-900 leading-snug">{listing.title}</h2>
                 </div>
                 
               </div>

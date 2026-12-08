@@ -30,7 +30,6 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     title: `${l.title}${price ? `, ${price}` : ''}`,
     description: truncate(l.description || `${l.title} sur LeOui Market, la marketplace du mariage.`),
     path: `/market/produit/${params.slug}`,
-    image: Array.isArray(l.images) ? l.images[0] : undefined,
   });
 }
 
@@ -55,6 +54,12 @@ export default async function ListingLayout({ children, params }: { children: Re
   return (
     <>
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
+      {l && (
+        <div className="sr-only">
+          <h1>{l.title}</h1>
+          {l.description && <p>{truncate(l.description, 400)}</p>}
+        </div>
+      )}
       {children}
     </>
   );

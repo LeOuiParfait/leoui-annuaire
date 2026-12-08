@@ -5,7 +5,7 @@ import Footer from '@/components/Footer';
 
 export const metadata: Metadata = pageMeta({
   title: "Conditions générales d'utilisation",
-  description: "Conditions générales d'utilisation de la plateforme LeOui.net.",
+  description: "Conditions générales d'utilisation de LeOui.net : règles d'accès à la plateforme, engagements des couples et des prestataires, paiements et responsabilités.",
   path: '/terms',
 });
 

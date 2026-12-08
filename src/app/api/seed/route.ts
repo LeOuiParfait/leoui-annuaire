@@ -93,7 +93,7 @@ export async function GET() {
         email: clientEmail,
         name: 'Sophie',
         partner: 'Thomas',
-        phone: '0612345678',
+        phone: '+33687217118',
         event_date: '2026-09-15',
         budget: 35000,
         guest_count: 120,

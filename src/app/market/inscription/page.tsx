@@ -8,7 +8,7 @@ import GoogleLogo from '@/components/GoogleLogo';
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight } from 'lucide-react';
 import { sendEmailVerification } from 'firebase/auth';
 import { signUp } from '@/lib/auth-helpers';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, googleAuthErrorMessage } from '@/contexts/AuthContext';
 import CityAutocompleteInput, { LocationSuggestion } from '@/components/CityAutocompleteInput';
 import AddressAutocompleteInput, { AddressSuggestion } from '@/components/AddressAutocompleteInput';
 import MarketAuthShell from '@/components/market/MarketAuthShell';
@@ -112,9 +112,8 @@ export default function MarketSignupPage() {
       toast.success(isNew ? 'Compte créé avec succès !' : 'Connexion réussie !');
     } catch (err: any) {
       redirected.current = false;
-      const code = err?.code || '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      setError('Erreur lors de la connexion. Veuillez réessayer.');
+      const msg = googleAuthErrorMessage(err);
+      if (msg) setError(msg);
     } finally {
       setSocialLoading(false);
     }

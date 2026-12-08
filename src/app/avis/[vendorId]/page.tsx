@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { Star, Send, Check, Store, LogIn, Pencil, Trash2 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, googleAuthErrorMessage } from '@/contexts/AuthContext';
 import { getDocument, getDocuments, addDocument, updateDocument, deleteDocument } from '@/lib/db';
 import { sendEmail } from '@/lib/email';
 import { renderNewReviewEmail } from '@/lib/email-template';
@@ -266,7 +266,7 @@ export default function AvisPublicPage() {
                 </Link>
               </div>
               <button
-                onClick={() => signInWithGoogle(redirectTo)}
+                onClick={() => signInWithGoogle(redirectTo).catch((e) => { const m = googleAuthErrorMessage(e); if (m) toast.error(m); })}
                 className="w-full flex items-center justify-center gap-2 px-5 py-2.5 border border-charcoal-200 text-charcoal-700 rounded-xl text-sm font-medium hover:bg-stone-50 transition-colors"
               >
                 <GoogleLogo /> Continuer avec Google

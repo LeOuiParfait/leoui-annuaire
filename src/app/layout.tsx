@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { DM_Sans, Cormorant_Garamond } from 'next/font/google';
 import './globals.css';
 import Providers from '@/components/Providers';
-import { SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, absoluteUrl, jsonLd } from '@/lib/seo';
+import { SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, OG_IMAGE_SIZE, SITE_PHONE, absoluteUrl, jsonLd } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: 'fr_FR',
     type: 'website',
-    images: [{ url: DEFAULT_OG_IMAGE, alt: 'LeOui.net, la plateforme du mariage' }],
+    images: [{ url: DEFAULT_OG_IMAGE, alt: 'LeOui.net, la plateforme du mariage', ...OG_IMAGE_SIZE }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -87,6 +87,8 @@ const siteJsonLd = [
     logo: absoluteUrl('/favicon.svg'),
     description: DEFAULT_DESCRIPTION,
     areaServed: 'FR',
+    telephone: SITE_PHONE,
+    contactPoint: { '@type': 'ContactPoint', telephone: SITE_PHONE, contactType: 'customer service', areaServed: 'FR', availableLanguage: 'fr' },
   },
   {
     '@context': 'https://schema.org',

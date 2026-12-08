@@ -106,7 +106,7 @@ export default function ArticleDetailPage() {
               </span>
             </div>
 
-            <h1 className="font-display text-display-lg text-charcoal-900 mb-5">{article.title}</h1>
+            <h2 className="font-display text-display-lg text-charcoal-900 mb-5">{article.title}</h2>
             <p className="text-heading-sm text-charcoal-700 mb-7 leading-relaxed">{article.excerpt}</p>
 
             {/* Author + Share */}

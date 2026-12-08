@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { adminDb } from '@/lib/firebase-admin';
 import { SITE_URL } from '@/lib/seo';
+import { CATEGORY_SLUGS, citiesOf, loadLandingVendors, vendorsForCategory } from '@/lib/seo-landing';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,10 +42,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     safe(async () => (await adminDb.collection('market_listings').where('status', '==', 'active').limit(2000).get()).docs, [] as any[]),
   ]);
 
+  const landingVendors = await loadLandingVendors();
+  const landing = CATEGORY_SLUGS.flatMap((c) => {
+    const inCat = vendorsForCategory(landingVendors, c.name);
+    if (!inCat.length) return [];
+    return [
+      { url: `${SITE_URL}/prestataires-mariage/${c.slug}`, lastModified: now, changeFrequency: 'weekly' as const, priority: 0.8 },
+      ...citiesOf(inCat).map((city) => ({
+        url: `${SITE_URL}/prestataires-mariage/${c.slug}/${city.slug}`,
+        lastModified: now,
+        changeFrequency: 'weekly' as const,
+        priority: 0.7,
+      })),
+    ];
+  });
+
   const dated = (v?: string) => (v && !isNaN(Date.parse(v)) ? new Date(v) : now);
 
   return [
     ...STATIC.map((s) => ({ url: `${SITE_URL}${s.path}`, lastModified: now, changeFrequency: s.changeFrequency, priority: s.priority })),
+    ...landing,
     ...vendors
       .filter((d) => (d.data() as any)?.name && (d.data() as any)?.status !== 'inactive')
       .map((d) => ({

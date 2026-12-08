@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   const description = truncate(
     v.description || `${v.name}, ${v.category || 'prestataire de mariage'}${where}. Consultez les photos, avis et demandez un devis gratuit sur ${SITE_NAME}.`,
   );
-  return pageMeta({ title, description, path: `/vendors/${params.id}`, image: vendorImage(v), type: 'website' });
+  return pageMeta({ title, description, path: `/vendors/${params.id}` });
 }
 
 export default async function VendorLayout({ children, params }: { children: React.ReactNode; params: { id: string } }) {
@@ -52,6 +52,12 @@ export default async function VendorLayout({ children, params }: { children: Rea
   return (
     <>
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
+      {v && (
+        <div className="sr-only">
+          <h1>{`${v.name}, ${v.category || 'prestataire de mariage'}${v.location ? ` à ${v.location}` : ''}`}</h1>
+          {v.description && <p>{truncate(v.description, 400)}</p>}
+        </div>
+      )}
       {children}
     </>
   );

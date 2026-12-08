@@ -2,11 +2,15 @@ import type { Metadata } from 'next';
 
 const envUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || '';
 
-export const SITE_URL = (envUrl && !/localhost|127\.0\.0\.1/.test(envUrl) ? envUrl : 'https://leoui.net').replace(/\/$/, '');
+export const SITE_URL = (envUrl && !/localhost|127\.0\.0\.1/.test(envUrl) ? envUrl : 'https://www.leoui.net')
+  .replace(/\/$/, '')
+  .replace(/^(https?:\/\/)leoui\.net/, '$1www.leoui.net');
 export const SITE_NAME = 'LeOui.net';
-export const DEFAULT_OG_IMAGE = '/couple-default.jpg';
+export const DEFAULT_OG_IMAGE = '/mariage%20(1).jpg';
+export const OG_IMAGE_SIZE = { width: 1280, height: 853 };
+export const SITE_PHONE = '+33687217118';
 export const DEFAULT_DESCRIPTION =
-  "LeOui.net, la plateforme pour organiser votre mariage en France : trouvez des prestataires vérifiés (photographes, traiteurs, lieux, DJ, fleuristes), planifiez votre jour J et gérez votre budget au même endroit.";
+  "Organisez votre mariage en France : prestataires vérifiés (photographes, traiteurs, lieux, DJ, fleuristes), planning du jour J et budget réunis au même endroit.";
 
 export const absoluteUrl = (path = '/') => `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 
@@ -19,14 +23,13 @@ interface PageMetaInput {
   title: string;
   description: string;
   path: string;
-  image?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
   keywords?: string[];
 }
 
-export function pageMeta({ title, description, path, image, type = 'website', noindex, keywords }: PageMetaInput): Metadata {
-  const img = image || DEFAULT_OG_IMAGE;
+export function pageMeta({ title, description, path, type = 'website', noindex, keywords }: PageMetaInput): Metadata {
+  const img = DEFAULT_OG_IMAGE;
   return {
     title,
     description,
@@ -40,7 +43,7 @@ export function pageMeta({ title, description, path, image, type = 'website', no
       siteName: SITE_NAME,
       locale: 'fr_FR',
       type,
-      images: [{ url: img, alt: title }],
+      images: [{ url: img, alt: title, ...OG_IMAGE_SIZE }],
     },
     twitter: { card: 'summary_large_image', title, description, images: [img] },
   };

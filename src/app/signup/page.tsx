@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Heart, Mail, Lock, User, Users, Euro, ArrowRight, Eye, EyeOff, Check, Calendar, Search, ClipboardList, MessageSquare, BarChart3, MapPin, Home } from 'lucide-react';
 import { signUp } from '@/lib/auth-helpers';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, googleAuthErrorMessage } from '@/contexts/AuthContext';
 import { sendEmail } from '@/lib/email';
 import { renderWelcomeEmail } from '@/lib/email-template';
 import CityAutocompleteInput from '@/components/CityAutocompleteInput';
@@ -72,13 +72,9 @@ export default function SignupPage() {
       if (isNew) { notifySignup(); toast.success('Compte créé avec succès ! Bienvenue sur LeOui.net.'); }
       else toast.success('Connexion réussie !');
     } catch (err: any) {
-      const code = err?.code || '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      if (code === 'auth/account-exists-with-different-credential') {
-        setError('Un compte existe déjà avec cet email. Essayez de vous connecter.');
-      } else {
-        setError('Erreur lors de la connexion. Veuillez réessayer.');
-      }
+      hasRedirectedRef.current = false;
+      const msg = googleAuthErrorMessage(err);
+      if (msg) setError(msg);
     } finally {
       setSocialLoading(false);
     }

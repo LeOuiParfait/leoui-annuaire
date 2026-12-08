@@ -462,7 +462,7 @@ export default function VendorProfileDetailView({
 
             {/* Mobile Vendor Info Section - appears after videos */}
             <div className="lg:hidden mt-6 pb-4 border-b border-charcoal-200">
-              <h1 className="font-display text-[1.6rem] leading-tight text-charcoal-900 mb-1">{vendor.name}</h1>
+              <h2 className="font-display text-[1.6rem] leading-tight text-charcoal-900 mb-1">{vendor.name}</h2>
               {vendor.tagline && <p className="text-sm text-charcoal-500 italic mb-2">{vendor.tagline}</p>}
               <div className="flex items-center gap-2 mb-2">
                 <div className="flex gap-0.5">
@@ -1116,7 +1116,7 @@ export default function VendorProfileDetailView({
           {/* RIGHT STICKY SIDEBAR - Desktop only */}
           <div className="hidden lg:block w-full lg:w-[310px] flex-shrink-0 order-last lg:order-last">
             <div className="sticky top-24">
-              <h1 className="font-display text-[1.6rem] leading-tight text-charcoal-900 mb-1">{vendor.name}</h1>
+              <h2 className="font-display text-[1.6rem] leading-tight text-charcoal-900 mb-1">{vendor.name}</h2>
               {vendor.tagline && <p className="text-sm text-charcoal-500 italic mb-2">{vendor.tagline}</p>}
               <div className="flex items-center gap-2 mb-2">
                 <div className="flex gap-0.5">

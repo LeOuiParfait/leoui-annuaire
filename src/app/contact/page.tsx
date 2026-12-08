@@ -60,7 +60,7 @@ export default function ContactPage() {
             <h2 className="font-serif text-heading-xl text-charcoal-900" style={{ fontWeight: 400 }}>Nos coordonnées</h2>
             {[
               { icon: Mail, label: 'Email', value: 'hello@leoui.net', href: 'mailto:hello@leoui.net' },
-              { icon: Phone, label: 'Téléphone', value: '+33 1 23 45 67 89', href: 'tel:+33123456789' },
+              { icon: Phone, label: 'Téléphone', value: '+33 6 87 21 71 18', href: 'tel:+33687217118' },
               { icon: MapPin, label: 'Adresse', value: '15 rue de la Paix, 75001 Paris', href: null },
             ].map(({ icon: Icon, label, value, href }) => (
               <div key={label} className="flex items-start gap-4">

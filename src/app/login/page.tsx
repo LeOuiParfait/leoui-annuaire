@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import GoogleLogo from '@/components/GoogleLogo';
 import { Eye, EyeOff, Mail, Lock, ArrowRight, Heart } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, googleAuthErrorMessage } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
 export default function LoginPage() {
@@ -45,13 +45,9 @@ export default function LoginPage() {
       if (isNew) toast.success('Compte créé avec succès ! Bienvenue sur LeOui.net.');
       else toast.success('Connexion réussie !');
     } catch (err: any) {
-      const code = err?.code || '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      if (code === 'auth/account-exists-with-different-credential') {
-        setError('Un compte existe déjà avec cet email. Connectez-vous par email/mot de passe.');
-      } else {
-        setError('Erreur lors de la connexion. Veuillez réessayer.');
-      }
+      hasRedirectedRef.current = false;
+      const msg = googleAuthErrorMessage(err);
+      if (msg) setError(msg);
     } finally {
       setSocialLoading(false);
     }

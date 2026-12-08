@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import GoogleLogo from '@/components/GoogleLogo';
 import { Eye, EyeOff, Mail, Lock, ArrowRight } from 'lucide-react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, googleAuthErrorMessage } from '@/contexts/AuthContext';
 import MarketAuthShell from '@/components/market/MarketAuthShell';
 import LeOuiNetEntryCard from '@/components/market/LeOuiNetEntryCard';
 import { inputCls, primaryBtn } from '@/components/market/ui';
@@ -65,13 +65,8 @@ export default function MarketLoginPage() {
       toast.success(isNew ? 'Compte créé avec succès !' : 'Connexion réussie !');
     } catch (err: any) {
       redirected.current = false;
-      const code = err?.code || '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      setError(
-        code === 'auth/account-exists-with-different-credential'
-          ? 'Un compte existe déjà avec cet email. Connectez-vous par email et mot de passe.'
-          : 'Erreur lors de la connexion. Veuillez réessayer.'
-      );
+      const msg = googleAuthErrorMessage(err);
+      if (msg) setError(msg);
     } finally {
       setSocialLoading(false);
     }

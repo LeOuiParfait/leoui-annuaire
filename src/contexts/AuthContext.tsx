@@ -4,12 +4,28 @@ import PageLoader from '@/components/loaders/PageLoader';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   onAuthStateChanged, signInWithEmailAndPassword, signOut as firebaseSignOut,
-  signInWithPopup, GoogleAuthProvider, updateProfile,
+  signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, updateProfile,
   User,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { getDocument, getDocuments, setDocument, addDocument } from '@/lib/db';
+import { notifySignup } from '@/lib/notify-signup';
+
+const GOOGLE_REDIRECT_KEY = 'leoui_google_redirect';
+
+/** Message utilisateur pour une erreur de connexion Google, ou null si l'annulation est volontaire. */
+export function googleAuthErrorMessage(err: any): string | null {
+  const code = err?.code || '';
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled') return null;
+  if (code === 'auth/account-exists-with-different-credential') return 'Un compte existe déjà avec cet email. Connectez-vous par email et mot de passe.';
+  if (code === 'auth/network-request-failed') return 'Problème de réseau. Vérifiez votre connexion et réessayez.';
+  if (code === 'auth/too-many-requests') return 'Trop de tentatives. Patientez quelques instants avant de réessayer.';
+  if (code === 'auth/user-disabled') return 'Ce compte a été désactivé. Contactez le support.';
+  if (code === 'auth/unauthorized-domain') return 'Ce domaine n’est pas autorisé pour la connexion Google. Contactez le support.';
+  if (code === 'auth/operation-not-allowed') return 'La connexion Google est momentanément indisponible. Utilisez votre email et mot de passe.';
+  return 'Erreur lors de la connexion avec Google. Veuillez réessayer.';
+}
 
 interface AuthUser {
   uid: string;
@@ -210,9 +226,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInWithGoogle = async (redirectTo?: string): Promise<{ isNew: boolean }> => {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    const result = await signInWithPopup(auth, provider);
-    return handleSocialLogin(result.user, redirectTo);
+    try {
+      const result = await signInWithPopup(auth, provider);
+      return await handleSocialLogin(result.user, redirectTo);
+    } catch (err: any) {
+      const code = err?.code || '';
+      if (code !== 'auth/popup-blocked' && code !== 'auth/operation-not-supported-in-this-environment') throw err;
+      try { sessionStorage.setItem(GOOGLE_REDIRECT_KEY, JSON.stringify({ redirectTo: redirectTo || null })); } catch { /* stockage indisponible */ }
+      await signInWithRedirect(auth, provider);
+      return new Promise<{ isNew: boolean }>(() => {});
+    }
   };
+
+  useEffect(() => {
+    let stored: { redirectTo?: string | null } | null = null;
+    try {
+      const raw = sessionStorage.getItem(GOOGLE_REDIRECT_KEY);
+      if (raw) stored = JSON.parse(raw);
+    } catch { /* ignore */ }
+    if (!stored) return;
+    try { sessionStorage.removeItem(GOOGLE_REDIRECT_KEY); } catch { /* ignore */ }
+    getRedirectResult(auth)
+      .then(async (result) => {
+        if (!result) return;
+        const { isNew } = await handleSocialLogin(result.user, stored?.redirectTo || undefined);
+        if (isNew) notifySignup();
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, loading, hasCoupleSpace, signIn, signInWithGoogle, signOut, signOutTo, refreshUser }}>

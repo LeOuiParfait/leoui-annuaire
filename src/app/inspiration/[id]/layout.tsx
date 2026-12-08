@@ -20,9 +20,8 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   return {
     ...pageMeta({
       title: a.title,
-      description: truncate(a.excerpt || a.content || ''),
+      description: truncate(`${a.excerpt || ''} ${a.content || ''}`, 160),
       path: `/inspiration/${params.id}`,
-      image: a.imageUrl || undefined,
       type: 'article',
       keywords: Array.isArray(a.tags) ? a.tags : undefined,
     }),
@@ -47,6 +46,12 @@ export default async function ArticleLayout({ children, params }: { children: Re
   return (
     <>
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />}
+      {a && (
+        <div className="sr-only">
+          <h1>{a.title}</h1>
+          {a.excerpt && <p>{a.excerpt}</p>}
+        </div>
+      )}
       {children}
     </>
   );

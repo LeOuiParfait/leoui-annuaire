@@ -1,6 +1,13 @@
 import * as admin from 'firebase-admin';
 
-if (!admin.apps.length) {
+let initialized = false;
+
+function ensureInit(): void {
+  if (initialized || admin.apps.length) {
+    initialized = true;
+    return;
+  }
+
   const projectId = process.env.FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
   const rawPrivateKey = process.env.FIREBASE_PRIVATE_KEY;
@@ -25,12 +32,25 @@ if (!admin.apps.length) {
       }),
       projectId,
     });
+    initialized = true;
   } catch (e: any) {
     const msg = e?.message || String(e);
     throw new Error(`Firebase Admin initialization failed: ${msg}`);
   }
 }
 
-export const adminAuth = admin.auth();
-export const adminDb = admin.firestore();
+/** Instance lazy : n'initialise le SDK (et ne vérifie les env vars) qu'au premier appel. */
+function lazy<T extends object>(factory: () => T): T {
+  return new Proxy({} as T, {
+    get(_, prop) {
+      ensureInit();
+      const target = factory() as any;
+      const value = target[prop];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+}
+
+export const adminDb = lazy(() => admin.firestore());
+export const adminAuth = lazy(() => admin.auth());
 export { admin };

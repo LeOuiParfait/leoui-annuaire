@@ -465,6 +465,14 @@ Accès **uniquement via API routes** (Admin SDK) — règles Firestore : `allow 
 Routage : la catégorie détermine l'équipe (`commercial` → équipe commerciale) ; l'admin peut ré-étiqueter.
 Réponse équipe → statut `pending` ; réponse du demandeur → `open`.
 
+## 10. Journal des e-mails — `email_log/{id}`
+
+```
+to, subject, ok: bool, error?: string, created_at
+```
+Écrit par `sendEmailServer` (`src/lib/email.server.ts`) après chaque envoi, succès ou échec.
+Accès **serveur uniquement** (Admin SDK) — règles : `allow read, write: if false` + exclu du wildcard.
+
 ## Onglet « À venir » (Adnane)
 
 Pas de collection : liste statique dans `src/lib/upcoming-features.ts`

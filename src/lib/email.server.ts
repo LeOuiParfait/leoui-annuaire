@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { emailToText } from './email-template';
+import { adminDb } from './firebase-admin';
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
@@ -13,6 +14,15 @@ const transporter = nodemailer.createTransport({
  * Envoi d'email côté serveur (API routes, webhooks).
  * Non-bloquant : log l'erreur et retourne false au lieu de throw.
  */
+/** Journalise chaque envoi dans Firestore (email_log). Best-effort : ne bloque jamais l'envoi. */
+async function logEmail(entry: { to: string; subject: string; ok: boolean; error?: string }) {
+  try {
+    await adminDb.collection('email_log').add({ ...entry, created_at: new Date().toISOString() });
+  } catch {
+    /* journalisation best-effort */
+  }
+}
+
 export async function sendEmailServer(params: {
   to: string;
   subject: string;
@@ -32,9 +42,11 @@ export async function sendEmailServer(params: {
       html: params.html,
       text: params.text ?? (params.html ? emailToText(params.html) : undefined),
     });
+    await logEmail({ to: params.to, subject: params.subject, ok: true });
     return true;
   } catch (err) {
     console.error('[email] send failed:', err);
+    await logEmail({ to: params.to, subject: params.subject, ok: false, error: String(err).slice(0, 500) });
     return false;
   }
 }

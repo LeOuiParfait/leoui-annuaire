@@ -375,6 +375,26 @@ export function renderPaymentFailedEmail(opts: { name: string }) {
   });
 }
 
+/* ── Sécurité compte ── */
+
+export function renderPasswordChangedEmail(opts: { name: string; email: string }) {
+  return renderEmailTemplate({
+    kicker: 'Sécurité du compte',
+    title: 'Votre mot de passe a été modifié',
+    preheader: 'Confirmation de changement de mot de passe',
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p(`Le mot de passe de votre compte <strong>${esc(opts.email)}</strong> vient d’être modifié. Si c’est bien vous, aucune action n’est requise.`) +
+      `<div style="margin:18px 0 0;padding:14px 16px;background:#FEF2F2;border-radius:10px;font-size:13.5px;color:#991B1B;line-height:1.5;">
+        <strong>Vous n’êtes pas à l’origine de cette modification&nbsp;?</strong><br/>
+        Votre compte est peut-être compromis&nbsp;: reconnectez-vous au plus vite pour définir un nouveau mot de passe, puis contactez-nous.
+      </div>`,
+    ctaLabel: 'Sécuriser mon compte',
+    ctaUrl: appUrl('/login'),
+    footerNote: 'Vous recevez cet e-mail suite à un changement sur votre compte LeOui.net.',
+  });
+}
+
 /* ── Assistance ── */
 
 export function renderSupportReceivedEmail(opts: { name: string; subject: string; category: string; message: string }) {

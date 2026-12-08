@@ -31,5 +31,8 @@ if (isConfigured) {
   storage = getStorage(app);
 }
 
+// E-mails Firebase Auth (reset, vérification) en français.
+auth.languageCode = 'fr';
+
 export { auth, db, storage };
 export default app;

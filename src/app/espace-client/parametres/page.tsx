@@ -8,6 +8,8 @@ import { updateDocument } from '@/lib/db';
 import { User, Lock, LogOut, Save, Camera } from 'lucide-react';
 import { uploadFile } from '@/lib/storage';
 import { toast } from 'sonner';
+import { sendEmail } from '@/lib/email';
+import { renderPasswordChangedEmail } from '@/lib/email-template';
 import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 
@@ -75,6 +77,7 @@ export default function ParametresPage() {
       const credential = EmailAuthProvider.credential(user.email, currentPassword);
       await reauthenticateWithCredential(auth.currentUser!, credential);
       await updatePassword(auth.currentUser!, newPassword);
+      sendEmail({ to: auth.currentUser!.email!, subject: 'Votre mot de passe LeOui.net a été modifié', html: renderPasswordChangedEmail({ name: auth.currentUser!.displayName || 'Membre', email: auth.currentUser!.email || '' }) });
       setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
       toast.success('Mot de passe modifié');
     } catch (e: any) {

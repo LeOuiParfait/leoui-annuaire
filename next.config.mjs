@@ -9,6 +9,7 @@ const PRIVATE = [
   '/planning-jour-j/:path*',
   '/playlist/:path*',
   '/loaders',
+  '/reset-password',
   '/occasions-mariage/connexion',
   '/occasions-mariage/inscription',
   '/occasions-mariage/deposer-une-annonce',
@@ -37,6 +38,7 @@ const nextConfig = {
     return [
       { source: '/vendors', destination: '/prestataires-mariage', permanent: true },
       { source: '/market/:path*', destination: '/occasions-mariage/:path*', permanent: true },
+      { source: '/forgot-password', destination: '/reset-password', permanent: true },
     ];
   },
   async headers() {

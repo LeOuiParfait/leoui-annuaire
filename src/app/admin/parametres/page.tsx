@@ -19,6 +19,8 @@ import { uploadFile } from '@/lib/storage';
 import { updatePassword, EmailAuthProvider, reauthenticateWithCredential, updateProfile } from 'firebase/auth';
 import { updateDocument } from '@/lib/db';
 import { toast } from 'sonner';
+import { sendEmail } from '@/lib/email';
+import { renderPasswordChangedEmail } from '@/lib/email-template';
 import {
   Camera, Lock, LogOut, Shield, UserPlus, Loader2, Eye, EyeOff,
   Check, UserCheck,
@@ -151,6 +153,7 @@ export default function AdminParametresPage() {
       const cred = EmailAuthProvider.credential(user.email, currentPwd);
       await reauthenticateWithCredential(auth.currentUser!, cred);
       await updatePassword(auth.currentUser!, newPwd);
+      sendEmail({ to: auth.currentUser!.email!, subject: 'Votre mot de passe LeOui.net a été modifié', html: renderPasswordChangedEmail({ name: auth.currentUser!.displayName || 'Membre', email: auth.currentUser!.email || '' }) });
       setCurrentPwd(''); setNewPwd(''); setConfirmPwd('');
       toast.success('Mot de passe modifié');
     } catch (e: any) {

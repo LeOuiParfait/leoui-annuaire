@@ -13,6 +13,8 @@ import {
 } from 'firebase/auth';
 import { BadgeCheck, Camera, Eye, EyeOff, Loader2, Mail, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { sendEmail } from '@/lib/email';
+import { renderPasswordChangedEmail } from '@/lib/email-template';
 import CityAutocompleteInput, { LocationSuggestion } from '@/components/CityAutocompleteInput';
 import AddressAutocompleteInput, { AddressSuggestion } from '@/components/AddressAutocompleteInput';
 import { Avatar, Field, SectionTitle, inputCls, primaryBtn, ghostBtn } from '@/components/market/ui';
@@ -216,6 +218,7 @@ export default function MarketProfilePage() {
     try {
       await reauthenticateWithCredential(fu, EmailAuthProvider.credential(fu.email, currentPwd));
       await updatePassword(fu, newPwd);
+      sendEmail({ to: fu.email!, subject: 'Votre mot de passe LeOui.net a été modifié', html: renderPasswordChangedEmail({ name: fu.displayName || 'Membre', email: fu.email || '' }) });
       setCurrentPwd('');
       setNewPwd('');
       setConfirmPwd('');

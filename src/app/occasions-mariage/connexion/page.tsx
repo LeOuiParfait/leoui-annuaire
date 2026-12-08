@@ -104,7 +104,7 @@ export default function MarketLoginPage() {
         <label className="block">
           <span className="flex items-center justify-between mb-2">
             <span className="label-xs text-charcoal-600">Mot de passe</span>
-            <Link href="/forgot-password" className="text-xs text-charcoal-400 hover:text-charcoal-800 transition-colors">
+            <Link href="/reset-password" className="text-xs text-charcoal-400 hover:text-charcoal-800 transition-colors">
               Oublié ?
             </Link>
           </span>

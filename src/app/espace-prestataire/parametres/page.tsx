@@ -6,6 +6,8 @@ import PrestataireDashboardLayout from '../PrestataireDashboardLayout';
 import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { toast } from 'sonner';
+import { sendEmail } from '@/lib/email';
+import { renderPasswordChangedEmail } from '@/lib/email-template';
 import { User, Lock, LogOut, ShieldCheck, Save } from 'lucide-react';
 
 export default function ParametresPage() {
@@ -23,6 +25,7 @@ export default function ParametresPage() {
       const cred = EmailAuthProvider.credential(user.email, pwForm.current);
       await reauthenticateWithCredential(auth.currentUser, cred);
       await updatePassword(auth.currentUser, pwForm.next);
+      sendEmail({ to: auth.currentUser!.email!, subject: 'Votre mot de passe LeOui.net a été modifié', html: renderPasswordChangedEmail({ name: auth.currentUser!.displayName || 'Prestataire', email: auth.currentUser!.email || '' }) });
       setPwForm({ current: '', next: '', confirm: '' });
       toast.success('Mot de passe mis à jour');
     } catch (e: any) {

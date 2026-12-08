@@ -19,6 +19,8 @@ export default function robots(): MetadataRoute.Robots {
           '/occasions-mariage/deposer-une-annonce',
           '/occasions-mariage/modifier-annonce/',
           '/occasions-mariage/achat/',
+          '/reset-password',
+          '/forgot-password',
           '/avis/',
           '/livre-or/',
           '/planning-jour-j/',

@@ -203,14 +203,19 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Remember */}
-            <div className="flex items-center gap-2.5 pt-1">
-              <input
-                id="remember"
-                type="checkbox"
-                className="w-4 h-4 border-charcoal-300 accent-rose-600 flex-shrink-0"
-              />
-              <label htmlFor="remember" className="text-xs text-charcoal-500 leading-relaxed">Se souvenir de moi</label>
+            {/* Remember + forgot */}
+            <div className="flex items-center justify-between gap-2.5 pt-1">
+              <div className="flex items-center gap-2.5">
+                <input
+                  id="remember"
+                  type="checkbox"
+                  className="w-4 h-4 border-charcoal-300 accent-rose-600 flex-shrink-0"
+                />
+                <label htmlFor="remember" className="text-xs text-charcoal-500 leading-relaxed">Se souvenir de moi</label>
+              </div>
+              <Link href="/reset-password" className="text-xs text-charcoal-400 hover:text-rose-600 transition-colors">
+                Mot de passe oublié ?
+              </Link>
             </div>
 
             <button

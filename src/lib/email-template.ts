@@ -16,8 +16,12 @@ const BRAND = {
   line: '#EBE3E0',
 };
 
-export const appUrl = (path = ''): string =>
-  `${(process.env.NEXT_PUBLIC_APP_URL || 'https://leoui.net').replace(/\/$/, '')}${path}`;
+const EMAIL_BASE =
+  [process.env.NEXT_PUBLIC_SITE_URL, process.env.NEXT_PUBLIC_APP_URL, 'https://www.leoui.net'].find(
+    (u) => u && !u.includes('localhost') && !u.includes('127.0.0.1')
+  ) || 'https://www.leoui.net';
+
+export const appUrl = (path = ''): string => `${EMAIL_BASE.replace(/\/$/, '')}${path}`;
 
 /** Échappe toute valeur saisie par un utilisateur avant insertion dans le HTML. */
 export const esc = (s: unknown): string =>

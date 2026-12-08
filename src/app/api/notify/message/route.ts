@@ -51,18 +51,27 @@ export async function POST(req: NextRequest) {
       conv.client_id ? uidOfDoc('clients', conv.client_id) : Promise.resolve(''),
       conv.vendor_id ? uidOfDoc('vendors', conv.vendor_id) : Promise.resolve(''),
     ]);
+    const plannerUid = conv.planner_id || '';
+    const isPlannerConv = !!plannerUid || conv.type === 'planner';
     const isAdmin = decoded.role === 'admin';
     const fromClient = decoded.uid === clientUid || decoded.uid === conv.client_id;
-    const fromVendor = decoded.uid === vendorUid || decoded.uid === conv.vendor_id;
+    const fromVendor = decoded.uid === vendorUid || decoded.uid === conv.vendor_id || decoded.uid === plannerUid;
     if (!fromClient && !fromVendor && !isAdmin) throw new ForbiddenError('Accès refusé à cette conversation');
 
-    const toPlanner = fromClient && !fromVendor && conv.type === 'planner';
+    const toPlanner = fromClient && !fromVendor && isPlannerConv;
     const toVendor = fromClient && !fromVendor && !toPlanner;
-    const recipientUid = toVendor ? vendorUid : clientUid;
-    const to = toPlanner ? getAdminEmail() : recipientUid ? await emailOfUid(recipientUid) : '';
+    const recipientUid = toVendor ? vendorUid : toPlanner ? plannerUid : clientUid;
+    const to = toPlanner
+      ? (plannerUid ? await emailOfUid(plannerUid) : '') || getAdminEmail()
+      : recipientUid
+        ? await emailOfUid(recipientUid)
+        : '';
     if (!to) return NextResponse.json({ ok: false, error: 'Destinataire sans adresse e-mail' }, { status: 422 });
 
-    const senderName = (decoded.name as string) || (toVendor ? conv.client_name : conv.vendor_name) || 'Un utilisateur LeOui.net';
+    const senderName =
+      (decoded.name as string) ||
+      (fromClient && !fromVendor ? conv.client_name : conv.vendor_name || conv.planner_name) ||
+      'Un utilisateur LeOui.net';
     const subject = `Nouveau message de ${senderName}`;
     const html = toPlanner
       ? renderContactEmail({ vendorName: 'Équipe LeOui.net', clientName: conv.client_name || senderName, message: content || 'Pièce jointe', replyEmail: decoded.email || undefined })

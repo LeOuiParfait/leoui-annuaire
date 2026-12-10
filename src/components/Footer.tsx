@@ -72,10 +72,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 pb-12 border-b border-white/10">
           <div>
             <Link href="/" className="inline-flex items-center gap-2.5 group" aria-label="Retour à l'accueil LeOui.net">
-              <span className="w-9 h-9 bg-rose-600 flex items-center justify-center">
-                <Heart className="w-4 h-4 text-white fill-white" />
-              </span>
-              <span className="font-serif text-2xl text-ivory-50">LeOui.net</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages%20rose.png" alt="LeOui.net" className="h-9 w-auto" />
             </Link>
             <p className="font-serif text-xl text-ivory-50/80 leading-relaxed mt-6 max-w-md">
               Organisez votre mariage où et quand vous voulez.

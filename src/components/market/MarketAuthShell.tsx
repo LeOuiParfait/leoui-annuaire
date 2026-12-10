@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Heart } from 'lucide-react';
 
 // Coque commune des portails Market (connexion / inscription).
 // Le panneau photo reste fixe à la hauteur de l'écran : il ne s'étire plus
@@ -28,10 +27,8 @@ export default function MarketAuthShell({
 
         <div className="relative z-10 h-full flex flex-col justify-between p-12 text-white">
           <Link href="/" className="flex items-center gap-2.5 w-fit group">
-            <span className="w-7 h-7 border border-white/60 flex items-center justify-center group-hover:bg-white/10 transition-colors">
-              <Heart className="w-3.5 h-3.5 text-white fill-white" />
-            </span>
-            <span className="font-serif text-[1.3rem] tracking-wide">LeOui.net</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages%20blanc.png" alt="LeOui.net" className="h-8 w-auto" />
           </Link>
 
           <div className="max-w-sm">
@@ -51,10 +48,8 @@ export default function MarketAuthShell({
           <img src="/mariage%20(4).jpg" alt="" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/25" />
           <Link href="/" className="absolute bottom-4 left-5 flex items-center gap-2.5">
-            <span className="w-7 h-7 border border-white/50 flex items-center justify-center">
-              <Heart className="w-3.5 h-3.5 text-white fill-white" />
-            </span>
-            <span className="font-serif text-[1.3rem] tracking-wide text-white">LeOui.net</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages%20blanc.png" alt="LeOui.net" className="h-7 w-auto" />
           </Link>
           <Link href="/occasions-mariage" className="absolute bottom-4 right-5 label-xs text-white/80 hover:text-white">
             Market

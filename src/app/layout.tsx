@@ -54,7 +54,6 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   alternates: { canonical: '/' },
   formatDetection: { telephone: false, email: false, address: false },
-  icons: { icon: '/favicon.svg' },
   robots: {
     index: true,
     follow: true,
@@ -84,7 +83,7 @@ const siteJsonLd = [
     '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
     url: SITE_URL,
-    logo: absoluteUrl('/favicon.svg'),
+    logo: absoluteUrl('/symbole.png'),
     description: DEFAULT_DESCRIPTION,
     areaServed: 'FR',
     telephone: SITE_PHONE,

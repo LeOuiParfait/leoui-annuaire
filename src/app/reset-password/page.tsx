@@ -10,7 +10,7 @@ import {
   applyActionCode,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { Eye, EyeOff, Mail, Lock, ArrowRight, Heart, CheckCircle2 } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 type Stage = 'request' | 'verify' | 'form' | 'done' | 'verified' | 'invalid';
@@ -110,10 +110,8 @@ export default function ResetPasswordPage() {
         <div className="absolute inset-0 overlay-full" />
         <div className="absolute inset-0 flex flex-col justify-between p-12">
           <Link href="/" className="flex items-center gap-2.5 w-fit group">
-            <div className="w-7 h-7 border border-white/50 flex items-center justify-center group-hover:bg-white/10 transition-colors">
-              <Heart className="w-3.5 h-3.5 text-white fill-white" />
-            </div>
-            <span className="font-serif text-[1.3rem] tracking-wide text-white">LeOui.net</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages%20blanc.png" alt="LeOui.net" className="h-8 w-auto" />
           </Link>
           <div>
             <div className="flex items-center gap-3 mb-6">
@@ -140,10 +138,8 @@ export default function ResetPasswordPage() {
           />
           <div className="absolute inset-0 overlay-full" />
           <Link href="/" className="absolute bottom-4 left-5 flex items-center gap-2.5">
-            <div className="w-7 h-7 border border-white/50 flex items-center justify-center">
-              <Heart className="w-3.5 h-3.5 text-white fill-white" />
-            </div>
-            <span className="font-serif text-[1.3rem] tracking-wide text-white">LeOui.net</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages%20blanc.png" alt="LeOui.net" className="h-7 w-auto" />
           </Link>
         </div>
 

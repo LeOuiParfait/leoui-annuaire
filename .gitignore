@@ -67,3 +67,6 @@ out
 .agents/
 tsconfig.tsbuildinfo
 email-previews/
+
+# Exports bruts de logos (numérotés) : à renommer selon la convention avant commit
+public/logo leoui.net annuaire de mariages organisation de mariage prestataires de mariages (*).png

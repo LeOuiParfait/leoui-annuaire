@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Heart, Menu, X, Building2, ChevronDown, LayoutDashboard, ShoppingBag, Wallet, Tag, LogOut, User as UserIcon, Scale, Settings, Store } from 'lucide-react';
+import { Menu, X, Building2, ChevronDown, LayoutDashboard, ShoppingBag, Wallet, Tag, LogOut, User as UserIcon, Scale, Settings, Store } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Avatar } from '@/components/market/ui';
 
@@ -85,11 +85,9 @@ export default function Header() {
           <div className="flex items-center justify-between h-[4.25rem]">
 
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2.5 group flex-shrink-0" title="LeOui.net - Accueil" aria-label="Retour à l'accueil">
-              <div className="w-7 h-7 border border-rose-600 flex items-center justify-center transition-colors duration-300 group-hover:bg-rose-600">
-                <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-600 group-hover:text-white group-hover:fill-white transition-colors duration-300" />
-              </div>
-              <span className="font-serif text-[1.3rem] tracking-wide text-charcoal-900 leading-none">LeOui.net</span>
+            <Link href="/" className="flex items-center group flex-shrink-0" title="LeOui.net - Accueil" aria-label="Retour à l'accueil">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages.png" alt="LeOui.net" className="h-7 w-auto" />
             </Link>
 
             {/* Desktop nav — animated underline links */}
@@ -214,10 +212,8 @@ export default function Header() {
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-5 border-b border-charcoal-100">
               <Link href="/" onClick={() => setDrawerOpen(false)} className="flex items-center gap-2.5" title="Accueil" aria-label="Retour à l'accueil">
-                <div className="w-6 h-6 border border-rose-600 flex items-center justify-center">
-                  <Heart className="w-3 h-3 text-rose-600 fill-rose-600" />
-                </div>
-                <span className="font-serif text-lg text-charcoal-900 tracking-wide">LeOui.net</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages.png" alt="LeOui.net" className="h-6 w-auto" />
               </Link>
               <button onClick={() => setDrawerOpen(false)} className="p-1 text-charcoal-500">
                 <X className="w-5 h-5" />

@@ -39,7 +39,7 @@ export default async function ArticleLayout({ children, params }: { children: Re
     datePublished: a.published_at || a.created_at,
     dateModified: a.updated_at || a.published_at,
     author: { '@type': 'Person', name: a.author || SITE_NAME },
-    publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL, logo: { '@type': 'ImageObject', url: absoluteUrl('/favicon.svg') } },
+    publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL, logo: { '@type': 'ImageObject', url: absoluteUrl('/symbole.png') } },
     mainEntityOfPage: absoluteUrl(`/inspiration/${params.id}`),
     inLanguage: 'fr-FR',
   };

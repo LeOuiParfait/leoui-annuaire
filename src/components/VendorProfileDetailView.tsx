@@ -231,7 +231,6 @@ export default function VendorProfileDetailView({
   };
 
   useEffect(() => {
-    if (activeTab !== 'avis') return;
     updateReviewsScrollState();
     const el = reviewsScrollRef.current;
     window.addEventListener('resize', updateReviewsScrollState);
@@ -240,7 +239,7 @@ export default function VendorProfileDetailView({
       window.removeEventListener('resize', updateReviewsScrollState);
       el?.removeEventListener('scroll', updateReviewsScrollState);
     };
-  }, [activeTab, publishedReviews.length]);
+  }, [publishedReviews.length]);
 
   const activePromos = (promotions || []).filter((p: any) => !p.valid_to || new Date(p.valid_to) >= new Date());
 
@@ -615,599 +614,6 @@ export default function VendorProfileDetailView({
               </div>
             </div>
 
-            {/* Tabs */}
-            <div className="mt-10 relative z-10">
-              <div
-                className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1"
-                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
-              >
-                {tabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => scrollToSection(tab.id)}
-                    className={`px-4 py-2 text-sm font-medium whitespace-nowrap rounded-full border transition-all duration-200 flex-shrink-0 ${
-                      activeTab === tab.id
-                        ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
-                        : 'bg-white text-charcoal-500 border-charcoal-200 hover:border-charcoal-400 hover:text-charcoal-800'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Sections */}
-            <div className="mt-8 pb-24 lg:pb-8 space-y-14">
-              <section id="vsec-informations" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
-                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">À propos de ce prestataire</h2>
-                <div>
-                  {vendor.updatedAt && (
-                    <div className="flex items-center gap-3 mb-4 text-body-sm text-charcoal-500">
-                      <span>
-                        Dernière mise à jour :{' '}
-                        {new Date(vendor.updatedAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
-                      </span>
-                    </div>
-                  )}
-
-                  {vendor.description && (
-                    <p className="text-body-lg text-charcoal-700 leading-relaxed mb-6 whitespace-pre-line break-words" style={{ overflowWrap: 'break-word', wordBreak: 'break-word' }}>{vendor.description}</p>
-                  )}
-
-                  {(vendor.experience || vendor.weddingsCompleted) && (
-                    <div className="flex flex-wrap gap-4 mb-6">
-                      {vendor.experience && (
-                        <div className="flex items-center gap-2 px-4 py-2 bg-white border border-charcoal-200 rounded-xl">
-                          <Award className="w-4 h-4 text-charcoal-500" />
-                          <span className="text-sm font-medium text-charcoal-800">{vendor.experience} d'expérience</span>
-                        </div>
-                      )}
-                      {vendor.weddingsCompleted > 0 && (
-                        <div className="flex items-center gap-2 px-4 py-2 bg-white border border-charcoal-200 rounded-xl">
-                          <Users className="w-4 h-4 text-charcoal-500" />
-                          <span className="text-sm font-medium text-charcoal-800">{vendor.weddingsCompleted}+ mariages</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {vendor.tags?.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {vendor.tags.map((t: string) => (
-                        <span key={t} className="px-3 py-1 bg-white border border-charcoal-200 text-charcoal-600 text-xs rounded-full">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {packages.length > 0 && (
-                    <>
-                      <h3 className="font-serif text-xl text-ivory-900 mb-6 mt-8 pb-2 border-b border-ivory-200">Formules & Tarifs</h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                        {packages.map((pkg, i) => (
-                          <div
-                            key={i}
-                            className={`relative p-5 ${
-                              pkg.popular ? 'bg-white border-2 border-rose-600' : 'bg-ivory-50 border border-ivory-200'
-                            }`}
-                          >
-                            {pkg.popular && (
-                              <div className="absolute -top-3 left-5 px-3 py-1 bg-rose-600 text-white text-xs font-semibold uppercase tracking-wider">
-                                Recommandé
-                              </div>
-                            )}
-                            <div className="flex items-start justify-between gap-3 mb-3">
-                              <h4 className="font-serif text-lg text-ivory-900">{pkg.name}</h4>
-                              {pkg.price && (
-                                <p className={`font-serif text-xl whitespace-nowrap ${pkg.popular ? 'text-rose-600' : 'text-ivory-800'}`}>{pkg.price}</p>
-                              )}
-                            </div>
-                            <ul className={`space-y-2 pt-3 border-t ${pkg.popular ? 'border-rose-200' : 'border-ivory-200'}`}>
-                              {pkg.items?.map((item: string, j: number) => (
-                                <li key={j} className="flex items-start gap-2 text-sm text-ivory-700">
-                                  <span className={`w-1 h-1 rounded-full mt-2 flex-shrink-0 ${pkg.popular ? 'bg-rose-500' : 'bg-ivory-600'}`}></span>
-                                  {item}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  )}
-
-                  {(vendor.website || vendor.instagram || vendor.linkedin) && (
-                    <div className="flex flex-wrap gap-3 mt-6 pt-6 border-t border-charcoal-100">
-                      {vendor.website && (
-                        <a
-                          href={vendor.website}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-4 py-2 border border-charcoal-200 rounded-xl text-sm text-charcoal-600 hover:border-rose-300 hover:text-rose-600 transition-all"
-                        >
-                          <Globe className="w-4 h-4" /> Site web
-                        </a>
-                      )}
-                      {vendor.instagram && (
-                        <a
-                          href={`https://instagram.com/${vendor.instagram.replace('@', '')}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-4 py-2 border border-charcoal-200 rounded-xl text-sm text-charcoal-600 hover:border-rose-300 hover:text-rose-600 transition-all"
-                        >
-                          <Instagram className="w-4 h-4" /> {vendor.instagram}
-                        </a>
-                      )}
-                      {vendor.linkedin && (
-                        <a
-                          href={vendor.linkedin.startsWith('http') ? vendor.linkedin : `https://${vendor.linkedin}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-4 py-2 border border-charcoal-200 rounded-xl text-sm text-charcoal-600 hover:border-rose-300 hover:text-rose-600 transition-all"
-                        >
-                          <Linkedin className="w-4 h-4" /> LinkedIn
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </section>
-
-              {faqs.length > 0 && (
-                <section id="vsec-faq" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
-                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Questions fréquentes</h2>
-                <div className="space-y-3">
-                  {faqs.map((faq, i) => (
-                    <div key={i} className="border border-charcoal-200 rounded-xl overflow-hidden">
-                      <button
-                        onClick={() => setFaqOpen(faqOpen === i ? null : i)}
-                        className="w-full flex items-center justify-between p-5 text-left hover:bg-charcoal-50 transition-colors"
-                      >
-                        <span className="font-medium text-charcoal-900">{faq.q}</span>
-                        <ChevronDown
-                          className={`w-5 h-5 text-charcoal-500 transition-transform flex-shrink-0 ml-4 ${faqOpen === i ? 'rotate-180' : ''}`}
-                        />
-                      </button>
-                      {faqOpen === i && (
-                        <div className="px-5 pb-5 text-body-md text-charcoal-700 leading-relaxed border-t border-charcoal-100">
-                          <p className="pt-4">{faq.a}</p>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                </section>
-              )}
-
-              <section id="vsec-avis" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
-                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Avis</h2>
-                <div>
-                  {/* ── Formulaire laisser un avis - client connecté uniquement ── */}
-                  {canReview && !reviewSubmitted && (
-                    <div className="mb-8 relative overflow-hidden rounded-3xl border border-champagne-200 bg-gradient-to-b from-champagne-50/60 to-white p-6 sm:p-8">
-                      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-rose-300 to-transparent" />
-                      <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-rose-600 mb-1.5">Votre avis compte</p>
-                      <h3 className="font-serif text-charcoal-900 text-xl sm:text-2xl mb-1">Partagez votre expérience</h3>
-                      <p className="text-xs text-charcoal-500 flex items-center gap-1.5 mb-6">
-                        <BadgeCheck className="w-3.5 h-3.5 text-green-600" />
-                        Avis vérifié, vous avez fait appel à ce prestataire
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-5">
-                        <div className="flex gap-1.5">
-                          {[1, 2, 3, 4, 5].map((n) => (
-                            <button
-                              key={n}
-                              type="button"
-                              onClick={() => setReviewRating(n)}
-                              className="transition-transform duration-150 hover:scale-125 hover:-rotate-6"
-                              aria-label={`${n} étoile${n > 1 ? 's' : ''}`}
-                            >
-                              <Star
-                                className={`w-8 h-8 transition-colors duration-150 ${n <= reviewRating ? 'text-amber-400 fill-amber-400 drop-shadow-[0_2px_4px_rgba(251,191,36,0.35)]' : 'text-charcoal-200 hover:text-amber-300'}`}
-                              />
-                            </button>
-                          ))}
-                        </div>
-                        <span className="font-serif italic text-charcoal-600">{RATING_LABELS[reviewRating]}</span>
-                      </div>
-
-                      <textarea
-                        value={reviewComment}
-                        onChange={(e) => setReviewComment(e.target.value)}
-                        placeholder="Racontez votre collaboration : la qualité du service, la réactivité, le rendu le jour J…"
-                        rows={4}
-                        className="w-full px-5 py-4 bg-white border border-champagne-200 rounded-2xl text-sm text-charcoal-800 placeholder:text-charcoal-300 resize-none focus:outline-none focus:border-rose-300 focus:ring-4 focus:ring-rose-100/60 transition-all"
-                      />
-
-                      <div className="flex items-center justify-between mt-5">
-                        <p className="text-[11px] text-charcoal-400 italic hidden sm:block">Publié immédiatement, sans modération.</p>
-                        <button
-                          disabled={!reviewComment.trim() || submittingReview}
-                          onClick={async () => {
-                            if (!onSubmitReview) return;
-                            setSubmittingReview(true);
-                            try {
-                              await onSubmitReview({ rating: reviewRating, comment: reviewComment });
-                              setReviewSubmitted(true);
-                              setShowReviewConfirmation(true);
-                              setTimeout(() => setShowReviewConfirmation(false), 4000);
-                            } finally { setSubmittingReview(false); }
-                          }}
-                          className="group inline-flex items-center gap-2 px-6 py-3 bg-rose-600 text-white text-sm font-medium rounded-full hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 ml-auto"
-                        >
-                          {submittingReview ? 'Publication…' : 'Publier mon avis'}
-                          <Send className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* ── Confirmation après publication ── */}
-                  {showReviewConfirmation && (
-                    <div className="mb-6 bg-green-50 border border-green-200 rounded-2xl p-4 flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0">
-                        <Check className="w-4 h-4 text-white" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-green-800">Merci ! Votre avis a été publié.</p>
-                        {existingClientReview && (
-                          <div className="flex gap-0.5 mt-1">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`w-3.5 h-3.5 ${i < existingClientReview.rating ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
-                              />
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* ── Carrousel des avis ── */}
-                  {publishedReviews.length === 0 ? (
-                    <div className="relative py-16 text-center">
-                      <div className="flex items-center justify-center gap-3 mb-5">
-                        <span className="h-px w-10 bg-champagne-300" />
-                        <div className="flex gap-1">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="w-4 h-4 text-champagne-300" />
-                          ))}
-                        </div>
-                        <span className="h-px w-10 bg-champagne-300" />
-                      </div>
-                      <p className="font-serif italic text-charcoal-800 text-xl sm:text-2xl">Aucun avis pour le moment</p>
-                      <p className="text-sm text-charcoal-400 mt-2 max-w-sm mx-auto leading-relaxed">
-                        Ce prestataire n'a pas encore reçu d'avis de ses clients.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="relative sm:-mx-6">
-                      {/* Flèche gauche - visible uniquement si on peut défiler */}
-                      {canScrollLeft && (
-                        <button
-                          type="button"
-                          onClick={() => reviewsScrollRef.current?.scrollBy({ left: -320, behavior: 'smooth' })}
-                          className="hidden sm:flex absolute -left-5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white rounded-full shadow-md border border-charcoal-100 items-center justify-center text-charcoal-600 hover:text-rose-600 hover:border-rose-200 transition-colors"
-                          aria-label="Avis précédents"
-                        >
-                          <ChevronLeft className="w-5 h-5" />
-                        </button>
-                      )}
-
-                      <div
-                        ref={reviewsScrollRef}
-                        className="flex gap-5 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide sm:px-6"
-                        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                      >
-                        {publishedReviews.map((review: any, i: number) => {
-                          const name = review.client_name || review.author || 'Client';
-                          const clientPhoto = review.client_photo || (review.client_id ? clientPhotos[review.client_id] : '') || '';
-                          const initials = name
-                            .split(' ')
-                            .filter(Boolean)
-                            .map((w: string) => w[0])
-                            .slice(0, 2)
-                            .join('')
-                            .toUpperCase();
-                          const comment: string = review.comment || '';
-                          const isLong = comment.length > 180;
-                          return (
-                            <article
-                              key={review.id || i}
-                              className="bg-white rounded-2xl border border-charcoal-100 p-6 shadow-sm flex-shrink-0 w-[85vw] sm:w-[300px] snap-start flex flex-col"
-                            >
-                              <div className="flex items-center gap-3 mb-3">
-                                {clientPhoto ? (
-                                  <img src={clientPhoto} alt={name} className="w-11 h-11 rounded-full object-cover flex-shrink-0" />
-                                ) : (
-                                  <div className="w-11 h-11 rounded-full bg-rose-100 flex items-center justify-center text-rose-700 font-semibold text-sm flex-shrink-0">
-                                    {initials}
-                                  </div>
-                                )}
-                                <div className="min-w-0">
-                                  <p className="font-semibold text-charcoal-900 text-sm truncate">{name}</p>
-                                  <p className="text-xs text-charcoal-400">
-                                    Envoyé le {new Date(review.date || review.created_at || Date.now()).toLocaleDateString('fr-FR')}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-1.5 mb-3">
-                                <div className="flex gap-0.5">
-                                  {[...Array(5)].map((_, j) => (
-                                    <Star
-                                      key={j}
-                                      className={`w-4 h-4 ${j < (review.rating || 5) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
-                                    />
-                                  ))}
-                                </div>
-                                <span className="text-sm font-semibold text-charcoal-900">{(review.rating || 5).toFixed(1)}</span>
-                              </div>
-                              {review.title && (
-                                <p className="font-bold text-charcoal-900 text-sm mb-2">{review.title}</p>
-                              )}
-                              <p className={`text-sm text-charcoal-600 leading-relaxed flex-1 ${isLong ? 'line-clamp-4' : ''}`}>
-                                {comment}
-                              </p>
-                              {isLong && (
-                                <button
-                                  type="button"
-                                  onClick={() => setExpandedReview(review)}
-                                  className="mt-2 text-sm font-semibold text-charcoal-900 underline underline-offset-2 hover:text-rose-600 text-left transition-colors"
-                                >
-                                  En savoir plus
-                                </button>
-                              )}
-                              {review.vendor_reply && (
-                                <div className="mt-3 pt-3 border-t border-charcoal-100">
-                                  <p className="text-xs font-semibold text-rose-600 mb-1">Réponse du prestataire</p>
-                                  <p className="text-xs text-charcoal-500 leading-relaxed line-clamp-3">{review.vendor_reply}</p>
-                                </div>
-                              )}
-                            </article>
-                          );
-                        })}
-                      </div>
-
-                      {/* Flèche droite - visible uniquement si on peut défiler */}
-                      {canScrollRight && (
-                        <button
-                          type="button"
-                          onClick={() => reviewsScrollRef.current?.scrollBy({ left: 320, behavior: 'smooth' })}
-                          className="hidden sm:flex absolute -right-5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white rounded-full shadow-md border border-charcoal-100 items-center justify-center text-charcoal-600 hover:text-rose-600 hover:border-rose-200 transition-colors"
-                          aria-label="Avis suivants"
-                        >
-                          <ChevronRight className="w-5 h-5" />
-                        </button>
-                      )}
-                    </div>
-                  )}
-
-                  {/* ── Modale avis complet ── */}
-                  {expandedReview && (
-                    <div
-                      className="fixed inset-0 z-50 bg-charcoal-900/60 backdrop-blur-sm flex items-center justify-center p-4"
-                      onClick={() => setExpandedReview(null)}
-                    >
-                      <div
-                        className="bg-white rounded-2xl max-w-lg w-full max-h-[80vh] overflow-y-auto p-6 shadow-2xl"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="flex items-start justify-between gap-3 mb-4">
-                          <div className="flex items-center gap-3">
-                            {(() => {
-                              const p = expandedReview.client_photo || (expandedReview.client_id ? clientPhotos[expandedReview.client_id] : '') || '';
-                              return p ? (
-                                <img src={p} alt="" className="w-11 h-11 rounded-full object-cover flex-shrink-0" />
-                              ) : (
-                                <div className="w-11 h-11 rounded-full bg-rose-100 flex items-center justify-center text-rose-700 font-semibold text-sm flex-shrink-0">
-                                  {(expandedReview.client_name || expandedReview.author || 'C')
-                                    .split(' ').filter(Boolean).map((w: string) => w[0]).slice(0, 2).join('').toUpperCase()}
-                                </div>
-                              );
-                            })()}
-                            <div>
-                              <p className="font-semibold text-charcoal-900 text-sm">
-                                {expandedReview.client_name || expandedReview.author || 'Client'}
-                              </p>
-                              <p className="text-xs text-charcoal-400">
-                                Envoyé le {new Date(expandedReview.date || expandedReview.created_at || Date.now()).toLocaleDateString('fr-FR')}
-                              </p>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setExpandedReview(null)}
-                            className="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-charcoal-400 hover:text-charcoal-700 transition-colors flex-shrink-0"
-                            aria-label="Fermer"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
-                        </div>
-                        <div className="flex items-center gap-1.5 mb-4">
-                          <div className="flex gap-0.5">
-                            {[...Array(5)].map((_, j) => (
-                              <Star
-                                key={j}
-                                className={`w-4 h-4 ${j < (expandedReview.rating || 5) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
-                              />
-                            ))}
-                          </div>
-                          <span className="text-sm font-semibold text-charcoal-900">{(expandedReview.rating || 5).toFixed(1)}</span>
-                        </div>
-                        <p className="text-sm text-charcoal-700 leading-relaxed whitespace-pre-line">{expandedReview.comment}</p>
-                        {expandedReview.vendor_reply && (
-                          <div className="mt-4 bg-stone-50 rounded-xl p-4 border border-stone-100">
-                            <p className="text-xs font-semibold text-rose-600 mb-1">Réponse de {vendor.name}</p>
-                            <p className="text-sm text-charcoal-600 leading-relaxed">{expandedReview.vendor_reply}</p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </section>
-
-              {reportages.length > 0 && (
-                <section id="vsec-reportages" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
-                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Reportages</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                  {reportages.map((r, i) => (
-                    <article key={i} className="group relative rounded-2xl overflow-hidden cursor-pointer bg-rose-600">
-                      {r.videoUrl ? (
-                        <div className="relative">
-                          <video
-                            src={r.videoUrl}
-                            poster={r.imageUrl || undefined}
-                            controls
-                            playsInline
-                            preload="metadata"
-                            className="w-full h-48 sm:h-60 object-cover"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-                        </div>
-                      ) : (
-                        <div className="h-48 sm:h-60">
-                          <img
-                            src={r.imageUrl}
-                            alt={r.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                        </div>
-                      )}
-                      <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5 pointer-events-none">
-                        {r.date && <p className="text-xs text-white/70 mb-1">{r.date}</p>}
-                        <h3 className="font-serif text-white text-sm sm:text-base leading-snug">{r.title}</h3>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-                </section>
-              )}
-
-              {activePromos.length > 0 && (
-                <section id="vsec-promotions" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
-                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Promotions</h2>
-                <div className="space-y-4">
-                  {activePromos.map((promo: any) => (
-                    <div
-                      key={promo.id}
-                      className="bg-white rounded-2xl p-6 border border-charcoal-100 shadow-sm"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2.5 mb-2">
-                            <span className="w-8 h-8 bg-stone-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                              <Gift className="w-4 h-4 text-charcoal-600" />
-                            </span>
-                            <h3 className="font-semibold text-charcoal-900 truncate">{promo.title}</h3>
-                          </div>
-                          {promo.description && (
-                            <p className="text-sm text-charcoal-600 mb-3 leading-relaxed">{promo.description}</p>
-                          )}
-                          <div className="flex flex-wrap items-center gap-3">
-                            {promo.code && (
-                              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-charcoal-800 bg-stone-100 px-2.5 py-1.5 rounded-lg">
-                                <Tag className="w-3 h-3 text-charcoal-500" />
-                                {promo.code}
-                              </span>
-                            )}
-                            {promo.valid_to && (
-                              <span className="inline-flex items-center gap-1.5 text-xs text-charcoal-500">
-                                <Calendar className="w-3.5 h-3.5" />
-                                Jusqu&apos;au {new Date(promo.valid_to).toLocaleDateString('fr-FR')}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex-shrink-0 text-right">
-                          <p className="font-serif text-3xl text-rose-600 leading-none">
-                            -{promo.discount_value}{promo.discount_type === 'percentage' ? '%' : ' €'}
-                          </p>
-                          <p className="text-[11px] text-charcoal-400 mt-1 uppercase tracking-wider">de remise</p>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => handleUsePromo(promo)}
-                        className="mt-5 w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors"
-                      >
-                        <Gift className="w-4 h-4" /> En profiter
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                </section>
-              )}
-
-              {team.length > 0 && (
-                <section id="vsec-equipe" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
-                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Notre équipe</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {team.map((member, i) => (
-                    <div key={i} className="bg-white rounded-2xl border border-charcoal-100 p-6 flex items-start gap-4">
-                      {member.photo ? (
-                        <img src={member.photo} alt={member.name} className="w-16 h-16 rounded-xl object-cover flex-shrink-0" />
-                      ) : (
-                        <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-champagne-100 to-rose-100 flex items-center justify-center flex-shrink-0">
-                          <span className="font-serif text-2xl text-charcoal-500">{member.name?.charAt(0)}</span>
-                        </div>
-                      )}
-                      <div>
-                        <h3 className="font-semibold text-charcoal-900">{member.name}</h3>
-                        <p className="text-body-sm text-rose-600 mb-2">{member.role}</p>
-                        <p className="text-body-sm text-charcoal-600">{member.bio}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                </section>
-              )}
-
-              <section id="vsec-carte" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
-                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Carte</h2>
-                <div>
-                  {vendor.location ? (
-                    <>
-                      <div className="rounded-2xl overflow-hidden h-80">
-                        <iframe
-                          title={`Carte, ${vendor.location}`}
-                          src={`https://www.google.com/maps?q=${encodeURIComponent(vendor.location)}&output=embed&hl=fr`}
-                          className="w-full h-full border-0"
-                          loading="lazy"
-                          allowFullScreen
-                          referrerPolicy="no-referrer-when-downgrade"
-                        />
-                      </div>
-                      <div className="flex items-center justify-between mt-3 flex-wrap gap-2">
-                        <p className="text-body-sm text-charcoal-500 flex items-center gap-1.5">
-                          <MapPin className="w-4 h-4" /> {vendor.location}
-                        </p>
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(vendor.location)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-rose-600 hover:text-rose-700 font-medium transition-colors"
-                        >
-                          Ouvrir dans Google Maps →
-                        </a>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="bg-charcoal-100 rounded-2xl h-80 flex items-center justify-center">
-                      <div className="text-center">
-                        <MapPin className="w-10 h-10 text-rose-500 mx-auto mb-3" />
-                        <p className="font-semibold text-charcoal-800">Localisation non renseignée</p>
-                        <p className="text-body-sm text-charcoal-500 mt-1">Zone d'intervention principale</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </section>
-            </div>
           </div>
 
           {/* RIGHT STICKY SIDEBAR - Desktop only */}
@@ -1273,6 +679,600 @@ export default function VendorProfileDetailView({
             </div>
           </div>
         </div>
+      {/* Tabs */}
+      <div className="mt-10 relative z-10">
+        <div
+          className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
+        >
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => scrollToSection(tab.id)}
+              className={`px-4 py-2 text-sm font-medium whitespace-nowrap rounded-full border transition-all duration-200 flex-shrink-0 ${
+                activeTab === tab.id
+                  ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                  : 'bg-white text-charcoal-500 border-charcoal-200 hover:border-charcoal-400 hover:text-charcoal-800'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Sections */}
+      <div className="mt-8 pb-24 lg:pb-8 space-y-14">
+        <section id="vsec-informations" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+          <h2 className="font-serif text-2xl text-charcoal-900 mb-5">À propos de ce prestataire</h2>
+          <div>
+            {vendor.updatedAt && (
+              <div className="flex items-center gap-3 mb-4 text-body-sm text-charcoal-500">
+                <span>
+                  Dernière mise à jour :{' '}
+                  {new Date(vendor.updatedAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+                </span>
+              </div>
+            )}
+
+            {vendor.description && (
+              <p className="text-body-lg text-charcoal-700 leading-relaxed mb-6 whitespace-pre-line break-words" style={{ overflowWrap: 'break-word', wordBreak: 'break-word' }}>{vendor.description}</p>
+            )}
+
+            {(vendor.experience || vendor.weddingsCompleted) && (
+              <div className="flex flex-wrap gap-4 mb-6">
+                {vendor.experience && (
+                  <div className="flex items-center gap-2 px-4 py-2 bg-white border border-charcoal-200 rounded-xl">
+                    <Award className="w-4 h-4 text-charcoal-500" />
+                    <span className="text-sm font-medium text-charcoal-800">{vendor.experience} d'expérience</span>
+                  </div>
+                )}
+                {vendor.weddingsCompleted > 0 && (
+                  <div className="flex items-center gap-2 px-4 py-2 bg-white border border-charcoal-200 rounded-xl">
+                    <Users className="w-4 h-4 text-charcoal-500" />
+                    <span className="text-sm font-medium text-charcoal-800">{vendor.weddingsCompleted}+ mariages</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {vendor.tags?.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-6">
+                {vendor.tags.map((t: string) => (
+                  <span key={t} className="px-3 py-1 bg-white border border-charcoal-200 text-charcoal-600 text-xs rounded-full">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {packages.length > 0 && (
+              <>
+                <h3 className="font-serif text-xl text-ivory-900 mb-6 mt-8 pb-2 border-b border-ivory-200">Formules & Tarifs</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                  {packages.map((pkg, i) => (
+                    <div
+                      key={i}
+                      className={`relative p-5 ${
+                        pkg.popular ? 'bg-white border-2 border-rose-600' : 'bg-ivory-50 border border-ivory-200'
+                      }`}
+                    >
+                      {pkg.popular && (
+                        <div className="absolute -top-3 left-5 px-3 py-1 bg-rose-600 text-white text-xs font-semibold uppercase tracking-wider">
+                          Recommandé
+                        </div>
+                      )}
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <h4 className="font-serif text-lg text-ivory-900">{pkg.name}</h4>
+                        {pkg.price && (
+                          <p className={`font-serif text-xl whitespace-nowrap ${pkg.popular ? 'text-rose-600' : 'text-ivory-800'}`}>{pkg.price}</p>
+                        )}
+                      </div>
+                      <ul className={`space-y-2 pt-3 border-t ${pkg.popular ? 'border-rose-200' : 'border-ivory-200'}`}>
+                        {pkg.items?.map((item: string, j: number) => (
+                          <li key={j} className="flex items-start gap-2 text-sm text-ivory-700">
+                            <span className={`w-1 h-1 rounded-full mt-2 flex-shrink-0 ${pkg.popular ? 'bg-rose-500' : 'bg-ivory-600'}`}></span>
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {(vendor.website || vendor.instagram || vendor.linkedin) && (
+              <div className="flex flex-wrap gap-3 mt-6 pt-6 border-t border-charcoal-100">
+                {vendor.website && (
+                  <a
+                    href={vendor.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 border border-charcoal-200 rounded-xl text-sm text-charcoal-600 hover:border-rose-300 hover:text-rose-600 transition-all"
+                  >
+                    <Globe className="w-4 h-4" /> Site web
+                  </a>
+                )}
+                {vendor.instagram && (
+                  <a
+                    href={`https://instagram.com/${vendor.instagram.replace('@', '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 border border-charcoal-200 rounded-xl text-sm text-charcoal-600 hover:border-rose-300 hover:text-rose-600 transition-all"
+                  >
+                    <Instagram className="w-4 h-4" /> {vendor.instagram}
+                  </a>
+                )}
+                {vendor.linkedin && (
+                  <a
+                    href={vendor.linkedin.startsWith('http') ? vendor.linkedin : `https://${vendor.linkedin}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 border border-charcoal-200 rounded-xl text-sm text-charcoal-600 hover:border-rose-300 hover:text-rose-600 transition-all"
+                  >
+                    <Linkedin className="w-4 h-4" /> LinkedIn
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {faqs.length > 0 && (
+          <section id="vsec-faq" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+          <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Questions fréquentes</h2>
+          <div className="space-y-3">
+            {faqs.map((faq, i) => (
+              <div key={i} className="border border-charcoal-200 rounded-xl overflow-hidden">
+                <button
+                  onClick={() => setFaqOpen(faqOpen === i ? null : i)}
+                  className="w-full flex items-center justify-between p-5 text-left hover:bg-charcoal-50 transition-colors"
+                >
+                  <span className="font-medium text-charcoal-900">{faq.q}</span>
+                  <ChevronDown
+                    className={`w-5 h-5 text-charcoal-500 transition-transform flex-shrink-0 ml-4 ${faqOpen === i ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {faqOpen === i && (
+                  <div className="px-5 pb-5 text-body-md text-charcoal-700 leading-relaxed border-t border-charcoal-100">
+                    <p className="pt-4">{faq.a}</p>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          </section>
+        )}
+
+        <section id="vsec-avis" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+          <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Avis</h2>
+          <div>
+            {/* ── Formulaire laisser un avis - client connecté uniquement ── */}
+            {canReview && !reviewSubmitted && (
+              <div className="mb-8 relative overflow-hidden rounded-3xl border border-champagne-200 bg-gradient-to-b from-champagne-50/60 to-white p-6 sm:p-8">
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-rose-300 to-transparent" />
+                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-rose-600 mb-1.5">Votre avis compte</p>
+                <h3 className="font-serif text-charcoal-900 text-xl sm:text-2xl mb-1">Partagez votre expérience</h3>
+                <p className="text-xs text-charcoal-500 flex items-center gap-1.5 mb-6">
+                  <BadgeCheck className="w-3.5 h-3.5 text-green-600" />
+                  Avis vérifié, vous avez fait appel à ce prestataire
+                </p>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-5">
+                  <div className="flex gap-1.5">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => setReviewRating(n)}
+                        className="transition-transform duration-150 hover:scale-125 hover:-rotate-6"
+                        aria-label={`${n} étoile${n > 1 ? 's' : ''}`}
+                      >
+                        <Star
+                          className={`w-8 h-8 transition-colors duration-150 ${n <= reviewRating ? 'text-amber-400 fill-amber-400 drop-shadow-[0_2px_4px_rgba(251,191,36,0.35)]' : 'text-charcoal-200 hover:text-amber-300'}`}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                  <span className="font-serif italic text-charcoal-600">{RATING_LABELS[reviewRating]}</span>
+                </div>
+
+                <textarea
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="Racontez votre collaboration : la qualité du service, la réactivité, le rendu le jour J…"
+                  rows={4}
+                  className="w-full px-5 py-4 bg-white border border-champagne-200 rounded-2xl text-sm text-charcoal-800 placeholder:text-charcoal-300 resize-none focus:outline-none focus:border-rose-300 focus:ring-4 focus:ring-rose-100/60 transition-all"
+                />
+
+                <div className="flex items-center justify-between mt-5">
+                  <p className="text-[11px] text-charcoal-400 italic hidden sm:block">Publié immédiatement, sans modération.</p>
+                  <button
+                    disabled={!reviewComment.trim() || submittingReview}
+                    onClick={async () => {
+                      if (!onSubmitReview) return;
+                      setSubmittingReview(true);
+                      try {
+                        await onSubmitReview({ rating: reviewRating, comment: reviewComment });
+                        setReviewSubmitted(true);
+                        setShowReviewConfirmation(true);
+                        setTimeout(() => setShowReviewConfirmation(false), 4000);
+                      } finally { setSubmittingReview(false); }
+                    }}
+                    className="group inline-flex items-center gap-2 px-6 py-3 bg-rose-600 text-white text-sm font-medium rounded-full hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 ml-auto"
+                  >
+                    {submittingReview ? 'Publication…' : 'Publier mon avis'}
+                    <Send className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ── Confirmation après publication ── */}
+            {showReviewConfirmation && (
+              <div className="mb-6 bg-green-50 border border-green-200 rounded-2xl p-4 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0">
+                  <Check className="w-4 h-4 text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-green-800">Merci ! Votre avis a été publié.</p>
+                  {existingClientReview && (
+                    <div className="flex gap-0.5 mt-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-3.5 h-3.5 ${i < existingClientReview.rating ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* ── Carrousel des avis ── */}
+            {publishedReviews.length === 0 ? (
+              <div className="relative py-16 text-center">
+                <div className="flex items-center justify-center gap-3 mb-5">
+                  <span className="h-px w-10 bg-champagne-300" />
+                  <div className="flex gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 text-champagne-300" />
+                    ))}
+                  </div>
+                  <span className="h-px w-10 bg-champagne-300" />
+                </div>
+                <p className="font-serif italic text-charcoal-800 text-xl sm:text-2xl">Aucun avis pour le moment</p>
+                <p className="text-sm text-charcoal-400 mt-2 max-w-sm mx-auto leading-relaxed">
+                  Ce prestataire n'a pas encore reçu d'avis de ses clients.
+                </p>
+              </div>
+            ) : (
+              <div className="relative sm:-mx-6">
+                {/* Flèche gauche - visible uniquement si on peut défiler */}
+                {canScrollLeft && (
+                  <button
+                    type="button"
+                    onClick={() => reviewsScrollRef.current?.scrollBy({ left: -320, behavior: 'smooth' })}
+                    className="hidden sm:flex absolute -left-5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white rounded-full shadow-md border border-charcoal-100 items-center justify-center text-charcoal-600 hover:text-rose-600 hover:border-rose-200 transition-colors"
+                    aria-label="Avis précédents"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                )}
+
+                <div
+                  ref={reviewsScrollRef}
+                  className="flex gap-5 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide sm:px-6"
+                  style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                >
+                  {publishedReviews.map((review: any, i: number) => {
+                    const name = review.client_name || review.author || 'Client';
+                    const clientPhoto = review.client_photo || (review.client_id ? clientPhotos[review.client_id] : '') || '';
+                    const initials = name
+                      .split(' ')
+                      .filter(Boolean)
+                      .map((w: string) => w[0])
+                      .slice(0, 2)
+                      .join('')
+                      .toUpperCase();
+                    const comment: string = review.comment || '';
+                    const isLong = comment.length > 180;
+                    return (
+                      <article
+                        key={review.id || i}
+                        className="bg-white rounded-2xl border border-charcoal-100 p-6 shadow-sm flex-shrink-0 w-[85vw] sm:w-[300px] snap-start flex flex-col"
+                      >
+                        <div className="flex items-center gap-3 mb-3">
+                          {clientPhoto ? (
+                            <img src={clientPhoto} alt={name} className="w-11 h-11 rounded-full object-cover flex-shrink-0" />
+                          ) : (
+                            <div className="w-11 h-11 rounded-full bg-rose-100 flex items-center justify-center text-rose-700 font-semibold text-sm flex-shrink-0">
+                              {initials}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="font-semibold text-charcoal-900 text-sm truncate">{name}</p>
+                            <p className="text-xs text-charcoal-400">
+                              Envoyé le {new Date(review.date || review.created_at || Date.now()).toLocaleDateString('fr-FR')}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 mb-3">
+                          <div className="flex gap-0.5">
+                            {[...Array(5)].map((_, j) => (
+                              <Star
+                                key={j}
+                                className={`w-4 h-4 ${j < (review.rating || 5) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-sm font-semibold text-charcoal-900">{(review.rating || 5).toFixed(1)}</span>
+                        </div>
+                        {review.title && (
+                          <p className="font-bold text-charcoal-900 text-sm mb-2">{review.title}</p>
+                        )}
+                        <p className={`text-sm text-charcoal-600 leading-relaxed flex-1 ${isLong ? 'line-clamp-4' : ''}`}>
+                          {comment}
+                        </p>
+                        {isLong && (
+                          <button
+                            type="button"
+                            onClick={() => setExpandedReview(review)}
+                            className="mt-2 text-sm font-semibold text-charcoal-900 underline underline-offset-2 hover:text-rose-600 text-left transition-colors"
+                          >
+                            En savoir plus
+                          </button>
+                        )}
+                        {review.vendor_reply && (
+                          <div className="mt-3 pt-3 border-t border-charcoal-100">
+                            <p className="text-xs font-semibold text-rose-600 mb-1">Réponse du prestataire</p>
+                            <p className="text-xs text-charcoal-500 leading-relaxed line-clamp-3">{review.vendor_reply}</p>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+
+                {/* Flèche droite - visible uniquement si on peut défiler */}
+                {canScrollRight && (
+                  <button
+                    type="button"
+                    onClick={() => reviewsScrollRef.current?.scrollBy({ left: 320, behavior: 'smooth' })}
+                    className="hidden sm:flex absolute -right-5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white rounded-full shadow-md border border-charcoal-100 items-center justify-center text-charcoal-600 hover:text-rose-600 hover:border-rose-200 transition-colors"
+                    aria-label="Avis suivants"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* ── Modale avis complet ── */}
+            {expandedReview && (
+              <div
+                className="fixed inset-0 z-50 bg-charcoal-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+                onClick={() => setExpandedReview(null)}
+              >
+                <div
+                  className="bg-white rounded-2xl max-w-lg w-full max-h-[80vh] overflow-y-auto p-6 shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex items-start justify-between gap-3 mb-4">
+                    <div className="flex items-center gap-3">
+                      {(() => {
+                        const p = expandedReview.client_photo || (expandedReview.client_id ? clientPhotos[expandedReview.client_id] : '') || '';
+                        return p ? (
+                          <img src={p} alt="" className="w-11 h-11 rounded-full object-cover flex-shrink-0" />
+                        ) : (
+                          <div className="w-11 h-11 rounded-full bg-rose-100 flex items-center justify-center text-rose-700 font-semibold text-sm flex-shrink-0">
+                            {(expandedReview.client_name || expandedReview.author || 'C')
+                              .split(' ').filter(Boolean).map((w: string) => w[0]).slice(0, 2).join('').toUpperCase()}
+                          </div>
+                        );
+                      })()}
+                      <div>
+                        <p className="font-semibold text-charcoal-900 text-sm">
+                          {expandedReview.client_name || expandedReview.author || 'Client'}
+                        </p>
+                        <p className="text-xs text-charcoal-400">
+                          Envoyé le {new Date(expandedReview.date || expandedReview.created_at || Date.now()).toLocaleDateString('fr-FR')}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedReview(null)}
+                      className="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-charcoal-400 hover:text-charcoal-700 transition-colors flex-shrink-0"
+                      aria-label="Fermer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-1.5 mb-4">
+                    <div className="flex gap-0.5">
+                      {[...Array(5)].map((_, j) => (
+                        <Star
+                          key={j}
+                          className={`w-4 h-4 ${j < (expandedReview.rating || 5) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-sm font-semibold text-charcoal-900">{(expandedReview.rating || 5).toFixed(1)}</span>
+                  </div>
+                  <p className="text-sm text-charcoal-700 leading-relaxed whitespace-pre-line">{expandedReview.comment}</p>
+                  {expandedReview.vendor_reply && (
+                    <div className="mt-4 bg-stone-50 rounded-xl p-4 border border-stone-100">
+                      <p className="text-xs font-semibold text-rose-600 mb-1">Réponse de {vendor.name}</p>
+                      <p className="text-sm text-charcoal-600 leading-relaxed">{expandedReview.vendor_reply}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {reportages.length > 0 && (
+          <section id="vsec-reportages" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+          <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Reportages</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            {reportages.map((r, i) => (
+              <article key={i} className="group relative rounded-2xl overflow-hidden cursor-pointer bg-rose-600">
+                {r.videoUrl ? (
+                  <div className="relative">
+                    <video
+                      src={r.videoUrl}
+                      poster={r.imageUrl || undefined}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="w-full h-48 sm:h-60 object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                  </div>
+                ) : (
+                  <div className="h-48 sm:h-60">
+                    <img
+                      src={r.imageUrl}
+                      alt={r.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                  </div>
+                )}
+                <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5 pointer-events-none">
+                  {r.date && <p className="text-xs text-white/70 mb-1">{r.date}</p>}
+                  <h3 className="font-serif text-white text-sm sm:text-base leading-snug">{r.title}</h3>
+                </div>
+              </article>
+            ))}
+          </div>
+          </section>
+        )}
+
+        {activePromos.length > 0 && (
+          <section id="vsec-promotions" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+          <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Promotions</h2>
+          <div className="space-y-4">
+            {activePromos.map((promo: any) => (
+              <div
+                key={promo.id}
+                className="bg-white rounded-2xl p-6 border border-charcoal-100 shadow-sm"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2.5 mb-2">
+                      <span className="w-8 h-8 bg-stone-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <Gift className="w-4 h-4 text-charcoal-600" />
+                      </span>
+                      <h3 className="font-semibold text-charcoal-900 truncate">{promo.title}</h3>
+                    </div>
+                    {promo.description && (
+                      <p className="text-sm text-charcoal-600 mb-3 leading-relaxed">{promo.description}</p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-3">
+                      {promo.code && (
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-charcoal-800 bg-stone-100 px-2.5 py-1.5 rounded-lg">
+                          <Tag className="w-3 h-3 text-charcoal-500" />
+                          {promo.code}
+                        </span>
+                      )}
+                      {promo.valid_to && (
+                        <span className="inline-flex items-center gap-1.5 text-xs text-charcoal-500">
+                          <Calendar className="w-3.5 h-3.5" />
+                          Jusqu&apos;au {new Date(promo.valid_to).toLocaleDateString('fr-FR')}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex-shrink-0 text-right">
+                    <p className="font-serif text-3xl text-rose-600 leading-none">
+                      -{promo.discount_value}{promo.discount_type === 'percentage' ? '%' : ' €'}
+                    </p>
+                    <p className="text-[11px] text-charcoal-400 mt-1 uppercase tracking-wider">de remise</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleUsePromo(promo)}
+                  className="mt-5 w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors"
+                >
+                  <Gift className="w-4 h-4" /> En profiter
+                </button>
+              </div>
+            ))}
+          </div>
+          </section>
+        )}
+
+        {team.length > 0 && (
+          <section id="vsec-equipe" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+          <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Notre équipe</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {team.map((member, i) => (
+              <div key={i} className="bg-white rounded-2xl border border-charcoal-100 p-6 flex items-start gap-4">
+                {member.photo ? (
+                  <img src={member.photo} alt={member.name} className="w-16 h-16 rounded-xl object-cover flex-shrink-0" />
+                ) : (
+                  <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-champagne-100 to-rose-100 flex items-center justify-center flex-shrink-0">
+                    <span className="font-serif text-2xl text-charcoal-500">{member.name?.charAt(0)}</span>
+                  </div>
+                )}
+                <div>
+                  <h3 className="font-semibold text-charcoal-900">{member.name}</h3>
+                  <p className="text-body-sm text-rose-600 mb-2">{member.role}</p>
+                  <p className="text-body-sm text-charcoal-600">{member.bio}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          </section>
+        )}
+
+        <section id="vsec-carte" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+          <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Carte</h2>
+          <div>
+            {vendor.location ? (
+              <>
+                <div className="rounded-2xl overflow-hidden h-80">
+                  <iframe
+                    title={`Carte, ${vendor.location}`}
+                    src={`https://www.google.com/maps?q=${encodeURIComponent(vendor.location)}&output=embed&hl=fr`}
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    allowFullScreen
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
+                <div className="flex items-center justify-between mt-3 flex-wrap gap-2">
+                  <p className="text-body-sm text-charcoal-500 flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4" /> {vendor.location}
+                  </p>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(vendor.location)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-rose-600 hover:text-rose-700 font-medium transition-colors"
+                  >
+                    Ouvrir dans Google Maps →
+                  </a>
+                </div>
+              </>
+            ) : (
+              <div className="bg-charcoal-100 rounded-2xl h-80 flex items-center justify-center">
+                <div className="text-center">
+                  <MapPin className="w-10 h-10 text-rose-500 mx-auto mb-3" />
+                  <p className="font-semibold text-charcoal-800">Localisation non renseignée</p>
+                  <p className="text-body-sm text-charcoal-500 mt-1">Zone d'intervention principale</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+
       </div>
 
       {similarVendors.length > 0 && (

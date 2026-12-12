@@ -20,6 +20,7 @@ export function createEmailNotifier(deps: {
       const about = listingTitle ? ` à propos de « ${esc(listingTitle)} »` : '';
       const link = `${deps.appUrl}/app/market/messages?c=${encodeURIComponent(conversationId)}`;
       const html = renderEmailTemplate({
+        hero: 'market',
         title: `Nouveau message de ${esc(senderName)}`,
         preheader: `${senderName} vous a écrit sur LeOui Market`,
         bodyHtml: `

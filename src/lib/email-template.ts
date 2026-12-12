@@ -27,7 +27,9 @@ export const appUrl = (path = ''): string => `${EMAIL_BASE.replace(/\/$/, '')}${
 export const esc = (s: unknown): string =>
   String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export type EmailHero = 'couple' | 'pro' | 'market' | 'support' | 'celebration' | 'none';
+const LOGO_PATH = '/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages.png';
+
+export type EmailHero = 'couple' | 'pro' | 'market' | 'support' | 'celebration' | 'ceremony' | 'flowers' | 'kiss' | 'veil' | 'joy' | 'none';
 
 const HERO_IMAGES: Record<Exclude<EmailHero, 'none'>, string> = {
   couple: '/mariage%20(1).jpg',
@@ -35,6 +37,11 @@ const HERO_IMAGES: Record<Exclude<EmailHero, 'none'>, string> = {
   market: '/mariage%20(4).jpg',
   support: '/support-agent.jpg',
   celebration: '/mariage%20(2).jpg',
+  ceremony: '/emails/ceremony.jpg',
+  flowers: '/emails/flowers.jpg',
+  kiss: '/emails/kiss.jpg',
+  veil: '/emails/veil.jpg',
+  joy: '/emails/joy.jpg',
 };
 
 export interface EmailTemplateOptions {
@@ -126,19 +133,14 @@ export function renderEmailTemplate(opts: EmailTemplateOptions): string {
 <body style="margin:0;padding:0;background:${BRAND.bg};font-family:'Helvetica Neue',Arial,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;color:${BRAND.ink};">
   ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${BRAND.bg};font-size:1px;line-height:1px;">${preheader}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>` : ''}
   <table width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.bg};">
-    <tr><td align="center" style="padding:0 12px;">
+    <tr><td align="center" style="padding:28px 12px;">
       <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:${BRAND.paper};">
 
         <!-- EN-TÊTE -->
         <tr><td style="padding:22px 36px;border-bottom:1px solid ${BRAND.line};">
           <table width="100%" cellpadding="0" cellspacing="0"><tr>
             <td align="left">
-              <table cellpadding="0" cellspacing="0"><tr>
-                <td style="width:30px;height:30px;border:1.5px solid ${BRAND.rose};text-align:center;vertical-align:middle;">
-                  <span style="color:${BRAND.rose};font-size:14px;line-height:28px;">&#10084;</span>
-                </td>
-                <td style="padding-left:11px;font-family:Georgia,'Times New Roman',serif;font-size:22px;letter-spacing:0.02em;color:${BRAND.ink};"><a href="${appUrl()}" style="color:${BRAND.ink};text-decoration:none;">LeOui<span style="color:${BRAND.rose};">.net</span></a></td>
-              </tr></table>
+              <a href="${appUrl()}" style="text-decoration:none;"><img src="${appUrl(LOGO_PATH)}" width="150" height="34" alt="LeOui.net" style="display:block;width:150px;height:34px;border:0;outline:none;" /></a>
             </td>
             <td align="right" style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;"><a href="${appUrl('/login')}" style="color:${BRAND.muted};text-decoration:none;">Mon espace</a></td>
           </tr></table>
@@ -207,6 +209,7 @@ export function renderWelcomeEmail(opts: { name: string }) {
 
 export function renderClientMessageEmail(opts: { clientName: string; senderName: string; message: string }) {
   return renderEmailTemplate({
+    hero: 'joy',
     kicker: 'Messagerie',
     title: `${esc(opts.senderName)} vous a écrit`,
     preheader: `${opts.senderName} vous a répondu via LeOui.net`,
@@ -219,6 +222,7 @@ export function renderClientMessageEmail(opts: { clientName: string; senderName:
 
 export function renderReviewReplyEmail(opts: { clientName: string; vendorName: string; reply: string }) {
   return renderEmailTemplate({
+    hero: 'kiss',
     kicker: 'Votre avis',
     title: `${esc(opts.vendorName)} a répondu à votre avis`,
     preheader: 'Votre avis a reçu une réponse',
@@ -230,6 +234,7 @@ export function renderReviewReplyEmail(opts: { clientName: string; vendorName: s
 
 export function renderContractEmail(opts: { clientName: string; vendorName: string; contractName?: string }) {
   return renderEmailTemplate({
+    hero: 'ceremony',
     kicker: 'Documents',
     title: 'Un contrat vous attend',
     preheader: `${opts.vendorName} vous a envoyé un contrat à signer`,
@@ -263,6 +268,7 @@ export function renderReviewInvitationEmail(opts: { vendorName: string; link: st
 
 export function renderContactEmail(opts: { vendorName: string; clientName: string; message: string; replyEmail?: string }) {
   return renderEmailTemplate({
+    hero: 'flowers',
     kicker: 'Nouvelle demande',
     title: `${esc(opts.clientName)} souhaite vous contacter`,
     preheader: `${opts.clientName} vous a envoyé un message via LeOui.net`,
@@ -280,6 +286,7 @@ export function renderContactEmail(opts: { vendorName: string; clientName: strin
 
 export function renderNewReviewEmail(opts: { vendorName: string; clientName: string; rating: number; comment: string }) {
   return renderEmailTemplate({
+    hero: 'veil',
     kicker: 'Nouvel avis',
     title: `${esc(opts.clientName)} a laissé un avis ${opts.rating}/5`,
     preheader: `${opts.clientName} a laissé un avis ${opts.rating}/5`,
@@ -316,6 +323,7 @@ export function renderWelcomeVendorEmail(opts: { name: string; businessName?: st
 
 export function renderVendorStatusEmail(opts: { name: string; active: boolean }) {
   return renderEmailTemplate({
+    hero: 'flowers',
     kicker: 'Votre annonce',
     title: opts.active ? 'Votre annonce est en ligne' : 'Votre annonce a été désactivée',
     preheader: opts.active ? 'Votre fiche est maintenant visible' : 'Information sur votre compte',
@@ -333,7 +341,7 @@ export function renderVendorStatusEmail(opts: { name: string; active: boolean })
 export function renderSubscriptionConfirmedEmail(opts: { name: string; planName: string; provider: string }) {
   return renderEmailTemplate({
     kicker: 'Abonnement',
-    hero: 'pro',
+    hero: 'flowers',
     title: 'Votre abonnement est actif',
     preheader: `Abonnement ${opts.planName} confirmé`,
     bodyHtml:
@@ -348,6 +356,7 @@ export function renderSubscriptionConfirmedEmail(opts: { name: string; planName:
 
 export function renderSubscriptionCanceledEmail(opts: { name: string }) {
   return renderEmailTemplate({
+    hero: 'veil',
     kicker: 'Abonnement',
     title: 'Votre abonnement a été résilié',
     preheader: 'Confirmation de résiliation',
@@ -363,6 +372,7 @@ export function renderSubscriptionCanceledEmail(opts: { name: string }) {
 
 export function renderPaymentFailedEmail(opts: { name: string }) {
   return renderEmailTemplate({
+    hero: 'ceremony',
     kicker: 'Action requise',
     title: 'Un paiement n’a pas abouti',
     preheader: 'Action requise sur votre abonnement',
@@ -372,6 +382,83 @@ export function renderPaymentFailedEmail(opts: { name: string }) {
     ctaLabel: 'Mettre à jour mon paiement',
     ctaUrl: appUrl('/espace-prestataire/abonnement'),
     footerNote: 'Vous recevez cet e-mail suite à un échec de paiement sur LeOui.net.',
+  });
+}
+
+const frDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const eur = (n: number) => `${n.toFixed(2).replace('.', ',')} €`;
+
+export function renderTrialGrantedEmail(opts: { name: string; planName: string; days: number; endsAt: string }) {
+  return renderEmailTemplate({
+    kicker: 'Offre découverte',
+    hero: 'ceremony',
+    title: `${opts.days} jours offerts sur ${opts.planName}`,
+    preheader: `Votre période d’essai ${opts.planName} est active`,
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p(`Nous vous offrons <strong>${opts.days} jours</strong> pour découvrir l’offre <strong>${esc(opts.planName)}</strong> sur LeOui.net. Tous les avantages de l’offre sont actifs dès maintenant, sans aucun paiement.`) +
+      infoTable([['Offre', esc(opts.planName)], ['Durée', `${opts.days} jours`], ['Fin de l’essai', frDate(opts.endsAt)]]) +
+      p('Vous pouvez souscrire à tout moment depuis votre espace pour continuer sans interruption après cette date.'),
+    ctaLabel: 'Découvrir mon espace',
+    ctaUrl: appUrl('/espace-prestataire/abonnement'),
+    footerNote: 'Vous recevez cet e-mail car une période d’essai a été activée sur votre compte LeOui.net.',
+  });
+}
+
+export function renderTrialEndingEmail(opts: { name: string; planName: string; endsAt: string }) {
+  return renderEmailTemplate({
+    hero: 'flowers',
+    kicker: 'Rappel',
+    title: 'Votre période d’essai se termine bientôt',
+    preheader: `Fin de l’essai ${opts.planName} le ${frDate(opts.endsAt)}`,
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p(`Votre période d’essai <strong>${esc(opts.planName)}</strong> se termine le <strong>${frDate(opts.endsAt)}</strong>. Pour conserver votre visibilité et vos outils, choisissez dès maintenant la formule qui vous convient.`),
+    ctaLabel: 'Choisir mon abonnement',
+    ctaUrl: appUrl('/espace-prestataire/abonnement'),
+    footerNote: 'Vous recevez cet e-mail car votre période d’essai LeOui.net arrive à échéance.',
+  });
+}
+
+export function renderTrialExpiredEmail(opts: { name: string; planName: string }) {
+  return renderEmailTemplate({
+    hero: 'veil',
+    kicker: 'Abonnement',
+    title: 'Votre période d’essai est terminée',
+    preheader: 'Votre compte repasse en formule gratuite',
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p(`Votre période d’essai <strong>${esc(opts.planName)}</strong> est arrivée à son terme. Votre fiche reste visible avec les fonctionnalités de base, et vous pouvez retrouver tous les avantages en souscrivant à tout moment.`),
+    ctaLabel: 'Reprendre mon offre',
+    ctaUrl: appUrl('/espace-prestataire/abonnement'),
+    footerNote: 'Vous recevez cet e-mail suite à la fin de votre période d’essai LeOui.net.',
+  });
+}
+
+export function renderPeriodExtendedEmail(opts: { name: string; planName: string; days: number; newEnd: string; extraCharge: number; nextInvoice: number }) {
+  const rows: [string, string][] = [
+    ['Offre', esc(opts.planName)],
+    ['Prolongation', `${opts.days} jour${opts.days > 1 ? 's' : ''}`],
+    ['Nouvelle échéance', frDate(opts.newEnd)],
+  ];
+  if (opts.extraCharge > 0) {
+    rows.push(['Jours de prolongation', eur(opts.extraCharge)], ['Prochain prélèvement', eur(opts.nextInvoice)]);
+  }
+  return renderEmailTemplate({
+    hero: 'joy',
+    kicker: 'Abonnement',
+    title: 'Votre échéance a été décalée',
+    preheader: `Nouvelle échéance : ${frDate(opts.newEnd)}`,
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p(`À votre demande, nous avons décalé l’échéance de votre abonnement <strong>${esc(opts.planName)}</strong>. Vos avantages restent actifs sans interruption.`) +
+      infoTable(rows) +
+      (opts.extraCharge > 0
+        ? p('Les jours de prolongation sont ajoutés au prochain prélèvement, au prorata de votre offre.')
+        : p('Ces jours de prolongation vous sont offerts.')),
+    ctaLabel: 'Voir mon abonnement',
+    ctaUrl: appUrl('/espace-prestataire/abonnement'),
+    footerNote: 'Vous recevez cet e-mail suite à une modification de votre abonnement LeOui.net.',
   });
 }
 
@@ -412,6 +499,7 @@ export function renderVerifyEmailEmail(opts: { name: string; link: string }) {
 
 export function renderPasswordChangedEmail(opts: { name: string; email: string }) {
   return renderEmailTemplate({
+    hero: 'veil',
     kicker: 'Sécurité du compte',
     title: 'Votre mot de passe a été modifié',
     preheader: 'Confirmation de changement de mot de passe',
@@ -499,6 +587,7 @@ export function renderMarketShippedEmail(opts: { name: string; listing: string; 
 
 export function renderMarketDisputeEmail(opts: { name: string; listing: string; reason: string; orderId: string }) {
   return renderEmailTemplate({
+    hero: 'market',
     kicker: 'LeOui Market',
     title: 'Un litige a été ouvert',
     preheader: `Litige sur « ${opts.listing} »`,
@@ -517,6 +606,7 @@ export function renderMarketDisputeEmail(opts: { name: string; listing: string; 
 
 export function renderAdminAlertEmail(opts: { title: string; lines: string[]; ctaLabel?: string; ctaPath?: string }) {
   return renderEmailTemplate({
+    hero: 'ceremony',
     kicker: 'Notification interne',
     title: opts.title,
     preheader: opts.title,
@@ -534,6 +624,7 @@ export function renderAdminAlertEmail(opts: { title: string; lines: string[]; ct
 
 export function renderContactFormEmail(opts: { name: string; email: string; subject: string; message: string }) {
   return renderEmailTemplate({
+    hero: 'joy',
     kicker: 'Formulaire de contact',
     title: esc(opts.subject),
     preheader: `Nouveau message de ${opts.name} via le formulaire de contact`,
@@ -548,6 +639,7 @@ export function renderContactFormEmail(opts: { name: string; email: string; subj
 
 export function renderSupportStaffAlertEmail(opts: { name: string; role: string; email: string; category: string; subject: string; message: string }) {
   return renderEmailTemplate({
+    hero: 'support',
     kicker: `Assistance · ${esc(opts.category)}`,
     title: esc(opts.subject),
     preheader: `${opts.name} (${opts.role}) a ouvert une demande`,

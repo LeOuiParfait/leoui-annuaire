@@ -1,0 +1,46 @@
+import type { VendorProfile } from './vendor-profile';
+
+export interface VendorStats {
+  conversations: number;
+  couples: number;
+  reviews: number;
+  reviewsPublished: number;
+  averageRating: number | null;
+  contracts: number;
+  contractsSigned: number;
+  plannedEvents: number;
+}
+
+export interface VendorAccount {
+  uid: string;
+  email: string;
+  emailVerified: boolean;
+  disabled: boolean;
+  createdAt: string | null;
+  lastSignInAt: string | null;
+}
+
+export interface VendorReviewSummary {
+  id: string;
+  rating: number;
+  comment: string;
+  author: string;
+  status: string;
+  createdAt: string;
+  reply: string;
+}
+
+export interface VendorRecord extends VendorProfile {
+  id: string;
+  uid: string;
+  rating: number | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface VendorDetail {
+  vendor: VendorRecord;
+  stats: VendorStats;
+  account: VendorAccount | null;
+  recentReviews: VendorReviewSummary[];
+}

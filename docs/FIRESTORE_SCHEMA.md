@@ -473,6 +473,29 @@ to, subject, ok: bool, error?: string, created_at
 Écrit par `sendEmailServer` (`src/lib/email.server.ts`) après chaque envoi, succès ou échec.
 Accès **serveur uniquement** (Admin SDK) — règles : `allow read, write: if false` + exclu du wildcard.
 
+## 11. Abonnements prestataires (admin) — `subscription_events/{id}` + champs `vendors`
+
+Journal d'audit des actions admin sur les abonnements (essais offerts, prolongations) et des tâches planifiées.
+```
+vendor_id, type: 'trial_granted'|'period_extended'|'trial_ending_reminder'|'trial_expired',
+actor_id|null (uid admin, null = tâche planifiée), tier: 'starter'|'pro'|'elite'|null, days|null,
+previous_end|null, new_end|null, extra_charge (EUR, 0 si jours offerts), note|null, created_at
+```
+Accès **uniquement via API routes** (Admin SDK) — règles : `allow read, write: if false` + exclu du wildcard.
+
+Champs ajoutés sur `vendors/{id}` (convention camelCase historique de cette collection) :
+```
+subscriptionProvider: 'stripe'|'paypal'|'admin_trial'|null   // 'admin_trial' = essai offert sans paiement
+subscriptionTrialEnd: ISO|null            // fin d'un essai offert
+subscriptionTrialReminderSent: bool       // rappel J-3 déjà envoyé
+subscriptionGraceUntil: ISO|null          // prolongation PayPal côté site uniquement
+```
+Classement manuel : `vendors/{id}.adminRanks: { "<categorie-slug|tous>__<lieu-slug|partout>": rang }` (ex. `photo-mariage__paris: 1`).
+Écrit uniquement via `PUT/DELETE /api/admin/vendors/ranking` (Admin SDK). Clé = `rankScopeKey()` (`src/lib/vendor-ranking.ts`) ; la liste publique place les prestataires classés avant les autres (tri « Pertinence »).
+
+Prolongation : Stripe = `trial_end` décalé + `invoiceItem` du prorata (mois de 30 jours) ajouté au prochain prélèvement ; PayPal = accès prolongé côté site seulement (PayPal ne permet pas de décaler le prélèvement).
+Tâche planifiée : `GET /api/cron/subscriptions` (Vercel Cron, `CRON_SECRET`) → rappel J-3 puis retour en `free` des essais échus.
+
 ## Onglet « À venir » (Adnane)
 
 Pas de collection : liste statique dans `src/lib/upcoming-features.ts`

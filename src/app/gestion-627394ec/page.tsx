@@ -277,9 +277,6 @@ export default function AdminDashboard() {
             {vendors.length === 0 ? (
               <div className="px-5 py-10 text-center">
                 <p className="text-sm text-charcoal-400">Aucun prestataire</p>
-                <Link href="/gestion-627394ec/seed" className="mt-2 inline-block text-xs text-amber-600 hover:text-amber-700 font-medium">
-                  Lancer le seed de test →
-                </Link>
               </div>
             ) : (
               <div>

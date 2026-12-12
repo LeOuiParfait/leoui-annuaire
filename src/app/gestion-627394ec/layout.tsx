@@ -6,8 +6,8 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  LayoutDashboard, Users, Store, MapPin, Database,
-  Settings, BookOpen, Scale, MessageSquare, LifeBuoy,
+  LayoutDashboard, Users, Store, MapPin,
+  Settings, BookOpen, Scale, MessageSquare, LifeBuoy, CreditCard, ListOrdered,
 } from 'lucide-react';
 import DashboardSidebar from '@/components/layout/DashboardSidebar';
 
@@ -15,12 +15,13 @@ const NAV: { href: string; icon: React.ComponentType<{ className?: string }>; la
   { href: '/gestion-627394ec',               icon: LayoutDashboard, label: 'Tableau de bord', exact: true },
   { href: '/gestion-627394ec/clients',       icon: Users,            label: 'Clients' },
   { href: '/gestion-627394ec/prestataires',  icon: Store,            label: 'Prestataires' },
+  { href: '/gestion-627394ec/classement',   icon: ListOrdered,      label: 'Classement' },
+  { href: '/gestion-627394ec/abonnements',  icon: CreditCard,       label: 'Abonnements' },
   { href: '/gestion-627394ec/messages',      icon: MessageSquare,    label: 'Messages' },
   { href: '/gestion-627394ec/support',       icon: LifeBuoy,         label: 'Support' },
   { href: '/gestion-627394ec/articles',      icon: BookOpen,         label: 'Articles' },
   { href: '/gestion-627394ec/litiges',       icon: Scale,            label: 'Litiges Market' },
   { href: '/gestion-627394ec/cities',        icon: MapPin,           label: 'Villes' },
-  { href: '/gestion-627394ec/seed',          icon: Database,         label: 'Seed (dev)', danger: true },
 ];
 
 function AdminLoadingScreen() {

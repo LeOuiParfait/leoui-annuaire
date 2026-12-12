@@ -1,7 +1,7 @@
 'use client';
 
 import ChampagneSpinner from '@/components/loaders/ChampagneSpinner';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getDocuments, getDocument } from '@/lib/db';
 import { auth } from '@/lib/firebase';
 import { sendEmail } from '@/lib/email';
@@ -12,6 +12,10 @@ import {
   ExternalLink, CheckCircle, XCircle, RefreshCw,
 } from 'lucide-react';
 import Link from 'next/link';
+import { btnOutline, btnPrimary, small } from '@/components/admin/buttons';
+import { LocationFilterInput, useLocationFilter } from '@/components/admin/LocationFilter';
+import { matchesLocation } from '@/lib/vendor-ranking';
+import { VENDOR_CATEGORY_GROUPS, categoryMatchValues } from '@/lib/vendor-categories';
 
 interface Vendor {
   id: string;
@@ -26,13 +30,15 @@ interface Vendor {
   updatedAt?: string;
 }
 
-const ITEMS_PER_PAGE = 5;
+const ITEMS_PER_PAGE = 15;
 
 export default function AdminPrestatairesPage() {
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState('Tous');
+  const where = useLocationFilter();
+  const [groupBy, setGroupBy] = useState<'none' | 'city' | 'category'>('none');
   const [page, setPage] = useState(1);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
@@ -46,19 +52,23 @@ export default function AdminPrestatairesPage() {
   };
 
   useEffect(() => { fetchVendors(); }, []);
-  useEffect(() => setPage(1), [search, filterCat]);
+  useEffect(() => setPage(1), [search, filterCat, where.text, groupBy]);
 
   const categories = ['Tous', ...Array.from(new Set(vendors.map(v => v.category).filter(Boolean))).sort()];
 
   const filtered = vendors.filter(v => {
     const q = search.toLowerCase();
     const matchSearch = !q || (v.name || '').toLowerCase().includes(q) || (v.category || '').toLowerCase().includes(q) || (v.location || '').toLowerCase().includes(q);
-    const matchCat = filterCat === 'Tous' || v.category === filterCat;
-    return matchSearch && matchCat;
+    const matchCat = filterCat === 'Tous' || categoryMatchValues(filterCat).includes(v.category);
+    return matchSearch && matchCat && matchesLocation(v.location || '', where.text, where.area);
   });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
-  const paginated = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
+  const groupKey = (v: Vendor) => (groupBy === 'city' ? ((v.location || '').split(',')[0].trim() || 'Ville non renseignée') : groupBy === 'category' ? (v.category || 'Sans catégorie') : '');
+  if (groupBy !== 'none') filtered.sort((a, b) => groupKey(a).localeCompare(groupKey(b), 'fr') || (a.name || '').localeCompare(b.name || '', 'fr'));
+
+  const totalPages = groupBy === 'none' ? Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE)) : 1;
+  const paginated = groupBy === 'none' ? filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE) : filtered;
+  const groupCounts = filtered.reduce<Record<string, number>>((acc, v) => { const k = groupKey(v); acc[k] = (acc[k] || 0) + 1; return acc; }, {});
 
   /**
    * Bascule le statut actif/inactif d'un prestataire.
@@ -151,9 +161,22 @@ export default function AdminPrestatairesPage() {
           onChange={e => setFilterCat(e.target.value)}
           className="px-4 py-2.5 border border-charcoal-200 rounded-xl text-sm bg-white focus:outline-none focus:border-rose-400 transition-colors"
         >
-          {categories.map(c => <option key={c}>{c}</option>)}
+          <option value="Tous">Toutes les catégories</option>
+          {VENDOR_CATEGORY_GROUPS.map(g => (
+            <optgroup key={g.label} label={g.label}>
+              {g.items.map(c => <option key={c} value={c}>{c}</option>)}
+            </optgroup>
+          ))}
+        </select>
+        <select value={groupBy} onChange={e => setGroupBy(e.target.value as 'none' | 'city' | 'category')} aria-label="Regrouper"
+          className="px-4 py-2.5 border border-charcoal-200 rounded-xl text-sm bg-white focus:outline-none focus:border-rose-400 transition-colors">
+          <option value="none">Sans regroupement</option>
+          <option value="city">Regrouper par ville</option>
+          <option value="category">Regrouper par catégorie</option>
         </select>
       </div>
+
+      <LocationFilterInput filter={where} label="Filtrer par ville, département ou région" />
 
       {/* Stats strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -179,11 +202,20 @@ export default function AdminPrestatairesPage() {
       ) : (
         <>
           <div className="bg-white rounded-2xl border border-charcoal-100 overflow-hidden shadow-soft divide-y divide-charcoal-100">
-            {paginated.map((vendor) => {
+            {paginated.map((vendor, idx) => {
               const isActive = vendor.status !== 'inactive';
               const cover = vendor.images?.[0];
+              const gk = groupKey(vendor);
+              const header = groupBy !== 'none' && (idx === 0 || groupKey(paginated[idx - 1]) !== gk);
               return (
-                <div key={vendor.id} className="flex items-center gap-4 px-5 py-3.5 hover:bg-stone-50 transition-colors group">
+                <React.Fragment key={vendor.id}>
+                {header && (
+                  <div className="px-5 py-2.5 bg-stone-100 flex items-baseline justify-between">
+                    <p className="text-sm font-semibold text-charcoal-900">{gk}</p>
+                    <p className="text-xs text-charcoal-500">{groupCounts[gk]} prestataire{groupCounts[gk] > 1 ? 's' : ''}</p>
+                  </div>
+                )}
+                <div className="flex items-center gap-4 px-5 py-3.5 hover:bg-stone-50 transition-colors group">
                   {/* Cover thumb */}
                   <div className="w-12 h-12 rounded-xl bg-stone-100 flex-shrink-0 overflow-hidden">
                     {cover
@@ -195,7 +227,7 @@ export default function AdminPrestatairesPage() {
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-medium text-charcoal-900 truncate">{vendor.name}</p>
+                      <Link href={`/gestion-627394ec/prestataires/${vendor.id}`} className="text-sm font-medium text-charcoal-900 truncate hover:text-rose-600 transition-colors">{vendor.name}</Link>
                       <span className="text-[0.65rem] font-medium px-2 py-0.5 rounded-full bg-champagne-100 text-champagne-700 flex-shrink-0">
                         {vendor.category}
                       </span>
@@ -235,12 +267,17 @@ export default function AdminPrestatairesPage() {
                     }
                   </button>
 
+                  <Link href={`/gestion-627394ec/prestataires/${vendor.id}`} className={`${btnPrimary} ${small} flex-shrink-0`}>
+                    Gérer
+                  </Link>
+
                   {/* View public profile */}
-                  <Link href={`/vendors/${vendor.id}`} target="_blank"
-                    className="flex-shrink-0 p-1.5 rounded-lg hover:bg-stone-100 text-charcoal-300 hover:text-rose-600 transition-colors">
+                  <Link href={`/vendors/${vendor.id}`} target="_blank" title="Voir la fiche publique" aria-label="Voir la fiche publique"
+                    className={`${btnOutline} ${small} flex-shrink-0 !px-2.5`}>
                     <ExternalLink className="w-4 h-4" />
                   </Link>
                 </div>
+                </React.Fragment>
               );
             })}
           </div>

@@ -9,6 +9,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Clock, Calendar, ArrowLeft, Share2, Check } from 'lucide-react';
 import type { Article } from '@/lib/articles';
+import { isHtmlContent } from '@/features/articles-admin/domain/article-content';
 
 export default function ArticleDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -77,7 +78,8 @@ export default function ArticleDetailPage() {
     </div>
   );
 
-  const paragraphs = article.content.split('\n\n').filter(Boolean);
+  const isHtml = isHtmlContent(article.content, article.contentFormat);
+  const paragraphs = isHtml ? [] : article.content.split('\n\n').filter(Boolean);
 
   return (
     <div className="min-h-screen bg-white">
@@ -141,6 +143,7 @@ export default function ArticleDetailPage() {
 
           {/* Content */}
           <div className="prose prose-lg max-w-none">
+            {isHtml && <div className="article-body" dangerouslySetInnerHTML={{ __html: article.content }} />}
             {paragraphs.map((para, i) => {
               if (article.quote && i === Math.floor(paragraphs.length / 2)) {
                 return (

@@ -16,6 +16,8 @@ import VendorSearchAutocomplete from '@/components/VendorSearchAutocomplete';
 import CityAutocompleteInput, { LocationSuggestion } from '@/components/CityAutocompleteInput';
 import TitleDecoration from '@/components/market/TitleDecoration';
 import { LISTING_BASE, categoryHref } from '@/lib/vendor-slugs';
+import { resolveAreaCities } from '@/lib/geo-areas';
+import { compareWithManualRank, rankScopeKey } from '@/lib/vendor-ranking';
 
 const bounceXKeyframes = `
 @keyframes bounce-x {
@@ -25,36 +27,6 @@ const bounceXKeyframes = `
 `;
 
 const PER_PAGE = 6;
-
-async function resolveAreaCities(type: 'department' | 'region', code: string): Promise<string[]> {
-  const base = 'https://geo.api.gouv.fr';
-  const names = new Set<string>();
-  try {
-    if (type === 'department') {
-      const res = await fetch(`${base}/departements/${encodeURIComponent(code)}/communes?fields=nom&limit=10000`);
-      if (res.ok) {
-        const data = await res.json();
-        for (const c of data) names.add((c.nom as string).toLowerCase());
-      }
-    } else if (type === 'region') {
-      const resDept = await fetch(`${base}/regions/${encodeURIComponent(code)}/departements`);
-      if (!resDept.ok) return [];
-      const depts = (await resDept.json()) as { code: string }[];
-      await Promise.all(
-        (depts || []).map(async (d) => {
-          const res = await fetch(`${base}/departements/${encodeURIComponent(d.code)}/communes?fields=nom&limit=10000`);
-          if (res.ok) {
-            const data = await res.json();
-            for (const c of data) names.add((c.nom as string).toLowerCase());
-          }
-        })
-      );
-    }
-  } catch (e) {
-    console.error('Failed to resolve area cities:', e);
-  }
-  return Array.from(names);
-}
 
 export interface VendorsListingProps {
   /** Catégorie imposée par l'URL (page /prestataires-mariage/[categorie]). */
@@ -208,6 +180,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
   const categoryMapping: Record<string, string[]> = {};
   VENDOR_CATEGORIES.forEach(c => { categoryMapping[c] = categoryMatchValues(c); });
 
+  const scopeKey = rankScopeKey(selectedCategory, cityFilter);
   const normalizedLocation = (loc: string) => (loc || '').split(',')[0].trim().toLowerCase();
 
   const filteredVendors = allVendors
@@ -247,7 +220,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
       if (sortBy === 'note') return (b.rating || 0) - (a.rating || 0);
       if (sortBy === 'prix-asc') return parsePrice(a.startingPrice) - parsePrice(b.startingPrice);
       if (sortBy === 'prix-desc') return parsePrice(b.startingPrice) - parsePrice(a.startingPrice);
-      return (b.vendorScore || 0) - (a.vendorScore || 0);
+      return compareWithManualRank<any>(scopeKey, (x, y) => (y.vendorScore || 0) - (x.vendorScore || 0))(a, b);
     });
 
   const totalPages = Math.max(1, Math.ceil(filteredVendors.length / PER_PAGE));

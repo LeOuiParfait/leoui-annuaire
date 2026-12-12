@@ -197,12 +197,17 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Journal des abonnements (actions admin) : serveur uniquement (Admin SDK).
+    match /subscription_events/{docId=**} {
+      allow read, write: if false;
+    }
+
     // Default fallback. Les collections market_*, guestbooks, guestbook_entries,
     // menus, playlists, clients et events sont volontairement exclues : les règles s'additionnent (OR),
     // il ne faut donc pas laisser le wildcard global court-circuiter leurs règles dédiées.
     match /{collection}/{doc=**} {
       allow read, write: if isSignedIn()
-        && !collection.matches('market_.*|guestbooks|guestbook_entries|seating_plans|day_plans|gazettes|menus|playlists|support_tickets|email_log|clients|events');
+        && !collection.matches('market_.*|guestbooks|guestbook_entries|seating_plans|day_plans|gazettes|menus|playlists|support_tickets|email_log|subscription_events|clients|events');
     }
   }
 }

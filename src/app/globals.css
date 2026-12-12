@@ -479,3 +479,28 @@
 /* Barre de recherche compacte des heroes */
 .compact-search input { padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; font-size: 13px !important; }
 .compact-search button[class*="bg-rose-600"] { padding: 0.45rem 1.1rem !important; font-size: 13px !important; }
+
+/* Corps d'article : même rendu dans l'éditeur admin et sur la page publique */
+@layer components {
+  .article-body { @apply text-body-lg text-charcoal-700; }
+  .article-body > * + * { margin-top: 1.5rem; }
+  .article-body p { @apply leading-relaxed; }
+  .article-body h2 { @apply font-serif text-heading-lg text-charcoal-900; margin-top: 2.5rem; }
+  .article-body h3 { @apply font-serif text-heading-md text-charcoal-900; margin-top: 2rem; }
+  .article-body h4 { @apply font-serif text-heading-sm text-charcoal-900; margin-top: 1.5rem; }
+  .article-body strong { @apply font-semibold text-charcoal-900; }
+  .article-body a { @apply text-rose-600 underline underline-offset-2 hover:text-rose-700; }
+  .article-body ul, .article-body ol { padding-left: 1.5rem; }
+  .article-body ul { list-style: disc; }
+  .article-body ol { list-style: decimal; }
+  .article-body li { margin-top: 0.4rem; }
+  .article-body li > p { margin: 0; }
+  .article-body blockquote { @apply border-l-4 border-rose-600 bg-rose-50 italic text-charcoal-900; padding: 1rem 1.5rem; margin: 2rem 0; }
+  .article-body blockquote p { margin: 0; }
+  .article-body blockquote p + p { @apply not-italic text-body-md text-charcoal-600; margin-top: 0.5rem; }
+  .article-body hr { @apply border-charcoal-200; margin: 2.5rem 0; }
+  .article-body img { @apply w-full rounded-xl shadow-soft; height: auto; margin: 2rem 0; }
+  .article-body div[data-youtube-video] { margin: 2rem 0; }
+  .article-body iframe { @apply w-full rounded-xl; aspect-ratio: 16 / 9; height: auto; }
+  .article-body .ProseMirror-selectednode { outline: 2px solid theme('colors.rose.400'); }
+}

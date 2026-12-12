@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { adminDb } from '@/lib/firebase-admin';
+import { plainText } from '@/features/articles-admin/domain/article-content';
 import { SITE_NAME, SITE_URL, absoluteUrl, jsonLd, pageMeta, truncate } from '@/lib/seo';
 
 const loadArticle = cache(async (id: string): Promise<any | null> => {
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   return {
     ...pageMeta({
       title: a.title,
-      description: truncate(`${a.excerpt || ''} ${a.content || ''}`, 160),
+      description: truncate(`${a.excerpt || ''} ${plainText(a.content || '', a.contentFormat)}`, 160),
       path: `/inspiration/${params.id}`,
       type: 'article',
       keywords: Array.isArray(a.tags) ? a.tags : undefined,

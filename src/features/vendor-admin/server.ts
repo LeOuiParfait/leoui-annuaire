@@ -13,3 +13,12 @@ let ranking: RankingService | null = null;
 export function getRankingService(): RankingService {
   return (ranking ??= new RankingService(new AdminRankingRepository()));
 }
+
+import { AdminVendorErasureRepository } from './repositories/admin-vendor-erasure.repository';
+import { PaymentSubscriptionCanceller } from './repositories/payment-subscription.canceller';
+import { VendorErasureService } from './services/vendor-erasure.service';
+
+let erasure: VendorErasureService | null = null;
+export function getVendorErasureService(): VendorErasureService {
+  return (erasure ??= new VendorErasureService({ repo: new AdminVendorErasureRepository(), canceller: new PaymentSubscriptionCanceller() }));
+}

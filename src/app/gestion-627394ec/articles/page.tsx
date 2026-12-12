@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { btnDanger, btnOutline, btnPrimary, small } from '@/components/admin/buttons';
 import { toast } from 'sonner';
+import { DoubleConfirmModal } from '@/components/admin/DoubleConfirmModal';
 import ChampagneSpinner from '@/components/loaders/ChampagneSpinner';
 import type { Article } from '@/lib/articles';
 import { articlesAdminApi } from '@/features/articles-admin/ui/articlesAdminClient';
@@ -108,17 +109,12 @@ export default function AdminArticlesPage() {
       </section>
 
       {toDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-900/40 p-4" onClick={() => setToDelete(null)}>
-          <div className="bg-white max-w-md w-full p-6 shadow-xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <h2 className="font-serif text-xl text-charcoal-900" style={{ fontWeight: 400 }}>Supprimer cet article ?</h2>
-            <p className="text-sm text-charcoal-500 mt-2">« {toDelete.title} » sera définitivement supprimé. Cette action est irréversible.</p>
-            <div className="flex justify-end gap-5 mt-6 text-[13px]">
-              <button onClick={() => setToDelete(null)} className={btnOutline}>Annuler</button>
-              <button onClick={() => { const a = toDelete; setToDelete(null); act(() => articlesAdminApi.remove(a.id), 'Article supprimé'); }}
-                className={btnPrimary}>Supprimer</button>
-            </div>
-          </div>
-        </div>
+        <DoubleConfirmModal
+          title="Supprimer cet article ?"
+          description={<>« {toDelete.title} » sera définitivement supprimé du site.</>}
+          onClose={() => setToDelete(null)}
+          onConfirm={() => { const a = toDelete; setToDelete(null); act(() => articlesAdminApi.remove(a.id), 'Article supprimé'); }}
+        />
       )}
     </div>
   );

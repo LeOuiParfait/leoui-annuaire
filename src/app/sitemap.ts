@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { adminDb } from '@/lib/firebase-admin';
 import { SITE_URL } from '@/lib/seo';
 import { CATEGORY_SLUGS, citiesOf, loadLandingVendors, vendorsForCategory } from '@/lib/seo-landing';
+import { vendorCanonicalPath } from '@/lib/vendor-slug';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...vendors
       .filter((d) => (d.data() as any)?.name && (d.data() as any)?.status !== 'inactive')
       .map((d) => ({
-        url: `${SITE_URL}/vendors/${d.id}`,
+        url: `${SITE_URL}${vendorCanonicalPath({ id: d.id, name: (d.data() as any).name, category: (d.data() as any).category })}`,
         lastModified: dated((d.data() as any).updated_at),
         changeFrequency: 'weekly' as const,
         priority: 0.7,

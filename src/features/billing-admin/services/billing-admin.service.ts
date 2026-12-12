@@ -1,6 +1,6 @@
 import { entitlementsFromTier } from '@/lib/subscription-access';
 import {
-  TRIAL_REMINDER_DAYS, addDays, assertDays, computeTotals, hasLiveProviderSubscription, isPaidTier,
+  TRIAL_REMINDER_DAYS, addDays, assertDays, assertGiftMonths, computeTotals, hasLiveProviderSubscription, isPaidTier,
   planName, planPrice, quoteExtension, toSubscriberView,
   type ExtensionQuote, type PaidTier, type SubscriberView, type SubscriptionTotals, type VendorBillingRecord,
 } from '../domain/billing-rules';
@@ -76,6 +76,55 @@ export class BillingAdminService {
     return { endsAt };
   }
 
+  /** Offre une formule payante sans paiement : durée en mois ou illimitée (months = null). */
+  async grantGift(actorId: string, vendorId: string, tier: unknown, monthsInput: unknown) {
+    if (!isPaidTier(tier)) throw new BillingRuleError('Offre invalide');
+    const months = this.guardMonths(monthsInput);
+    const vendor = await this.requireVendor(vendorId);
+    const now = this.now();
+    if (hasLiveProviderSubscription(vendor, now)) {
+      throw new BillingRuleError('Ce prestataire paie déjà un abonnement actif. Annulez-le côté Stripe/PayPal avant d’offrir une formule.');
+    }
+    const endsAt = months ? addDays(now, months * 30) : null;
+    await this.repo.updateVendorSubscription(vendorId, {
+      subscriptionTier: tier,
+      subscriptionStatus: 'active',
+      subscriptionProvider: 'admin_gift',
+      subscriptionCurrentPeriodStart: now,
+      subscriptionCurrentPeriodEnd: endsAt,
+      subscriptionTrialEnd: null,
+      subscriptionEntitlements: entitlementsFromTier(tier),
+      subscriptionTrialReminderSent: false,
+      updatedAt: now,
+    });
+    await this.log(vendorId, 'gift_granted', actorId, { tier, days: months ? months * 30 : undefined, previous_end: null, new_end: endsAt });
+    await this.mailer.giftGranted(contactOf(vendor), { planName: planName(tier), endsAt }).catch(() => {});
+    return { endsAt };
+  }
+
+  /** Retire un accès offert (essai ou formule offerte) : retour immédiat en gratuit. */
+  async revokeGrant(actorId: string, vendorId: string) {
+    const vendor = await this.requireVendor(vendorId);
+    if (vendor.provider !== 'admin_trial' && vendor.provider !== 'admin_gift') {
+      throw new BillingRuleError('Ce prestataire n’a pas d’accès offert à retirer.');
+    }
+    const now = this.now();
+    const wasGift = vendor.provider === 'admin_gift';
+    await this.repo.updateVendorSubscription(vendorId, {
+      subscriptionTier: 'free',
+      subscriptionStatus: 'canceled',
+      subscriptionProvider: null,
+      subscriptionCurrentPeriodEnd: null,
+      subscriptionTrialEnd: null,
+      subscriptionEntitlements: entitlementsFromTier('free'),
+      updatedAt: now,
+    });
+    await this.log(vendorId, 'gift_revoked', actorId, { tier: isPaidTier(vendor.tier) ? vendor.tier : null, previous_end: vendor.periodEnd, note: wasGift ? 'Formule offerte retirée' : 'Essai offert retiré' });
+    const mail = wasGift ? this.mailer.giftExpired : this.mailer.trialExpired;
+    await mail.call(this.mailer, contactOf(vendor), { planName: planName(vendor.tier) }).catch(() => {});
+    return { revoked: true };
+  }
+
   /** Devis d'une prolongation, sans rien modifier (aperçu côté admin). */
   async quote(vendorId: string, daysInput: unknown, billExtraDays: boolean): Promise<ExtensionQuote> {
     const vendor = await this.requireVendor(vendorId);
@@ -84,7 +133,7 @@ export class BillingAdminService {
       monthlyPrice: planPrice(vendor.tier),
       currentEnd: await this.currentEnd(vendor),
       days: this.guardDays(daysInput),
-      billExtraDays: vendor.provider === 'admin_trial' ? false : billExtraDays,
+      billExtraDays: vendor.provider === 'admin_trial' || vendor.provider === 'admin_gift' ? false : billExtraDays,
       now: this.now(),
     });
   }
@@ -94,7 +143,7 @@ export class BillingAdminService {
     this.assertExtendable(vendor);
     const tier = vendor.tier as PaidTier;
     const now = this.now();
-    const isTrial = vendor.provider === 'admin_trial';
+    const isTrial = vendor.provider === 'admin_trial' || vendor.provider === 'admin_gift';
     const quote = quoteExtension({
       monthlyPrice: planPrice(tier),
       currentEnd: await this.currentEnd(vendor),
@@ -138,14 +187,16 @@ export class BillingAdminService {
     return { quote, chargeApplied, note };
   }
 
-  /** Tâche planifiée : rappels J-3 puis retour en gratuit des essais échus. */
-  async processTrials(): Promise<{ reminded: number; expired: number }> {
+  /** Tâche planifiée : rappels J-3 puis retour en gratuit des accès offerts échus (essais et formules offertes). */
+  async processGrants(): Promise<{ reminded: number; expired: number }> {
     const now = this.now();
-    const trials = await this.repo.listTrialsEndingBefore(addDays(now, TRIAL_REMINDER_DAYS));
+    const grants = await this.repo.listGrantsEndingBefore(addDays(now, TRIAL_REMINDER_DAYS));
     let reminded = 0;
     let expired = 0;
-    for (const v of trials) {
+    for (const v of grants) {
       if (!v.periodEnd) continue;
+      const isGift = v.provider === 'admin_gift';
+      const tier = isPaidTier(v.tier) ? v.tier : null;
       if (new Date(v.periodEnd) <= new Date(now)) {
         await this.repo.updateVendorSubscription(v.id, {
           subscriptionTier: 'free',
@@ -156,13 +207,15 @@ export class BillingAdminService {
           subscriptionEntitlements: entitlementsFromTier('free'),
           updatedAt: now,
         });
-        await this.log(v.id, 'trial_expired', null, { tier: isPaidTier(v.tier) ? v.tier : null, previous_end: v.periodEnd });
-        await this.mailer.trialExpired(contactOf(v), { planName: planName(v.tier) }).catch(() => {});
+        await this.log(v.id, isGift ? 'gift_expired' : 'trial_expired', null, { tier, previous_end: v.periodEnd });
+        await (isGift ? this.mailer.giftExpired : this.mailer.trialExpired)
+          .call(this.mailer, contactOf(v), { planName: planName(v.tier) }).catch(() => {});
         expired++;
       } else if (!v.trialReminderSent) {
         await this.repo.updateVendorSubscription(v.id, { subscriptionTrialReminderSent: true, updatedAt: now });
-        await this.log(v.id, 'trial_ending_reminder', null, { tier: isPaidTier(v.tier) ? v.tier : null, new_end: v.periodEnd });
-        await this.mailer.trialEndingSoon(contactOf(v), { planName: planName(v.tier), endsAt: v.periodEnd }).catch(() => {});
+        await this.log(v.id, isGift ? 'gift_ending_reminder' : 'trial_ending_reminder', null, { tier, new_end: v.periodEnd });
+        await (isGift ? this.mailer.giftEndingSoon : this.mailer.trialEndingSoon)
+          .call(this.mailer, contactOf(v), { planName: planName(v.tier), endsAt: v.periodEnd }).catch(() => {});
         reminded++;
       }
     }
@@ -171,6 +224,10 @@ export class BillingAdminService {
 
   private guardDays(d: unknown): number {
     try { return assertDays(d); } catch (e) { throw new BillingRuleError((e as Error).message); }
+  }
+
+  private guardMonths(m: unknown): number | null {
+    try { return assertGiftMonths(m); } catch (e) { throw new BillingRuleError((e as Error).message); }
   }
 
   private assertExtendable(v: VendorBillingRecord) {

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { MapPin, Star, Heart } from 'lucide-react';
+import { vendorHref } from '@/lib/vendor-slug';
 
 interface VendorCardProps {
   id: string;
@@ -27,7 +28,7 @@ export default function VendorCard({
   hrefBase = '/vendors',
 }: VendorCardProps) {
   return (
-    <Link href={`${hrefBase}/${id}`} className="group block">
+    <Link href={vendorHref({ id, name, category }, hrefBase)} className="group block">
       <article className="card-elevated">
         <div className="relative aspect-[4/3] overflow-hidden">
           <img

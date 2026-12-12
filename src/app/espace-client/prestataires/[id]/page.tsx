@@ -11,9 +11,10 @@ import { sendEmail, notifyMessageEmail } from '@/lib/email';
 import { renderContactEmail, renderNewReviewEmail } from '@/lib/email-template';
 import { toast } from 'sonner';
 import { Image as ImageIcon, UserCheck, UserPlus } from 'lucide-react';
+import { vendorParamToId } from '@/lib/vendor-slug';
 
 export default function ClientVendorProfilePage({ params }: { params: { id: string } }) {
-  const { id } = params;
+  const id = vendorParamToId(params.id);
   const router = useRouter();
   const { user } = useAuth();
   const { client, event, refresh } = useClientData();
@@ -49,7 +50,7 @@ export default function ClientVendorProfilePage({ params }: { params: { id: stri
           vendorData = (byUid?.[0] as any) || (byLegacyId?.[0] as any) || null;
         }
 
-        if (!vendorData) {
+        if (!vendorData || (vendorData as any).status === 'inactive') {
           setVendor(null);
           setResolvedVendorId('');
           return;
@@ -77,7 +78,7 @@ export default function ClientVendorProfilePage({ params }: { params: { id: stri
           ]);
           setSimilarVendors(
             (sim as any[])
-              .filter(v => v.id !== vendorId)
+              .filter(v => v.id !== vendorId && v.status !== 'inactive')
               .slice(0, 3)
               .map(v => ({ ...v, imageUrl: resolveImage(v) }))
           );

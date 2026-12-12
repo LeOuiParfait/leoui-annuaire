@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import VendorsListing from '@/components/vendors/VendorsListing';
 import SeoExtras from '@/components/seo/SeoExtras';
-import { absoluteUrl, jsonLd, pageMeta } from '@/lib/seo';
+import VendorProfilePageClient from '@/components/VendorProfilePageClient';
+import { absoluteUrl, jsonLd, pageMeta, truncate } from '@/lib/seo';
 import { categoryFaq } from '@/lib/seo-faq';
 import { citiesOf, loadLandingVendors, vendorsForCategory } from '@/lib/seo-landing';
 import { loadPublicVendors } from '@/lib/public-vendors';
 import { LISTING_BASE, categoryFromSlug, slugify } from '@/lib/vendor-slugs';
+import { isVendorSegment, vendorCanonicalPath } from '@/lib/vendor-slug';
+import { VENDOR_GONE, loadPublicVendor, vendorLd, vendorMetaInput } from '@/lib/vendor-profile-seo';
 import { categoryMatchValues } from '@/lib/vendor-categories';
 
 async function resolve(categorySlug: string, citySlug: string) {
@@ -21,6 +24,13 @@ async function resolve(categorySlug: string, citySlug: string) {
 }
 
 export async function generateMetadata({ params }: { params: { category: string; city: string } }): Promise<Metadata> {
+  // Segment "<nom>--<id4>" => fiche prestataire, pas une ville
+  if (isVendorSegment(params.city)) {
+    const found = await loadPublicVendor(params.city);
+    const v = found === VENDOR_GONE ? null : found;
+    if (!v) return { title: 'Prestataire introuvable', robots: { index: false, follow: false } };
+    return pageMeta(vendorMetaInput(v));
+  }
   const r = await resolve(params.category, params.city);
   if (!r) return { title: 'Page introuvable', robots: { index: false, follow: false } };
   const base = pageMeta({
@@ -32,6 +42,24 @@ export async function generateMetadata({ params }: { params: { category: string;
 }
 
 export default async function CityPage({ params }: { params: { category: string; city: string } }) {
+  // Fiche prestataire : /prestataires-mariage/<cat>/<nom>--<id4>
+  if (isVendorSegment(params.city)) {
+    const found = await loadPublicVendor(params.city);
+    if (!found || found === VENDOR_GONE) notFound();
+    const canonical = vendorCanonicalPath(found);
+    if (`${LISTING_BASE}/${params.category}/${params.city}` !== canonical) permanentRedirect(canonical);
+    const ld = vendorLd(found, canonical);
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
+        <div className="sr-only">
+          <h1>{`${found.name}, ${found.category || 'prestataire de mariage'}${found.location ? ` à ${found.location}` : ''}`}</h1>
+          {found.description && <p>{truncate(found.description, 400)}</p>}
+        </div>
+        <VendorProfilePageClient routeParam={params.city} />
+      </>
+    );
+  }
   const r = await resolve(params.category, params.city);
   if (!r) notFound();
   const { category, vendors: inCity, cityName, otherCities } = r;
@@ -59,7 +87,7 @@ export default async function CityPage({ params }: { params: { category: string;
       {
         '@type': 'ItemList',
         name: `${category} à ${cityName}`,
-        itemListElement: inCity.slice(0, 30).map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(`/vendors/${v.id}`), name: v.name })),
+        itemListElement: inCity.slice(0, 30).map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(vendorCanonicalPath(v)), name: v.name })),
       },
     ],
   };

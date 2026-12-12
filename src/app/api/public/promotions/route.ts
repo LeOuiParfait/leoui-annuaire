@@ -16,6 +16,7 @@ export async function GET() {
 
     vendorSnap.docs.forEach((d) => {
       const data = d.data() || {};
+      if ((data as any).status === 'inactive') return;
       const vendor = { ...data, id: d.id };
       vendorsById.set(d.id, vendor);
       if (data.uid) vendorsByUid.set(String(data.uid), vendor);

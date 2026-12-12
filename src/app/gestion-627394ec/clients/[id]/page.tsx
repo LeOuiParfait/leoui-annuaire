@@ -10,6 +10,7 @@ import {
   MessageSquare, User, Pencil, Plus, X, Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
+import { DoubleConfirmModal } from '@/components/admin/DoubleConfirmModal';
 
 type Tab = 'overview' | 'planning' | 'vendors' | 'documents' | 'messages';
 
@@ -20,6 +21,7 @@ export default function AdminClientDetailPage() {
   const [vendors, setVendors] = useState<any[]>([]);
   const [documents, setDocuments] = useState<any[]>([]);
   const [milestones, setMilestones] = useState<any[]>([]);
+  const [milestoneToDelete, setMilestoneToDelete] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [showEventEdit, setShowEventEdit] = useState(false);
@@ -134,7 +136,7 @@ export default function AdminClientDetailPage() {
   };
 
   const handleDeleteMilestone = async (m: any) => {
-    if (!confirm(`Supprimer « ${m.title} » ?`)) return;
+    setMilestoneToDelete(null);
     try {
       await deleteDocument('tasks', m.id);
       setMilestones(prev => prev.filter(x => x.id !== m.id));
@@ -278,7 +280,7 @@ export default function AdminClientDetailPage() {
                       </div>
                     </div>
                   </div>
-                  <button onClick={() => handleDeleteMilestone(m)}
+                  <button onClick={() => setMilestoneToDelete(m)}
                     className="opacity-0 group-hover:opacity-100 p-1.5 hover:bg-rose-50 rounded-lg transition-all">
                     <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                   </button>
@@ -446,6 +448,14 @@ export default function AdminClientDetailPage() {
             </div>
           </div>
         </div>
+      )}
+      {milestoneToDelete && (
+        <DoubleConfirmModal
+          title="Supprimer cette étape ?"
+          description={<>« {milestoneToDelete.title} » sera supprimée du suivi du couple.</>}
+          onClose={() => setMilestoneToDelete(null)}
+          onConfirm={() => handleDeleteMilestone(milestoneToDelete)}
+        />
       )}
     </div>
   );

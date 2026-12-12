@@ -90,7 +90,7 @@ export default function SimilarVendorsCarousel({ vendors, hrefBase }: SimilarVen
   const displayVendors = vendors.length > 3 ? [...vendors, ...vendors] : vendors;
 
   return (
-    <section className="py-16 px-4 sm:px-6 bg-white">
+    <section className="pt-8 pb-16 px-4 sm:px-6 bg-white">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-6 sm:mb-8">
           <h2 className="font-display text-xl sm:text-display-sm text-charcoal-900">

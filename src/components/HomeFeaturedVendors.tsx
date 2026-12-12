@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { vendorHref } from '@/lib/vendor-slug';
 import { Star, MapPin, Heart, Zap, Tag, ChevronLeft, ChevronRight, Crown, Award, BadgeCheck } from 'lucide-react';
 import type { SubscriptionTier } from '@/lib/subscription-plans';
 import { TIER_BADGE, TIER_WEIGHTS } from '@/lib/subscription-plans';
@@ -227,7 +228,7 @@ export default function HomeFeaturedVendors() {
         return (
           <Link
             key={v.id}
-            href={`/vendors/${v.id}`}
+            href={vendorHref(v)}
             className="group bg-white border border-charcoal-100 overflow-hidden hover:shadow-lg transition-all duration-300 h-full flex flex-col"
           >
             {/* 3-Image Slider */}

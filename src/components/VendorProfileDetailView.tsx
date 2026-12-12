@@ -5,6 +5,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import VendorCard from '@/components/VendorCard';
+import { vendorHref } from '@/lib/vendor-slug';
 import SimilarVendorsCarousel from '@/components/SimilarVendorsCarousel';
 import { toast } from 'sonner';
 import { incrementDocumentFields, addDocument, getDocument } from '@/lib/db';
@@ -30,9 +31,11 @@ import {
   ChevronRight,
   Award,
   Video,
+  Play,
   Gift,
   Calendar,
   BadgeCheck,
+  Smile,
 } from 'lucide-react';
 
 const FALLBACK_PHOTOS = [
@@ -49,6 +52,39 @@ type ContactForm = {
   phone: string;
   message: string;
 };
+
+function VideoCard({ src, poster, label }: { src: string; poster?: string; label: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div className="relative rounded-2xl overflow-hidden bg-charcoal-900 group">
+      <video
+        ref={videoRef}
+        src={src}
+        className="w-full aspect-video object-cover"
+        controls={playing}
+        preload="metadata"
+        poster={poster}
+        playsInline
+      />
+      {!playing && (
+        <button
+          type="button"
+          onClick={() => {
+            setPlaying(true);
+            videoRef.current?.play();
+          }}
+          className="absolute inset-0 flex items-center justify-center"
+          aria-label={label}
+        >
+          <span className="w-14 h-14 rounded-full bg-rose-600 flex items-center justify-center shadow-lg transition-transform duration-200 group-hover:scale-110">
+            <Play className="w-6 h-6 text-white fill-white ml-0.5" />
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}
 
 export type VendorProfileDetailViewProps = {
   vendorId: string;
@@ -110,7 +146,7 @@ export default function VendorProfileDetailView({
 
   const nextUrl = useMemo(() => {
     const base = isLoggedIn
-      ? (pathname || `/vendors/${vendorId}`)
+      ? (pathname || vendorHref({ id: vendorId, name: vendor.name, category: vendor.category }))
       : `/espace-client/prestataires/${vendorId}`;
     const params = new URLSearchParams(searchParams?.toString() || '');
     if (pendingPromoToken) params.set('promoToken', pendingPromoToken);
@@ -142,8 +178,8 @@ export default function VendorProfileDetailView({
   const [showGallery, setShowGallery] = useState(false);
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   const [showStickyButton, setShowStickyButton] = useState(false);
-  const contactButtonRef = useRef<HTMLButtonElement>(null);
-  const promotionsRef = useRef<HTMLDivElement>(null);
+  const contactButtonRef = useRef<HTMLDivElement>(null);
+
 
   const photos: string[] = vendor.images?.length ? vendor.images : FALLBACK_PHOTOS;
   const videos: string[] = vendor.videos || [];
@@ -208,6 +244,81 @@ export default function VendorProfileDetailView({
 
   const activePromos = (promotions || []).filter((p: any) => !p.valid_to || new Date(p.valid_to) >= new Date());
 
+  const recommendedPct = reviews.length > 0
+    ? Math.round((reviews.filter((r: any) => (r.rating || 0) >= 4).length / reviews.length) * 100)
+    : null;
+  const vendorCity = String(vendor.location || '').split(',')[0].trim();
+  const veryRecommended = reviews.length >= 3 && avgRating >= 4.5 && !!vendorCity;
+
+  const scrollToSection = (id: string) => {
+    setActiveTab(id);
+    document.getElementById(`vsec-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const renderContactCard = () => (
+    <div className="bg-white rounded-2xl border border-charcoal-100 shadow-sm p-5">
+      {vendor.startingPrice && (
+        <p className="font-semibold text-charcoal-900 text-[15px]">Tarif à partir de {vendor.startingPrice}</p>
+      )}
+      {activePromos.length > 0 && (
+        <button onClick={() => scrollToSection('promotions')} className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-rose-600 hover:underline underline-offset-2">
+          <Tag className="w-3.5 h-3.5" />
+          {activePromos.length} promotion{activePromos.length > 1 ? 's' : ''}
+        </button>
+      )}
+      <div className="border-t border-charcoal-100 my-4" />
+      <div className="flex gap-2.5">
+        <button
+          onClick={openContact}
+          className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-medium py-3 px-4 rounded-xl transition-colors text-sm"
+        >
+          Nous contacter
+        </button>
+        {vendor.phone && (
+          <a
+            href={`tel:${vendor.phone}`}
+            className="w-12 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 flex items-center justify-center flex-shrink-0 transition-colors"
+            title={`Appeler ${vendor.name}`}
+            aria-label={`Appeler ${vendor.name}`}
+          >
+            <Phone className="w-4 h-4" />
+          </a>
+        )}
+      </div>
+      <div className="mt-4 space-y-2.5">
+        {vendor.responseTime && (
+          <p className="flex items-center gap-2.5 text-sm text-charcoal-700">
+            <Zap className="w-4 h-4 text-amber-500 flex-shrink-0" /> Réponse en {vendor.responseTime}
+          </p>
+        )}
+        {recommendedPct !== null && recommendedPct >= 60 && (
+          <p className="flex items-center gap-2.5 text-sm text-charcoal-700">
+            <Smile className="w-4 h-4 text-charcoal-500 flex-shrink-0" /> Recommandé par {recommendedPct}% des couples
+          </p>
+        )}
+      </div>
+      {(vendor.weddingsCompleted > 0 || vendor.experience || veryRecommended) && (
+        <div className="mt-4 pt-4 border-t border-charcoal-100 space-y-2.5">
+          {veryRecommended && (
+            <p className="flex items-center gap-2.5 text-sm text-charcoal-700">
+              <Star className="w-4 h-4 text-charcoal-500 flex-shrink-0" /> Très recommandé en {vendorCity}
+            </p>
+          )}
+          {vendor.weddingsCompleted > 0 && (
+            <p className="flex items-center gap-2.5 text-sm text-charcoal-700">
+              <Users className="w-4 h-4 text-charcoal-500 flex-shrink-0" /> Choisi par plus de {vendor.weddingsCompleted} couples
+            </p>
+          )}
+          {vendor.experience && (
+            <p className="flex items-center gap-2.5 text-sm text-charcoal-700">
+              <TrendingUp className="w-4 h-4 text-charcoal-500 flex-shrink-0" /> {vendor.experience} d'expérience
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   // Observer pour afficher le bouton sticky après le défilement
   useEffect(() => {
     if (!contactButtonRef.current) return;
@@ -222,6 +333,23 @@ export default function VendorProfileDetailView({
     observer.observe(contactButtonRef.current);
     return () => observer.disconnect();
   }, []);
+
+  // Scroll-spy : met en surbrillance la pastille de la section visible
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll('[data-vsec]'));
+    if (sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length > 0) {
+          setActiveTab(visible[0].target.id.replace('vsec-', ''));
+        }
+      },
+      { rootMargin: '-140px 0px -55% 0px', threshold: 0 }
+    );
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [faqs.length, reportages.length, activePromos.length, team.length]);
 
   const tabs = [
     { id: 'informations', label: 'Informations' },
@@ -443,18 +571,7 @@ export default function VendorProfileDetailView({
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {videos.map((video, i) => (
-                    <div key={video} className="relative rounded-xl overflow-hidden bg-stone-100">
-                      <video 
-                        src={video} 
-                        className="w-full aspect-video object-cover" 
-                        controls 
-                        preload="metadata"
-                        poster={photos[0]}
-                      />
-                      <span className="absolute top-2 left-2 px-2 py-1 bg-black/60 text-white text-xs rounded-md">
-                        Vidéo {i + 1}
-                      </span>
-                    </div>
+                    <VideoCard key={video} src={video} poster={photos[0]} label={`Lire la vidéo ${i + 1}`} />
                   ))}
                 </div>
               </div>
@@ -477,7 +594,7 @@ export default function VendorProfileDetailView({
                 <span className="text-charcoal-400">·</span>
                 <button
                   className="text-charcoal-600 underline underline-offset-2 hover:text-rose-600 text-sm"
-                  onClick={() => setActiveTab('avis')}
+                  onClick={() => scrollToSection('avis')}
                 >
                   {reviews.length} Avis
                 </button>
@@ -493,42 +610,8 @@ export default function VendorProfileDetailView({
                 </div>
               )}
 
-              {vendor.startingPrice && (
-                <div className="bg-rose-50 p-5 mb-4 border-l-4 border-rose-500 mt-4">
-                  <p className="text-xs text-rose-600 uppercase tracking-wider mb-1">Tarif indicatif</p>
-                  <p className="font-serif text-2xl text-charcoal-900">{vendor.startingPrice}</p>
-                  <p className="text-xs text-charcoal-500 mt-1">Tarif sur demande</p>
-                </div>
-              )}
-
-              {vendor.responseTime && (
-                <div className="flex items-center gap-2 mb-4 text-body-sm text-charcoal-600">
-                  <Zap className="w-4 h-4 text-amber-500" />
-                  <span>Répond en {vendor.responseTime}</span>
-                </div>
-              )}
-
-              <button
-                ref={contactButtonRef}
-                onClick={openContact}
-                className="w-full bg-rose-600 hover:bg-rose-700 text-white font-medium py-3.5 px-4 transition-colors text-sm tracking-wide mb-3"
-              >
-                Envoyer un message
-              </button>
-
-              <div className="space-y-3 pt-3 border-t border-charcoal-100">
-                {vendor.weddingsCompleted > 0 && (
-                  <div className="flex items-center gap-2.5 text-body-sm text-charcoal-700">
-                    <Users className="w-4 h-4 text-rose-500 flex-shrink-0" />
-                    <span>Plus de {vendor.weddingsCompleted} couples</span>
-                  </div>
-                )}
-                {vendor.experience && (
-                  <div className="flex items-center gap-2.5 text-body-sm text-charcoal-700">
-                    <TrendingUp className="w-4 h-4 text-rose-500 flex-shrink-0" />
-                    <span>{vendor.experience} d'expérience</span>
-                  </div>
-                )}
+              <div ref={contactButtonRef} className="mt-4">
+                {renderContactCard()}
               </div>
             </div>
 
@@ -541,7 +624,7 @@ export default function VendorProfileDetailView({
                 {tabs.map((tab) => (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => scrollToSection(tab.id)}
                     className={`px-4 py-2 text-sm font-medium whitespace-nowrap rounded-full border transition-all duration-200 flex-shrink-0 ${
                       activeTab === tab.id
                         ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
@@ -554,9 +637,10 @@ export default function VendorProfileDetailView({
               </div>
             </div>
 
-            {/* Tab content */}
-            <div className="mt-6 pb-28 lg:pb-16">
-              {activeTab === 'informations' && (
+            {/* Sections */}
+            <div className="mt-8 pb-24 lg:pb-8 space-y-14">
+              <section id="vsec-informations" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">À propos de ce prestataire</h2>
                 <div>
                   {vendor.updatedAt && (
                     <div className="flex items-center gap-3 mb-4 text-body-sm text-charcoal-500">
@@ -574,14 +658,14 @@ export default function VendorProfileDetailView({
                   {(vendor.experience || vendor.weddingsCompleted) && (
                     <div className="flex flex-wrap gap-4 mb-6">
                       {vendor.experience && (
-                        <div className="flex items-center gap-2 px-4 py-2 bg-champagne-50 rounded-xl">
-                          <Award className="w-4 h-4 text-champagne-600" />
+                        <div className="flex items-center gap-2 px-4 py-2 bg-white border border-charcoal-200 rounded-xl">
+                          <Award className="w-4 h-4 text-charcoal-500" />
                           <span className="text-sm font-medium text-charcoal-800">{vendor.experience} d'expérience</span>
                         </div>
                       )}
                       {vendor.weddingsCompleted > 0 && (
-                        <div className="flex items-center gap-2 px-4 py-2 bg-rose-50 rounded-xl">
-                          <Users className="w-4 h-4 text-rose-600" />
+                        <div className="flex items-center gap-2 px-4 py-2 bg-white border border-charcoal-200 rounded-xl">
+                          <Users className="w-4 h-4 text-charcoal-500" />
                           <span className="text-sm font-medium text-charcoal-800">{vendor.weddingsCompleted}+ mariages</span>
                         </div>
                       )}
@@ -591,7 +675,7 @@ export default function VendorProfileDetailView({
                   {vendor.tags?.length > 0 && (
                     <div className="flex flex-wrap gap-2 mb-6">
                       {vendor.tags.map((t: string) => (
-                        <span key={t} className="px-3 py-1 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-full">
+                        <span key={t} className="px-3 py-1 bg-white border border-charcoal-200 text-charcoal-600 text-xs rounded-full">
                           {t}
                         </span>
                       ))}
@@ -601,7 +685,7 @@ export default function VendorProfileDetailView({
                   {packages.length > 0 && (
                     <>
                       <h3 className="font-serif text-xl text-ivory-900 mb-6 mt-8 pb-2 border-b border-ivory-200">Formules & Tarifs</h3>
-                      <div className="space-y-4 mb-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                         {packages.map((pkg, i) => (
                           <div
                             key={i}
@@ -614,10 +698,10 @@ export default function VendorProfileDetailView({
                                 Recommandé
                               </div>
                             )}
-                            <div className="flex items-start justify-between mb-3">
+                            <div className="flex items-start justify-between gap-3 mb-3">
                               <h4 className={`font-serif text-lg ${pkg.popular ? 'text-white' : 'text-ivory-900'}`}>{pkg.name}</h4>
                               {pkg.price && (
-                                <p className={`font-serif text-xl ${pkg.popular ? 'text-white' : 'text-ivory-800'}`}>{pkg.price}</p>
+                                <p className={`font-serif text-xl whitespace-nowrap ${pkg.popular ? 'text-white' : 'text-ivory-800'}`}>{pkg.price}</p>
                               )}
                             </div>
                             <ul className={`space-y-2 pt-3 border-t ${pkg.popular ? 'border-white/20' : 'border-ivory-200'}`}>
@@ -669,9 +753,11 @@ export default function VendorProfileDetailView({
                     </div>
                   )}
                 </div>
-              )}
+              </section>
 
-              {activeTab === 'faq' && (
+              {faqs.length > 0 && (
+                <section id="vsec-faq" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Questions fréquentes</h2>
                 <div className="space-y-3">
                   {faqs.map((faq, i) => (
                     <div key={i} className="border border-charcoal-200 rounded-xl overflow-hidden">
@@ -692,9 +778,11 @@ export default function VendorProfileDetailView({
                     </div>
                   ))}
                 </div>
+                </section>
               )}
 
-              {activeTab === 'avis' && (
+              <section id="vsec-avis" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Avis</h2>
                 <div>
                   {/* ── Formulaire laisser un avis - client connecté uniquement ── */}
                   {canReview && !reviewSubmitted && (
@@ -963,9 +1051,11 @@ export default function VendorProfileDetailView({
                     </div>
                   )}
                 </div>
-              )}
+              </section>
 
-              {activeTab === 'reportages' && (
+              {reportages.length > 0 && (
+                <section id="vsec-reportages" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Reportages</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                   {reportages.map((r, i) => (
                     <article key={i} className="group relative rounded-2xl overflow-hidden cursor-pointer bg-rose-600">
@@ -998,20 +1088,23 @@ export default function VendorProfileDetailView({
                     </article>
                   ))}
                 </div>
+                </section>
               )}
 
-              {activeTab === 'promotions' && (
-                <div ref={promotionsRef} className="space-y-4">
+              {activePromos.length > 0 && (
+                <section id="vsec-promotions" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Promotions</h2>
+                <div className="space-y-4">
                   {activePromos.map((promo: any) => (
                     <div
                       key={promo.id}
-                      className="bg-white rounded-2xl p-6 border border-rose-100 shadow-sm"
+                      className="bg-white rounded-2xl p-6 border border-charcoal-100 shadow-sm"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2.5 mb-2">
-                            <span className="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center flex-shrink-0">
-                              <Gift className="w-4 h-4 text-rose-600" />
+                            <span className="w-8 h-8 bg-stone-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                              <Gift className="w-4 h-4 text-charcoal-600" />
                             </span>
                             <h3 className="font-semibold text-charcoal-900 truncate">{promo.title}</h3>
                           </div>
@@ -1033,10 +1126,11 @@ export default function VendorProfileDetailView({
                             )}
                           </div>
                         </div>
-                        <div className="flex-shrink-0">
-                          <span className="inline-block bg-rose-600 text-white text-sm font-bold px-3 py-1.5 rounded-full">
+                        <div className="flex-shrink-0 text-right">
+                          <p className="font-serif text-3xl text-rose-600 leading-none">
                             -{promo.discount_value}{promo.discount_type === 'percentage' ? '%' : ' €'}
-                          </span>
+                          </p>
+                          <p className="text-[11px] text-charcoal-400 mt-1 uppercase tracking-wider">de remise</p>
                         </div>
                       </div>
                       <button
@@ -1048,9 +1142,12 @@ export default function VendorProfileDetailView({
                     </div>
                   ))}
                 </div>
+                </section>
               )}
 
-              {activeTab === 'equipe' && (
+              {team.length > 0 && (
+                <section id="vsec-equipe" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Notre équipe</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {team.map((member, i) => (
                     <div key={i} className="bg-white rounded-2xl border border-charcoal-100 p-6 flex items-start gap-4">
@@ -1069,13 +1166,15 @@ export default function VendorProfileDetailView({
                     </div>
                   ))}
                 </div>
+                </section>
               )}
 
-              {activeTab === 'carte' && (
+              <section id="vsec-carte" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
+                <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Carte</h2>
                 <div>
                   {vendor.location ? (
                     <>
-                      <div className="rounded-2xl overflow-hidden h-80 border border-charcoal-100 shadow-sm">
+                      <div className="rounded-2xl overflow-hidden h-80">
                         <iframe
                           title={`Carte, ${vendor.location}`}
                           src={`https://www.google.com/maps?q=${encodeURIComponent(vendor.location)}&output=embed&hl=fr`}
@@ -1109,7 +1208,7 @@ export default function VendorProfileDetailView({
                     </div>
                   )}
                 </div>
-              )}
+              </section>
             </div>
           </div>
 
@@ -1131,7 +1230,7 @@ export default function VendorProfileDetailView({
                 <span className="text-charcoal-400">·</span>
                 <button
                   className="text-charcoal-600 underline underline-offset-2 hover:text-rose-600 text-sm"
-                  onClick={() => setActiveTab('avis')}
+                  onClick={() => scrollToSection('avis')}
                 >
                   {reviews.length} Avis
                 </button>
@@ -1146,79 +1245,7 @@ export default function VendorProfileDetailView({
                   <span>{vendor.category}</span>
                 </div>
               )}
-              {activePromos.length > 0 && (
-                <button
-                  onClick={() => {
-                    setActiveTab('promotions');
-                    setTimeout(() => promotionsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-                  }}
-                  className="w-full flex items-center gap-2.5 mb-4 px-3 py-2.5 bg-rose-50 border border-rose-100 rounded-xl text-left hover:bg-rose-100 transition-colors"
-                >
-                  <span className="w-7 h-7 rounded-lg bg-rose-100 flex items-center justify-center flex-shrink-0">
-                    <Gift className="w-3.5 h-3.5 text-rose-600" />
-                  </span>
-                  <span className="text-sm font-medium text-rose-700">
-                    {activePromos.length} promotion{activePromos.length > 1 ? 's' : ''} en cours
-                  </span>
-                </button>
-              )}
-
-              {vendor.startingPrice && (
-                <div className="bg-rose-50 p-5 mb-4 border-l-4 border-rose-500">
-                  <p className="text-xs text-rose-600 uppercase tracking-wider mb-1">Tarif indicatif</p>
-                  <p className="font-serif text-2xl text-charcoal-900">{vendor.startingPrice}</p>
-                  <p className="text-xs text-charcoal-500 mt-1">Tarif sur demande</p>
-                </div>
-              )}
-
-              {vendor.responseTime && (
-                <div className="flex items-center gap-2 mb-4 text-body-sm text-charcoal-600">
-                  <Zap className="w-4 h-4 text-amber-500" />
-                  <span>Répond en {vendor.responseTime}</span>
-                </div>
-              )}
-
-              <div className="flex gap-3 mb-5">
-                <button
-                  onClick={openContact}
-                  className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-medium py-3.5 px-4 transition-colors text-sm tracking-wide"
-                >
-                  Envoyer un message
-                </button>
-                {vendor.phone ? (
-                  <a
-                    href={`tel:${vendor.phone}`}
-                    className="flex items-center justify-center gap-2 px-4 py-3.5 bg-white border-2 border-rose-600 text-rose-600 hover:bg-rose-50 transition-colors flex-shrink-0 font-medium text-sm"
-                    title={`Appeler ${vendor.name}`}
-                  >
-                    <Phone className="w-4 h-4" />
-                    Appeler
-                  </a>
-                ) : null}
-              </div>
-
-              <div className="space-y-3 pt-4 border-t border-charcoal-100">
-                {vendor.weddingsCompleted > 0 && (
-                  <div className="flex items-center gap-2.5 text-body-sm text-charcoal-700">
-                    <Users className="w-4 h-4 text-rose-500 flex-shrink-0" />
-                    <span>Plus de {vendor.weddingsCompleted} couples</span>
-                  </div>
-                )}
-                {vendor.experience && (
-                  <div className="flex items-center gap-2.5 text-body-sm text-charcoal-700">
-                    <TrendingUp className="w-4 h-4 text-rose-500 flex-shrink-0" />
-                    <span>{vendor.experience} d'expérience</span>
-                  </div>
-                )}
-                {reviews.length > 0 && (
-                  <div className="flex items-center gap-2.5 text-body-sm text-charcoal-700">
-                    <Star className="w-4 h-4 text-rose-500 flex-shrink-0" />
-                    <span>
-                      {reviews.length} avis · {avgRating.toFixed(1)}/5
-                    </span>
-                  </div>
-                )}
-              </div>
+              {renderContactCard()}
 
               <button
                 onClick={handleShare}

@@ -1,6 +1,6 @@
 import type { PaidTier } from './billing-rules';
 
-export const EVENT_TYPES = ['trial_granted', 'period_extended', 'trial_ending_reminder', 'trial_expired'] as const;
+export const EVENT_TYPES = ['trial_granted', 'period_extended', 'trial_ending_reminder', 'trial_expired', 'gift_granted', 'gift_revoked', 'gift_ending_reminder', 'gift_expired'] as const;
 export type BillingEventType = (typeof EVENT_TYPES)[number];
 
 /** Journal d'audit : `subscription_events/{id}` (snake_case, voir FIRESTORE_SCHEMA.md §11). */

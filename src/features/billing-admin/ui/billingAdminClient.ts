@@ -21,6 +21,10 @@ export const billingAdminApi = {
   events: (id: string) => call<{ events: BillingEvent[] }>(`${base(id)}/events`).then((r) => r.events),
   grantTrial: (id: string, tier: string, days: number) =>
     call<{ endsAt: string }>(`${base(id)}/trial`, { method: 'POST', body: JSON.stringify({ tier, days }) }),
+  grantGift: (id: string, tier: string, months: number | null) =>
+    call<{ endsAt: string | null }>(`${base(id)}/gift`, { method: 'POST', body: JSON.stringify({ tier, months }) }),
+  revokeGrant: (id: string) =>
+    call<{ revoked: boolean }>(`${base(id)}/revoke`, { method: 'POST', body: '{}' }),
   quote: (id: string, days: number, bill: boolean) =>
     call<{ quote: ExtensionQuote }>(`${base(id)}/extend?days=${days}&bill=${bill ? 1 : 0}`).then((r) => r.quote),
   extend: (id: string, days: number, billExtraDays: boolean) =>

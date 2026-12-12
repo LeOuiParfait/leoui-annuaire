@@ -435,6 +435,58 @@ export function renderTrialExpiredEmail(opts: { name: string; planName: string }
   });
 }
 
+export function renderGiftGrantedEmail(opts: { name: string; planName: string; endsAt: string | null }) {
+  const rows: [string, string][] = [['Offre', esc(opts.planName)], ['Tarif', 'Offert']];
+  if (opts.endsAt) rows.push(['Fin de la période offerte', frDate(opts.endsAt)]);
+  else rows.push(['Durée', 'Sans limite de date']);
+  return renderEmailTemplate({
+    kicker: 'Formule offerte',
+    hero: 'joy',
+    title: `L’offre ${opts.planName} vous est offerte`,
+    preheader: 'Votre formule offerte est active sur LeOui.net',
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p(`Bonne nouvelle : l’équipe LeOui.net vous offre la formule <strong>${esc(opts.planName)}</strong>, sans aucun paiement. Tous ses avantages sont actifs dès maintenant sur votre fiche.`) +
+      infoTable(rows) +
+      (opts.endsAt
+        ? p('À la fin de la période offerte, vous pourrez souscrire à tout moment depuis votre espace pour conserver ces avantages.')
+        : p('Cette formule vous est offerte par LeOui.net. Vous conservez aussi la possibilité de souscrire à tout moment depuis votre espace.')),
+    ctaLabel: 'Découvrir mon espace',
+    ctaUrl: appUrl('/espace-prestataire/abonnement'),
+    footerNote: 'Vous recevez cet e-mail car une formule offerte a été activée sur votre compte LeOui.net.',
+  });
+}
+
+export function renderGiftEndingEmail(opts: { name: string; planName: string; endsAt: string }) {
+  return renderEmailTemplate({
+    hero: 'flowers',
+    kicker: 'Rappel',
+    title: 'Votre formule offerte se termine bientôt',
+    preheader: `Fin de la formule ${opts.planName} offerte le ${frDate(opts.endsAt)}`,
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p(`La formule <strong>${esc(opts.planName)}</strong> qui vous était offerte se termine le <strong>${frDate(opts.endsAt)}</strong>. Pour conserver votre visibilité et vos outils, choisissez dès maintenant la formule qui vous convient.`),
+    ctaLabel: 'Choisir mon abonnement',
+    ctaUrl: appUrl('/espace-prestataire/abonnement'),
+    footerNote: 'Vous recevez cet e-mail car votre formule offerte LeOui.net arrive à échéance.',
+  });
+}
+
+export function renderGiftExpiredEmail(opts: { name: string; planName: string }) {
+  return renderEmailTemplate({
+    hero: 'veil',
+    kicker: 'Abonnement',
+    title: 'Votre formule offerte est terminée',
+    preheader: 'Votre compte repasse en formule gratuite',
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p(`La formule <strong>${esc(opts.planName)}</strong> qui vous était offerte est arrivée à son terme. Votre fiche reste visible avec les fonctionnalités de base, et vous pouvez retrouver tous les avantages en souscrivant à tout moment.`),
+    ctaLabel: 'Reprendre mon offre',
+    ctaUrl: appUrl('/espace-prestataire/abonnement'),
+    footerNote: 'Vous recevez cet e-mail suite à la fin de votre formule offerte LeOui.net.',
+  });
+}
+
 export function renderPeriodExtendedEmail(opts: { name: string; planName: string; days: number; newEnd: string; extraCharge: number; nextInvoice: number }) {
   const rows: [string, string][] = [
     ['Offre', esc(opts.planName)],

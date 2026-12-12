@@ -22,6 +22,7 @@ export default function HomeRegions() {
         const result: Record<string, number> = {};
         for (const region of REGIONS) {
           result[region.key] = vendors.filter((v: any) => {
+            if (v.status === 'inactive') return false;
             const loc: string = (v.location || '').toLowerCase();
             return region.terms.some(t => loc.includes(t.toLowerCase()));
           }).length;

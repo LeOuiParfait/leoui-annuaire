@@ -13,6 +13,7 @@ import type { SubscriptionTier } from '@/lib/subscription-plans';
 import { VENDOR_CATEGORIES, categoryMatchValues } from '@/lib/vendor-categories';
 import CategoryPicker from '@/components/CategoryPicker';
 import VendorSearchAutocomplete from '@/components/VendorSearchAutocomplete';
+import { vendorHref } from '@/lib/vendor-slug';
 import CityAutocompleteInput, { LocationSuggestion } from '@/components/CityAutocompleteInput';
 import TitleDecoration from '@/components/market/TitleDecoration';
 import { LISTING_BASE, categoryHref } from '@/lib/vendor-slugs';
@@ -541,7 +542,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
                 {pagedVendors.map((vendor: any) => (
                   <article key={vendor.id} className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col sm:flex-row border-0 sm:border sm:border-charcoal-100">
                     {/* Image */}
-                    <Link href={`/vendors/${vendor.id}`} className="sm:w-48 h-44 sm:h-auto flex-shrink-0 overflow-hidden relative">
+                    <Link href={`${vendorHref(vendor)}`} className="sm:w-48 h-44 sm:h-auto flex-shrink-0 overflow-hidden relative">
                       <img
                         src={vendor.imageUrl}
                         alt={vendor.name}
@@ -562,7 +563,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
                     <div className="flex-1 p-5 flex flex-col justify-between">
                       <div>
                         <div className="flex items-start justify-between mb-1">
-                          <Link href={`/vendors/${vendor.id}`}>
+                          <Link href={`${vendorHref(vendor)}`}>
                             <h3 className="font-serif text-heading-md text-charcoal-900 hover:text-rose-600 transition-colors">
                               {vendor.name}
                             </h3>
@@ -605,7 +606,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
                             <Zap className="w-3 h-3 text-amber-500" /> Réponse en {vendor.responseTime}
                           </span>
                           <Link
-                            href={`/vendors/${vendor.id}`}
+                            href={`${vendorHref(vendor)}`}
                             className="group inline-flex items-center justify-center gap-1.5 bg-white border border-rose-200 text-charcoal-700 hover:border-rose-400 hover:bg-rose-50 font-medium px-3 sm:px-4 py-2 rounded-full text-sm transition-all duration-200 shadow-sm hover:shadow-md whitespace-nowrap flex-shrink-0"
                           >
                             <span className="hidden sm:inline">Voir le profil</span>
@@ -623,7 +624,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {pagedVendors.map((vendor: any) => (
-                  <Link key={vendor.id} href={`/vendors/${vendor.id}`} className="group block">
+                  <Link key={vendor.id} href={`${vendorHref(vendor)}`} className="group block">
                     <article className="relative h-64 rounded-2xl overflow-hidden shadow-soft hover:shadow-soft-lg transition-all duration-300">
                       <img src={vendor.imageUrl} alt={vendor.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import ChampagneSpinner from '@/components/loaders/ChampagneSpinner';
 import { PAID_PLANS } from '@/lib/subscription-plans';
+import { MAX_GIFT_MONTHS } from '../domain/billing-rules';
 import { MAX_GRANT_DAYS, type ExtensionQuote, type SubscriberView } from '../domain/billing-rules';
 import type { BillingEvent } from '../domain/types';
 import { billingAdminApi } from './billingAdminClient';
@@ -92,6 +93,66 @@ export function TrialModal({ vendor, onClose, onDone }: { vendor: SubscriberView
         <div className="flex justify-end">
           <button onClick={submit} disabled={busy || !days} className={primary}>
             {busy && <ChampagneSpinner className="w-4 h-4" />} Accorder {days || 0} jours
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+export function GiftModal({ vendor, onClose, onDone }: { vendor: SubscriberView; onClose: () => void; onDone: () => void }) {
+  const [tier, setTier] = useState<string>(PAID_PLANS[1].id);
+  const [months, setMonths] = useState<number | null>(6);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    setBusy(true);
+    try {
+      const r = await billingAdminApi.grantGift(vendor.id, tier, months);
+      toast.success(r.endsAt ? `Formule offerte jusqu’au ${fmtDate(r.endsAt)}. Un e-mail a été envoyé.` : 'Formule offerte sans limite de date. Un e-mail a été envoyé.');
+      onDone();
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Action impossible'); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <Modal title="Offrir une formule" subtitle={vendor.name} onClose={onClose}>
+      <div className="space-y-6">
+        <div>
+          <span className={label}>Formule offerte</span>
+          <select value={tier} onChange={(e) => setTier(e.target.value)} className={field}>
+            {PAID_PLANS.map((p) => <option key={p.id} value={p.id}>{p.name} ({fmtEur(p.price)}/mois)</option>)}
+          </select>
+        </div>
+        <div>
+          <span className={label}>Durée</span>
+          <div className="flex flex-wrap gap-2">
+            {[1, 3, 6, 12].map((m) => (
+              <button key={m} type="button" onClick={() => setMonths(m)}
+                className={`px-3 py-1.5 text-xs border rounded-sm transition-colors ${months === m ? 'border-rose-600 text-rose-700 bg-rose-50' : 'border-stone-200 text-charcoal-500 hover:border-stone-400'}`}>
+                {m} mois
+              </button>
+            ))}
+            <button type="button" onClick={() => setMonths(null)}
+              className={`px-3 py-1.5 text-xs border rounded-sm transition-colors ${months === null ? 'border-rose-600 text-rose-700 bg-rose-50' : 'border-stone-200 text-charcoal-500 hover:border-stone-400'}`}>
+              Illimitée
+            </button>
+          </div>
+          {months !== null && (
+            <div className="mt-3 flex items-end gap-3">
+              <input type="number" min={1} max={MAX_GIFT_MONTHS} value={months} onChange={(e) => setMonths(Number(e.target.value))} className={`${field} w-24`} />
+              <span className="text-xs text-charcoal-400 pb-2">mois (max {MAX_GIFT_MONTHS})</span>
+            </div>
+          )}
+        </div>
+        <p className="text-xs text-charcoal-500 leading-relaxed border-l-2 border-stone-200 pl-3">
+          Tous les avantages de la formule sont actifs immédiatement, sans paiement. Le prestataire reçoit un e-mail de confirmation.
+          {months ? ' Un rappel part 3 jours avant la fin, puis il repasse en gratuit à l’échéance.' : ' L’accès reste actif jusqu’à ce que vous le retiriez.'}
+          {' '}Retirable à tout moment via « Retirer ».
+        </p>
+        <div className="flex justify-end">
+          <button onClick={submit} disabled={busy} className={primary}>
+            {busy && <ChampagneSpinner className="w-4 h-4" />} Offrir {months ? `${months} mois` : 'à durée illimitée'}
           </button>
         </div>
       </div>

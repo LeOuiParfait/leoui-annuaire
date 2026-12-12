@@ -8,6 +8,7 @@ import {
   Star, MapPin, ArrowLeft, Tag, Globe, Instagram, Linkedin,
   Award, Users, Zap, ChevronDown, Image as ImageIcon, Check, ExternalLink,
 } from 'lucide-react';
+import { vendorParamToId } from '@/lib/vendor-slug';
 
 interface VendorProfile {
   id: string;
@@ -35,7 +36,7 @@ interface VendorProfile {
 }
 
 export default function VendorProfileInPrestatairePage({ params }: { params: { id: string } }) {
-  const { id } = params;
+  const id = vendorParamToId(params.id);
   const router = useRouter();
   const [vendor, setVendor] = useState<VendorProfile | null>(null);
   const [loading, setLoading] = useState(true);

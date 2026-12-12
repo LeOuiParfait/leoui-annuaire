@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { getDocuments, setDocument, deleteDocument } from '@/lib/db';
+import { DoubleConfirmModal } from '@/components/admin/DoubleConfirmModal';
 import { toast } from 'sonner';
 import {
   MapPin, Plus, Trash2, Search, ToggleLeft, ToggleRight,
@@ -404,32 +405,13 @@ export default function AdminCitiesPage() {
         </div>
       )}
 
-      {/* ── Modal confirmation suppression ── */}
       {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal-950/50 backdrop-blur-sm"
-          onClick={() => setDeleteConfirm(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6" onClick={e => e.stopPropagation()}>
-            <div className="flex items-start gap-3 mb-4">
-              <div className="w-9 h-9 bg-red-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                <AlertTriangle className="w-4.5 h-4.5 text-red-500" />
-              </div>
-              <div>
-                <p className="font-semibold text-charcoal-900 text-sm">Supprimer {deleteConfirm.name} ?</p>
-                <p className="text-xs text-charcoal-500 mt-1">La page SEO de cette ville sera désactivée. Cette action est irréversible.</p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <button onClick={() => setDeleteConfirm(null)}
-                className="flex-1 py-2.5 border border-charcoal-200 text-charcoal-700 text-sm font-medium rounded-xl hover:bg-stone-50 transition-colors">
-                Annuler
-              </button>
-              <button onClick={() => removeCity(deleteConfirm)}
-                className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors">
-                Supprimer
-              </button>
-            </div>
-          </div>
-        </div>
+        <DoubleConfirmModal
+          title={`Supprimer ${deleteConfirm.name} ?`}
+          description="La page SEO de cette ville sera désactivée."
+          onClose={() => setDeleteConfirm(null)}
+          onConfirm={() => removeCity(deleteConfirm)}
+        />
       )}
     </div>
   );

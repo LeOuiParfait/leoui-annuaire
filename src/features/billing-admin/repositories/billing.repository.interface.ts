@@ -8,8 +8,8 @@ export interface BillingReader {
   searchVendors(query: string, limit: number): Promise<VendorBillingRecord[]>;
   getVendor(id: string): Promise<VendorBillingRecord | null>;
   listEvents(vendorId: string, limit?: number): Promise<BillingEvent[]>;
-  /** Essais offerts dont l'échéance est antérieure à `beforeIso`. */
-  listTrialsEndingBefore(beforeIso: string): Promise<VendorBillingRecord[]>;
+  /** Essais et formules offertes dont l'échéance est antérieure à `beforeIso`. */
+  listGrantsEndingBefore(beforeIso: string): Promise<VendorBillingRecord[]>;
 }
 
 export interface BillingWriter {
@@ -36,6 +36,9 @@ export interface BillingMailer {
   trialGranted(to: VendorContact, p: { planName: string; days: number; endsAt: string }): Promise<void>;
   trialEndingSoon(to: VendorContact, p: { planName: string; endsAt: string }): Promise<void>;
   trialExpired(to: VendorContact, p: { planName: string }): Promise<void>;
+  giftGranted(to: VendorContact, p: { planName: string; endsAt: string | null }): Promise<void>;
+  giftEndingSoon(to: VendorContact, p: { planName: string; endsAt: string }): Promise<void>;
+  giftExpired(to: VendorContact, p: { planName: string }): Promise<void>;
   periodExtended(to: VendorContact, p: { planName: string; days: number; newEnd: string; extraCharge: number; nextInvoice: number }): Promise<void>;
 }
 

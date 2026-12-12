@@ -2,11 +2,13 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import ChampagneSpinner from '@/components/loaders/ChampagneSpinner';
-import { ExtendModal, HistoryModal, TrialModal } from '@/features/billing-admin/ui/BillingModals';
+import { ExtendModal, GiftModal, HistoryModal, TrialModal } from '@/features/billing-admin/ui/BillingModals';
 import { PROVIDER_LABEL, STATE_LABEL, fmtDate, fmtEur } from '@/features/billing-admin/ui/format';
+import { billingAdminApi } from '@/features/billing-admin/ui/billingAdminClient';
+import { DoubleConfirmModal } from '@/components/admin/DoubleConfirmModal';
 import { btnDanger, btnOutline, btnPrimary, btnSuccess } from '@/components/admin/buttons';
 import { VendorProfileForm, type ProfileDraft } from '@/features/vendor-admin/ui/VendorProfileForm';
 import { vendorAdminApi, type VendorDetailResponse } from '@/features/vendor-admin/ui/vendorAdminClient';
@@ -31,7 +33,7 @@ export default function AdminVendorDetailPage() {
   const [data, setData] = useState<VendorDetailResponse | null>(null);
   const [tab, setTab] = useState<Tab>('profil');
   const [error, setError] = useState('');
-  const [modal, setModal] = useState<'trial' | 'extend' | 'history' | null>(null);
+  const [modal, setModal] = useState<'trial' | 'gift' | 'extend' | 'history' | null>(null);
 
   const load = useCallback(async () => {
     try { setData(await vendorAdminApi.get(id)); }
@@ -49,6 +51,29 @@ export default function AdminVendorDetailPage() {
       toast.error(e instanceof Error ? e.message : 'Enregistrement impossible');
       throw e;
     }
+  };
+
+  const router = useRouter();
+  const [deleting, setDeleting] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const deleteVendor = async () => {
+    setBusy(true);
+    try {
+      await vendorAdminApi.remove(id, vendor.name);
+      toast.success('Prestataire supprimé définitivement');
+      router.push('/gestion-627394ec/prestataires');
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Suppression impossible');
+      setBusy(false);
+    }
+  };
+
+  const revoke = async () => {
+    if (!subscription) return;
+    if (!confirm(`Retirer l’accès offert à ${vendor.name} ? Il repasse immédiatement en gratuit.`)) return;
+    try { await billingAdminApi.revokeGrant(subscription.id); toast.success('Accès offert retiré'); load(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : 'Action impossible'); }
   };
 
   const toggleStatus = async () => {
@@ -87,8 +112,25 @@ export default function AdminVendorDetailPage() {
           <button onClick={toggleStatus} className={active ? btnDanger : btnSuccess}>
             {active ? 'Désactiver la fiche' : 'Remettre en ligne'}
           </button>
+          <button onClick={() => setDeleting(true)} className="inline-flex items-center justify-center h-10 px-5 text-[13px] font-medium rounded-sm border border-red-600 bg-red-600 text-white hover:bg-red-700 transition-colors">
+            Supprimer définitivement
+          </button>
         </div>
       </div>
+
+      {deleting && (
+        <DoubleConfirmModal
+          title="Supprimer définitivement ce prestataire ?"
+          description={<>
+            Seront supprimés : le compte de connexion, la fiche, les conversations et messages, les avis, les contrats, les promotions, les collaborations avec les couples, les notifications et l&apos;historique d&apos;abonnement. Un abonnement Stripe ou PayPal actif sera résilié immédiatement.
+            <span className="block mt-2">Pour seulement retirer le pro du site et de Google, utilisez plutôt « Désactiver la fiche ».</span>
+          </>}
+          confirmWord={vendor.name}
+          busy={busy}
+          onConfirm={deleteVendor}
+          onClose={() => setDeleting(false)}
+        />
+      )}
 
       <nav className="flex gap-7 border-b border-stone-200 mb-6" aria-label="Sections">
         {TABS.map((t) => (
@@ -153,8 +195,12 @@ export default function AdminVendorDetailPage() {
             ))}
           </dl>
           <div className="px-6 py-5 border-t border-stone-100 flex flex-wrap gap-3">
-            <button onClick={() => setModal('trial')} className={btnPrimary}>Accorder un essai</button>
-            <button onClick={() => setModal('extend')} disabled={subscription.tier === 'free'} className={btnPrimary}>Prolonger l’abonnement</button>
+            <button onClick={() => setModal('gift')} className={btnPrimary}>Offrir une formule</button>
+            <button onClick={() => setModal('trial')} className={btnOutline}>Accorder un essai</button>
+            <button onClick={() => setModal('extend')} disabled={subscription.tier === 'free'} className={btnOutline}>Prolonger l’abonnement</button>
+            {(subscription.state === 'trial' || subscription.state === 'gifted') && (
+              <button onClick={revoke} className={btnDanger}>Retirer l’accès offert</button>
+            )}
             <button onClick={() => setModal('history')} className={btnOutline}>Historique</button>
           </div>
         </section>
@@ -181,6 +227,7 @@ export default function AdminVendorDetailPage() {
         </section>
       )}
 
+      {subscription && modal === 'gift' && <GiftModal vendor={subscription} onClose={() => setModal(null)} onDone={() => { setModal(null); load(); }} />}
       {subscription && modal === 'trial' && <TrialModal vendor={subscription} onClose={() => setModal(null)} onDone={() => { setModal(null); load(); }} />}
       {subscription && modal === 'extend' && <ExtendModal vendor={subscription} onClose={() => setModal(null)} onDone={() => { setModal(null); load(); }} />}
       {subscription && modal === 'history' && <HistoryModal vendor={subscription} onClose={() => setModal(null)} />}

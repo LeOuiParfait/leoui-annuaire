@@ -1,22 +1,15 @@
 import { NextResponse } from 'next/server';
 import { admin, adminDb } from '@/lib/firebase-admin';
+import { resolveVendorSnap } from '@/lib/vendor-profile-seo';
 
 export async function GET(_: Request, ctx: { params: { id: string } }) {
   try {
-    const rawId = ctx?.params?.id;
-    if (!rawId) return NextResponse.json({ ok: false, error: 'Missing id' }, { status: 400 });
+    const param = ctx?.params?.id;
+    if (!param) return NextResponse.json({ ok: false, error: 'Missing id' }, { status: 400 });
 
-    let vendorSnap = await adminDb.collection('vendors').doc(rawId).get();
+    const vendorSnap = await resolveVendorSnap(param);
 
-    if (!vendorSnap.exists) {
-      const [byUid, byLegacyId] = await Promise.all([
-        adminDb.collection('vendors').where('uid', '==', rawId).limit(1).get(),
-        adminDb.collection('vendors').where('id', '==', rawId).limit(1).get(),
-      ]);
-      vendorSnap = (byUid.docs[0] || byLegacyId.docs[0]) as any;
-    }
-
-    if (!vendorSnap || !vendorSnap.exists) {
+    if (!vendorSnap || !vendorSnap.exists || (vendorSnap.data() as any)?.status === 'inactive') {
       return NextResponse.json({ ok: true, vendor: null, reviews: [], promotions: [], similarVendors: [] });
     }
 
@@ -36,7 +29,7 @@ export async function GET(_: Request, ctx: { params: { id: string } }) {
     if (cat) {
       const simSnap = await adminDb.collection('vendors').where('category', '==', cat).limit(12).get();
       similar = simSnap.docs
-        .filter((d) => d.id !== vendorId)
+        .filter((d) => d.id !== vendorId && (d.data() as any)?.status !== 'inactive')
         .slice(0, 3)
         .map((d) => {
           const data = d.data() || {};

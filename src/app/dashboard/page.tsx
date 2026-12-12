@@ -1,5 +1,6 @@
 'use client';
 
+import { vendorHref } from '@/lib/vendor-slug';
 import { useState } from 'react';
 import Link from 'next/link';
 import Header from '@/components/Header';
@@ -377,7 +378,7 @@ export default function DashboardPage() {
                         }`}>
                           {vendor.status}
                         </span>
-                        <Link href={`/vendors/${vendor.id}`} className="text-rose-600 text-caption hover:underline">
+                        <Link href={vendorHref(vendor)} className="text-rose-600 text-caption hover:underline">
                           Voir le profil
                         </Link>
                       </div>

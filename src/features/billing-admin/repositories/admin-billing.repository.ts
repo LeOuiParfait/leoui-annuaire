@@ -64,9 +64,9 @@ export class AdminBillingRepository implements BillingRepository {
     return snap.exists ? toRecord(snap) : null;
   }
 
-  async listTrialsEndingBefore(beforeIso: string) {
+  async listGrantsEndingBefore(beforeIso: string) {
     const snap = await adminDb.collection(VENDORS)
-      .where('subscriptionProvider', '==', 'admin_trial')
+      .where('subscriptionProvider', 'in', ['admin_trial', 'admin_gift'])
       .select(...FIELDS)
       .limit(500)
       .get();

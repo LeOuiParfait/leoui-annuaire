@@ -20,4 +20,6 @@ export const vendorAdminApi = {
   get: (id: string) => call<VendorDetailResponse>(`/api/admin/vendors/${id}`),
   patch: (id: string, patch: Partial<VendorProfile>) =>
     call<{ updated: string[] }>(`/api/admin/vendors/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+  remove: (id: string, confirm: string) =>
+    call<{ deleted: Record<string, number> }>(`/api/admin/vendors/${id}`, { method: 'DELETE', body: JSON.stringify({ confirm }) }),
 };

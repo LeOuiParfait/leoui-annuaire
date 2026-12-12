@@ -16,8 +16,8 @@ export class InMemoryBillingRepository implements BillingRepository {
   async getVendor(id: string) {
     return this.vendors.get(id) ?? null;
   }
-  async listTrialsEndingBefore(beforeIso: string) {
-    return [...this.vendors.values()].filter((v) => v.provider === 'admin_trial' && v.periodEnd && v.periodEnd <= beforeIso);
+  async listGrantsEndingBefore(beforeIso: string) {
+    return [...this.vendors.values()].filter((v) => (v.provider === 'admin_trial' || v.provider === 'admin_gift') && v.periodEnd && v.periodEnd <= beforeIso);
   }
   async listEvents(vendorId: string) {
     return this.events.filter((e) => e.vendor_id === vendorId);

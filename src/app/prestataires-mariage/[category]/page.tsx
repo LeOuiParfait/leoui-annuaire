@@ -7,6 +7,7 @@ import { categoryFaq } from '@/lib/seo-faq';
 import { citiesOf, loadLandingVendors, vendorsForCategory } from '@/lib/seo-landing';
 import { loadPublicVendors } from '@/lib/public-vendors';
 import { CATEGORY_SLUGS, LISTING_BASE, categoryFromSlug } from '@/lib/vendor-slugs';
+import { vendorCanonicalPath } from '@/lib/vendor-slug';
 import { categoryMatchValues } from '@/lib/vendor-categories';
 
 export async function generateMetadata({ params }: { params: { category: string } }): Promise<Metadata> {
@@ -50,7 +51,7 @@ export default async function CategoryPage({ params }: { params: { category: str
       {
         '@type': 'ItemList',
         name: `${category} en France`,
-        itemListElement: landing.slice(0, 30).map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(`/vendors/${v.id}`), name: v.name })),
+        itemListElement: landing.slice(0, 30).map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(vendorCanonicalPath(v)), name: v.name })),
       },
     ],
   };

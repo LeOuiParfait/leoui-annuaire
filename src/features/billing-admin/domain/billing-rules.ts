@@ -1,7 +1,7 @@
 import { PAID_PLANS, type SubscriptionTier } from '@/lib/subscription-plans';
 
 export type PaidTier = Exclude<SubscriptionTier, 'free'>;
-export type BillingProvider = 'stripe' | 'paypal' | 'admin_trial';
+export type BillingProvider = 'stripe' | 'paypal' | 'admin_trial' | 'admin_gift';
 
 export const PAID_TIERS: PaidTier[] = ['starter', 'pro', 'elite'];
 export const BILLING_CYCLE_DAYS = 30;
@@ -37,6 +37,17 @@ export function assertDays(days: unknown): number {
   return n;
 }
 
+export const MAX_GIFT_MONTHS = 36;
+/** Durée d'une formule offerte : mois (1-36) ou null = illimitée. */
+export const assertGiftMonths = (months: unknown): number | null => {
+  if (months === null || months === undefined || months === 0) return null;
+  const n = Number(months);
+  if (!Number.isInteger(n) || n < 1 || n > MAX_GIFT_MONTHS) {
+    throw new Error(`La durée doit être un entier entre 1 et ${MAX_GIFT_MONTHS} mois, ou vide pour une offre illimitée`);
+  }
+  return n;
+};
+
 export interface ExtensionQuote {
   previousEnd: string;
   newEnd: string;
@@ -71,7 +82,7 @@ export function quoteExtension(input: {
   };
 }
 
-export type SubscriberState = 'trial' | 'active' | 'past_due' | 'canceling' | 'canceled';
+export type SubscriberState = 'trial' | 'gifted' | 'active' | 'past_due' | 'canceling' | 'canceled';
 
 export interface VendorBillingRecord {
   id: string;
@@ -98,16 +109,18 @@ export interface SubscriberView extends VendorBillingRecord {
 
 export function toSubscriberView(v: VendorBillingRecord, now: string): SubscriberView {
   const isTrial = v.provider === 'admin_trial';
+  const isGift = v.provider === 'admin_gift';
   let state: SubscriberState = 'active';
   if (v.status === 'past_due') state = 'past_due';
   else if (v.status === 'canceled' || v.status === 'inactive') state = 'canceled';
   else if (isTrial) state = 'trial';
+  else if (isGift) state = 'gifted';
   else if (v.cancelAtPeriodEnd) state = 'canceling';
   return {
     ...v,
     state,
     planName: planName(v.tier),
-    monthlyAmount: isTrial || state === 'canceled' ? 0 : planPrice(v.tier),
+    monthlyAmount: isTrial || isGift || state === 'canceled' ? 0 : planPrice(v.tier),
     daysLeft: v.periodEnd ? daysBetween(now, v.periodEnd) : null,
   };
 }
@@ -116,14 +129,16 @@ export interface SubscriptionTotals {
   mrr: number;
   paying: number;
   trials: number;
+  gifted: number;
   pastDue: number;
   canceling: number;
 }
 
 export function computeTotals(views: SubscriberView[]): SubscriptionTotals {
-  const t: SubscriptionTotals = { mrr: 0, paying: 0, trials: 0, pastDue: 0, canceling: 0 };
+  const t: SubscriptionTotals = { mrr: 0, paying: 0, trials: 0, gifted: 0, pastDue: 0, canceling: 0 };
   for (const v of views) {
     if (v.state === 'trial') t.trials++;
+    else if (v.state === 'gifted') t.gifted++;
     else if (v.state === 'past_due') t.pastDue++;
     else if (v.state === 'canceling') { t.canceling++; t.paying++; t.mrr += v.monthlyAmount; }
     else if (v.state === 'active') { t.paying++; t.mrr += v.monthlyAmount; }

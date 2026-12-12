@@ -477,7 +477,8 @@ Accès **serveur uniquement** (Admin SDK) — règles : `allow read, write: if f
 
 Journal d'audit des actions admin sur les abonnements (essais offerts, prolongations) et des tâches planifiées.
 ```
-vendor_id, type: 'trial_granted'|'period_extended'|'trial_ending_reminder'|'trial_expired',
+vendor_id, type: 'trial_granted'|'period_extended'|'trial_ending_reminder'|'trial_expired'
+              |'gift_granted'|'gift_revoked'|'gift_ending_reminder'|'gift_expired',
 actor_id|null (uid admin, null = tâche planifiée), tier: 'starter'|'pro'|'elite'|null, days|null,
 previous_end|null, new_end|null, extra_charge (EUR, 0 si jours offerts), note|null, created_at
 ```
@@ -485,7 +486,7 @@ Accès **uniquement via API routes** (Admin SDK) — règles : `allow read, writ
 
 Champs ajoutés sur `vendors/{id}` (convention camelCase historique de cette collection) :
 ```
-subscriptionProvider: 'stripe'|'paypal'|'admin_trial'|null   // 'admin_trial' = essai offert sans paiement
+subscriptionProvider: 'stripe'|'paypal'|'admin_trial'|'admin_gift'|null   // 'admin_trial' = essai offert, 'admin_gift' = formule offerte (durée en mois ou illimitée)
 subscriptionTrialEnd: ISO|null            // fin d'un essai offert
 subscriptionTrialReminderSent: bool       // rappel J-3 déjà envoyé
 subscriptionGraceUntil: ISO|null          // prolongation PayPal côté site uniquement

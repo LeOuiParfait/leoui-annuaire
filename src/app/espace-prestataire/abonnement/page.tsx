@@ -261,7 +261,14 @@ export default function AbonnementPage() {
                   <span className="px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-700 border border-green-200 font-medium">Actif</span>
                 )}
               </p>
-              {currentTier !== 'free' && periodEnd && (
+              {currentTier !== 'free' && (vendor?.subscriptionProvider === 'admin_gift' || vendor?.subscriptionProvider === 'admin_trial') && (
+                <p className="text-xs text-charcoal-500 mt-0.5">
+                  {periodEnd
+                    ? `${vendor.subscriptionProvider === 'admin_gift' ? 'Formule offerte' : 'Essai offert'} jusqu’au ${new Date(periodEnd).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`
+                    : 'Formule offerte par LeOui.net, sans limite de date'}
+                </p>
+              )}
+              {currentTier !== 'free' && (vendor?.subscriptionProvider === 'stripe' || vendor?.subscriptionProvider === 'paypal') && periodEnd && (
                 <p className="text-xs text-charcoal-500 mt-0.5">
                   {isPastDue
                     ? 'Paiement en échec, votre visibilité est réduite'
@@ -270,7 +277,7 @@ export default function AbonnementPage() {
                       : `Renouvellement le ${new Date(periodEnd).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`}
                 </p>
               )}
-              {currentTier !== 'free' && vendor?.subscriptionProvider && (
+              {currentTier !== 'free' && (vendor?.subscriptionProvider === 'stripe' || vendor?.subscriptionProvider === 'paypal') && (
                 <p className="text-xs text-charcoal-500 mt-0.5">
                   Paiement : {vendor.subscriptionProvider === 'paypal' ? 'PayPal' : 'Stripe'}
                 </p>

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, MapPin, X, Store } from 'lucide-react';
+import { vendorHref } from '@/lib/vendor-slug';
 
 interface Suggestion {
   id: string;
@@ -100,7 +101,7 @@ export default function VendorSearchAutocomplete({
     onValueChange?.(s.name);
     setOpen(false);
     onSelect?.(s);
-    if (navigateOnSelect) router.push(`/vendors/${s.id}`);
+    if (navigateOnSelect) router.push(vendorHref(s));
   };
 
   const handleClear = () => {

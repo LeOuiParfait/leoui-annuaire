@@ -1,5 +1,6 @@
 'use client';
 
+import { vendorHref } from '@/lib/vendor-slug';
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Header from '@/components/Header';
@@ -385,7 +386,7 @@ function PromoCard({
 
         {/* CTA discret */}
         <Link
-          href={`/vendors/${promo.vendor.id}`}
+          href={vendorHref(promo.vendor)}
           className="mt-4 flex items-center justify-center gap-1.5 w-full border border-charcoal-200 hover:border-rose-500 hover:text-rose-700 text-charcoal-800 font-semibold py-2.5 rounded-xl transition-all text-sm"
         >
           Voir le prestataire <ArrowRight className="w-3.5 h-3.5" />

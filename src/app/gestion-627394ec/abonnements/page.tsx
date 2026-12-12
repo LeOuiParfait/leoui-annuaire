@@ -7,15 +7,15 @@ import { toast } from 'sonner';
 import ChampagneSpinner from '@/components/loaders/ChampagneSpinner';
 import type { SubscriberState, SubscriberView, SubscriptionTotals } from '@/features/billing-admin/domain/billing-rules';
 import { billingAdminApi } from '@/features/billing-admin/ui/billingAdminClient';
-import { ExtendModal, HistoryModal, TrialModal } from '@/features/billing-admin/ui/BillingModals';
+import { ExtendModal, GiftModal, HistoryModal, TrialModal } from '@/features/billing-admin/ui/BillingModals';
 import { PROVIDER_LABEL, STATE_LABEL, fmtDate, fmtEur } from '@/features/billing-admin/ui/format';
 
 const sel = 'bg-transparent border-0 border-b border-stone-300 focus:border-rose-600 focus:ring-0 text-sm py-1.5 pr-6 outline-none';
 const STATE_DOT: Record<SubscriberState, string> = {
-  active: 'bg-emerald-500', trial: 'bg-sky-500', past_due: 'bg-rose-500', canceling: 'bg-amber-400', canceled: 'bg-stone-300',
+  active: 'bg-emerald-500', trial: 'bg-sky-500', gifted: 'bg-violet-500', past_due: 'bg-rose-500', canceling: 'bg-amber-400', canceled: 'bg-stone-300',
 };
 
-type Modal = { kind: 'trial' | 'extend' | 'history'; vendor: SubscriberView } | { kind: 'pick' } | null;
+type Modal = { kind: 'trial' | 'gift' | 'extend' | 'history'; vendor: SubscriberView } | { kind: 'pick' } | null;
 
 export default function AdminAbonnementsPage() {
   const [subs, setSubs] = useState<SubscriberView[]>([]);
@@ -46,6 +46,12 @@ export default function AdminAbonnementsPage() {
 
   const done = () => { setModal(null); load(); };
 
+  const revoke = async (v: SubscriberView) => {
+    if (!confirm(`Retirer l’accès offert à ${v.name} ? Il repasse immédiatement en gratuit.`)) return;
+    try { await billingAdminApi.revokeGrant(v.id); toast.success('Accès offert retiré'); load(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : 'Action impossible'); }
+  };
+
   return (
     <div>
       <div className="mb-6 flex items-end justify-between gap-4 flex-wrap">
@@ -59,11 +65,12 @@ export default function AdminAbonnementsPage() {
         </button>
       </div>
 
-      <dl className="grid grid-cols-2 lg:grid-cols-4 bg-white shadow-sm divide-x divide-y lg:divide-y-0 divide-stone-100 mb-6">
+      <dl className="grid grid-cols-2 lg:grid-cols-5 bg-white shadow-sm divide-x divide-y lg:divide-y-0 divide-stone-100 mb-6">
         {[
           { k: 'Revenu mensuel récurrent', v: totals ? fmtEur(totals.mrr) : '' },
           { k: 'Abonnés payants', v: totals?.paying },
           { k: 'Essais offerts en cours', v: totals?.trials },
+          { k: 'Formules offertes en cours', v: totals?.gifted },
           { k: 'Paiements en échec', v: totals?.pastDue, alert: (totals?.pastDue ?? 0) > 0 },
         ].map((s) => (
           <div key={s.k} className="px-5 py-4">
@@ -135,7 +142,9 @@ export default function AdminAbonnementsPage() {
                     <td className="px-5 py-3.5 whitespace-nowrap text-right">
                       <div className="inline-flex gap-2">
                         <button onClick={() => setModal({ kind: 'extend', vendor: s })} disabled={s.tier === 'free'} className={`${btnPrimary} ${small}`}>Prolonger</button>
+                        <button onClick={() => setModal({ kind: 'gift', vendor: s })} className={`${btnOutline} ${small}`}>Offrir</button>
                         <button onClick={() => setModal({ kind: 'trial', vendor: s })} className={`${btnOutline} ${small}`}>Essai</button>
+                        {s.state !== 'gifted' && s.state !== 'trial' ? null : <button onClick={() => revoke(s)} className={`${btnOutline} ${small}`}>Retirer</button>}
                         <button onClick={() => setModal({ kind: 'history', vendor: s })} className={`${btnOutline} ${small}`}>Historique</button>
                         <Link href={`/gestion-627394ec/prestataires/${s.id}`} className={`${btnOutline} ${small}`}>Fiche</Link>
                       </div>
@@ -148,10 +157,11 @@ export default function AdminAbonnementsPage() {
         )}
       </section>
 
+      {modal?.kind === 'gift' && <GiftModal vendor={modal.vendor} onClose={() => setModal(null)} onDone={done} />}
       {modal?.kind === 'trial' && <TrialModal vendor={modal.vendor} onClose={() => setModal(null)} onDone={done} />}
       {modal?.kind === 'extend' && <ExtendModal vendor={modal.vendor} onClose={() => setModal(null)} onDone={done} />}
       {modal?.kind === 'history' && <HistoryModal vendor={modal.vendor} onClose={() => setModal(null)} />}
-      {modal?.kind === 'pick' && <VendorPicker onClose={() => setModal(null)} onPick={(v) => setModal({ kind: 'trial', vendor: v })} />}
+      {modal?.kind === 'pick' && <VendorPicker onClose={() => setModal(null)} onPick={(v) => setModal({ kind: 'gift', vendor: v })} />}
     </div>
   );
 }

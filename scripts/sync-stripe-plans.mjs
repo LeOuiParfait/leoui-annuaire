@@ -32,13 +32,14 @@ function parseEnv(path) {
 }
 
 const env = parseEnv(ENV_PATH);
-const secretKey = LIVE ? (env.STRIPE_LIVE_SECRET_KEY || '') : env.STRIPE_SECRET_KEY;
+const secretKey = (LIVE && env.STRIPE_LIVE_SECRET_KEY) || env.STRIPE_SECRET_KEY || '';
 if (!secretKey) {
-  console.error(LIVE ? 'STRIPE_LIVE_SECRET_KEY manquant dans .env.local' : 'STRIPE_SECRET_KEY manquant dans .env.local');
+  console.error('Aucune clé Stripe trouvée dans .env.local (STRIPE_SECRET_KEY).');
   process.exit(1);
 }
-if (LIVE && !secretKey.startsWith('sk_live')) {
-  console.error(`La clé fournie n'est pas une clé live (${secretKey.slice(0, 7)}...). Vérifie STRIPE_LIVE_SECRET_KEY.`);
+const IS_LIVE = secretKey.startsWith('sk_live');
+if (LIVE && !IS_LIVE) {
+  console.error(`--live demandé mais la clé est une clé test (${secretKey.slice(0, 7)}...). Mets sk_live_ dans STRIPE_SECRET_KEY ou STRIPE_LIVE_SECRET_KEY.`);
   process.exit(1);
 }
 const stripe = new Stripe(secretKey);
@@ -139,7 +140,7 @@ function writeEnvPrice(planId, priceId) {
 
 // ---------- Main ----------
 const plans = parsePlans();
-console.log(`Mode ${LIVE ? 'LIVE' : 'test'}${DRY ? ' (dry-run)' : ''} — ${plans.length} offres à synchroniser\n`);
+console.log(`Mode ${IS_LIVE ? 'LIVE' : 'test'}${DRY ? ' (dry-run)' : ''} — ${plans.length} offres à synchroniser\n`);
 
 for (const plan of plans) {
   if (DRY) {

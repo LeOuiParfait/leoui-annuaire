@@ -53,7 +53,7 @@ export default function Footer() {
   const spaceLinks: { href: string; label: string }[] = user
     ? [
         ...(hasCoupleSpace ? [{ href: '/espace-client', label: 'Espace couple' }] : []),
-        ...(user.role === 'admin' ? [{ href: '/admin', label: 'Administration' }] : []),
+        ...(user.role === 'admin' ? [{ href: '/gestion-627394ec', label: 'Administration' }] : []),
         ...(user.role === 'planner' || user.role === 'vendor'
           ? [{ href: '/espace-prestataire', label: 'Espace prestataire' }]
           : []),

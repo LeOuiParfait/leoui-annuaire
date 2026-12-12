@@ -17,7 +17,7 @@ export default function Header() {
   const displayName = user?.displayName || 'Mon compte';
   const firstName = displayName.split(' ')[0];
   const roleHome =
-    user?.role === 'admin' ? { href: '/admin', label: 'Administration' }
+    user?.role === 'admin' ? { href: '/gestion-627394ec', label: 'Administration' }
     : user?.role === 'planner' || user?.role === 'vendor' ? { href: '/espace-prestataire', label: 'Espace prestataire' }
     : hasCoupleSpace ? { href: '/espace-client', label: 'Espace couple' }
     : null; // compte purement Market : aucun lien vers l'espace couple

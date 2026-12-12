@@ -12,15 +12,15 @@ import {
 import DashboardSidebar from '@/components/layout/DashboardSidebar';
 
 const NAV: { href: string; icon: React.ComponentType<{ className?: string }>; label: string; exact?: boolean; danger?: boolean }[] = [
-  { href: '/admin',               icon: LayoutDashboard, label: 'Tableau de bord', exact: true },
-  { href: '/admin/clients',       icon: Users,            label: 'Clients' },
-  { href: '/admin/prestataires',  icon: Store,            label: 'Prestataires' },
-  { href: '/admin/messages',      icon: MessageSquare,    label: 'Messages' },
-  { href: '/admin/support',       icon: LifeBuoy,         label: 'Support' },
-  { href: '/admin/articles',      icon: BookOpen,         label: 'Articles' },
-  { href: '/admin/litiges',       icon: Scale,            label: 'Litiges Market' },
-  { href: '/admin/cities',        icon: MapPin,           label: 'Villes' },
-  { href: '/admin/seed',          icon: Database,         label: 'Seed (dev)', danger: true },
+  { href: '/gestion-627394ec',               icon: LayoutDashboard, label: 'Tableau de bord', exact: true },
+  { href: '/gestion-627394ec/clients',       icon: Users,            label: 'Clients' },
+  { href: '/gestion-627394ec/prestataires',  icon: Store,            label: 'Prestataires' },
+  { href: '/gestion-627394ec/messages',      icon: MessageSquare,    label: 'Messages' },
+  { href: '/gestion-627394ec/support',       icon: LifeBuoy,         label: 'Support' },
+  { href: '/gestion-627394ec/articles',      icon: BookOpen,         label: 'Articles' },
+  { href: '/gestion-627394ec/litiges',       icon: Scale,            label: 'Litiges Market' },
+  { href: '/gestion-627394ec/cities',        icon: MapPin,           label: 'Villes' },
+  { href: '/gestion-627394ec/seed',          icon: Database,         label: 'Seed (dev)', danger: true },
 ];
 
 function AdminLoadingScreen() {
@@ -49,7 +49,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <DashboardSidebar
       items={NAV}
-      footerItems={[{ href: '/admin/parametres', label: 'Paramètres', icon: Settings }]}
+      footerItems={[{ href: '/gestion-627394ec/parametres', label: 'Paramètres', icon: Settings }]}
       onSignOut={() => signOut()}
       subtitle="Admin"
       mainClassName="p-5 sm:p-7 lg:p-8"

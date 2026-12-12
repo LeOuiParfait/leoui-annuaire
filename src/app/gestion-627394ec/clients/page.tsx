@@ -129,7 +129,7 @@ export default function AdminClientsPage() {
               const days = getDays(client.event_date);
               const initials = (client.name || 'C').charAt(0).toUpperCase();
               return (
-                <Link key={client.id} href={`/admin/clients/${client.id}`}
+                <Link key={client.id} href={`/gestion-627394ec/clients/${client.id}`}
                   className="group flex items-center gap-4 px-6 py-4 hover:bg-ivory-50 transition-colors">
                   {/* Number */}
                   <span className="hidden sm:block font-serif text-charcoal-200 w-6 text-right flex-shrink-0 italic"

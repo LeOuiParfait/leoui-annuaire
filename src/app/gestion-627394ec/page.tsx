@@ -89,10 +89,10 @@ export default function AdminDashboard() {
       {/* ── Bande de chiffres clés ── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-charcoal-100 border border-charcoal-100 rounded-2xl bg-white overflow-hidden">
         {[
-          { label: 'Couples',       value: clients.length,  href: '/admin/clients' },
-          { label: 'Prestataires',  value: vendors.length,  href: '/admin/prestataires' },
-          { label: 'Msgs non lus',  value: unread,          href: '/admin/messages',    alert: unread > 0 },
-          { label: 'Litiges ouverts', value: market?.disputes_open ?? '-', href: '/admin/litiges', alert: (market?.disputes_open ?? 0) > 0 },
+          { label: 'Couples',       value: clients.length,  href: '/gestion-627394ec/clients' },
+          { label: 'Prestataires',  value: vendors.length,  href: '/gestion-627394ec/prestataires' },
+          { label: 'Msgs non lus',  value: unread,          href: '/gestion-627394ec/messages',    alert: unread > 0 },
+          { label: 'Litiges ouverts', value: market?.disputes_open ?? '-', href: '/gestion-627394ec/litiges', alert: (market?.disputes_open ?? 0) > 0 },
         ].map(s => (
           <Link key={s.label} href={s.href}
             className="group flex flex-col justify-between px-5 py-5 hover:bg-stone-50 transition-colors">
@@ -111,7 +111,7 @@ export default function AdminDashboard() {
       {!marketLoading && (market?.disputes_open ?? 0) > 0 && (
         <div className="flex border border-charcoal-100 rounded-xl bg-white overflow-hidden">
           <div className="w-1 bg-rose-500 flex-shrink-0" />
-          <Link href="/admin/litiges"
+          <Link href="/gestion-627394ec/litiges"
             className="group flex-1 flex items-center gap-3 px-4 py-3 hover:bg-stone-50/60 transition-colors">
             <Scale className="w-4 h-4 text-rose-600 flex-shrink-0" />
             <p className="text-sm text-charcoal-700 flex-1">
@@ -140,12 +140,12 @@ export default function AdminDashboard() {
             </div>
             <nav className="divide-y divide-charcoal-50">
               {[
-                { href: '/admin/clients',      label: 'Clients',           icon: Users,         meta: `${clients.length}` },
-                { href: '/admin/prestataires', label: 'Prestataires',      icon: Store,         meta: `${vendors.length}` },
-                { href: '/admin/messages',     label: 'Messages',          icon: MessageSquare, meta: unread > 0 ? `${unread} non lus` : null, alert: unread > 0 },
-                { href: '/admin/articles',     label: 'Articles',          icon: FileText,      meta: null },
-                { href: '/admin/cities',       label: 'Villes',            icon: MapPin,        meta: null },
-                { href: '/admin/litiges',      label: 'Litiges Market',    icon: Scale,         meta: (market?.disputes_open ?? 0) > 0 ? `${market!.disputes_open} ouvert${market!.disputes_open > 1 ? 's' : ''}` : null, alert: (market?.disputes_open ?? 0) > 0 },
+                { href: '/gestion-627394ec/clients',      label: 'Clients',           icon: Users,         meta: `${clients.length}` },
+                { href: '/gestion-627394ec/prestataires', label: 'Prestataires',      icon: Store,         meta: `${vendors.length}` },
+                { href: '/gestion-627394ec/messages',     label: 'Messages',          icon: MessageSquare, meta: unread > 0 ? `${unread} non lus` : null, alert: unread > 0 },
+                { href: '/gestion-627394ec/articles',     label: 'Articles',          icon: FileText,      meta: null },
+                { href: '/gestion-627394ec/cities',       label: 'Villes',            icon: MapPin,        meta: null },
+                { href: '/gestion-627394ec/litiges',      label: 'Litiges Market',    icon: Scale,         meta: (market?.disputes_open ?? 0) > 0 ? `${market!.disputes_open} ouvert${market!.disputes_open > 1 ? 's' : ''}` : null, alert: (market?.disputes_open ?? 0) > 0 },
               ].map(item => (
                 <Link key={item.href} href={item.href}
                   className="flex items-center gap-3 px-5 py-3 hover:bg-stone-50 transition-colors group">
@@ -208,7 +208,7 @@ export default function AdminDashboard() {
           <div className="bg-white border border-charcoal-100 rounded-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-charcoal-100 flex items-center justify-between">
               <p className="text-sm font-semibold text-charcoal-900">Derniers couples inscrits</p>
-              <Link href="/admin/clients" className="text-[11px] text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1 transition-colors">
+              <Link href="/gestion-627394ec/clients" className="text-[11px] text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1 transition-colors">
                 Tous les clients <ArrowUpRight className="w-3 h-3" />
               </Link>
             </div>
@@ -228,7 +228,7 @@ export default function AdminDashboard() {
                   {clients.slice(0, 5).map(client => {
                     const days = client.event_date ? Math.ceil((new Date(client.event_date).getTime() - Date.now()) / 86400000) : null;
                     return (
-                      <Link key={client.id} href={`/admin/clients/${client.id}`}
+                      <Link key={client.id} href={`/gestion-627394ec/clients/${client.id}`}
                         className="grid grid-cols-[1fr_auto_auto] gap-4 items-center px-5 py-3 hover:bg-stone-50 transition-colors group">
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-7 h-7 rounded-lg bg-champagne-100 flex items-center justify-center flex-shrink-0">
@@ -270,14 +270,14 @@ export default function AdminDashboard() {
           <div className="bg-white border border-charcoal-100 rounded-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-charcoal-100 flex items-center justify-between">
               <p className="text-sm font-semibold text-charcoal-900">Prestataires</p>
-              <Link href="/admin/prestataires" className="text-[11px] text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1 transition-colors">
+              <Link href="/gestion-627394ec/prestataires" className="text-[11px] text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1 transition-colors">
                 Gérer <ArrowUpRight className="w-3 h-3" />
               </Link>
             </div>
             {vendors.length === 0 ? (
               <div className="px-5 py-10 text-center">
                 <p className="text-sm text-charcoal-400">Aucun prestataire</p>
-                <Link href="/admin/seed" className="mt-2 inline-block text-xs text-amber-600 hover:text-amber-700 font-medium">
+                <Link href="/gestion-627394ec/seed" className="mt-2 inline-block text-xs text-amber-600 hover:text-amber-700 font-medium">
                   Lancer le seed de test →
                 </Link>
               </div>

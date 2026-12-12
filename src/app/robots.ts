@@ -9,7 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: [
           '/api/',
-          '/admin',
           '/espace-client',
           '/espace-prestataire',
           '/dashboard',

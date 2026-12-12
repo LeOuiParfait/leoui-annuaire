@@ -81,7 +81,7 @@ export async function POST(req: Request) {
         html: renderAdminAlertEmail({
           title: 'Nouvelle inscription prestataire',
           ctaLabel: 'Voir les prestataires',
-          ctaPath: '/admin/prestataires',
+          ctaPath: '/gestion-627394ec/prestataires',
           lines: [
             `<strong>Nom</strong> : ${esc(name)}`,
             `<strong>Entreprise</strong> : ${esc(businessName || '-')}`,

@@ -25,7 +25,7 @@ export async function notifyOrderCreated(order: MarketOrder): Promise<void> {
         `<strong>Article</strong> : ${esc(base.listing)}`,
         `<strong>Montant</strong> : ${esc(base.amount)}`,
         `<strong>Référence</strong> : ${esc(order.id)}`,
-      ], '/admin/litiges'),
+      ], '/gestion-627394ec/litiges'),
     ]);
   } catch (e) {
     console.error('[market-mailer] order', e);
@@ -64,7 +64,7 @@ export async function notifyDisputeOpened(d: MarketDispute): Promise<void> {
         `<strong>Motif</strong> : ${esc(d.reason)}`,
         `<strong>Détail</strong> : ${esc(d.description)}`,
         `<strong>Commande</strong> : ${esc(d.order_id)}`,
-      ], '/admin/litiges'),
+      ], '/gestion-627394ec/litiges'),
     ]);
   } catch (e) {
     console.error('[market-mailer] dispute', e);

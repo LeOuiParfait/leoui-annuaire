@@ -23,7 +23,7 @@ export default function AuthRouteGuard({ children, requiredArea }: Props) {
     }
     const role = user.role || 'client';
     if (requiredArea === 'client' && (role === 'planner' || role === 'vendor' || role === 'admin')) {
-      router.replace(role === 'admin' ? '/admin' : '/espace-prestataire');
+      router.replace(role === 'admin' ? '/gestion-627394ec' : '/espace-prestataire');
       return;
     }
     if (requiredArea === 'prestataire' && role === 'client') {

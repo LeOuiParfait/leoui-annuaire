@@ -1,5 +1,5 @@
 const PRIVATE = [
-  '/admin/:path*',
+  '/gestion-627394ec/:path*',
   '/espace-client/:path*',
   '/espace-prestataire/:path*',
   '/dashboard/:path*',

@@ -62,7 +62,7 @@ export default function AdminClientDetailPage() {
   if (!client) return (
     <div className="text-center py-16">
       <p className="text-charcoal-500 text-sm">Client introuvable</p>
-      <Link href="/admin/clients" className="mt-4 inline-block px-4 py-2 border border-charcoal-200 text-charcoal-700 rounded-xl text-sm hover:bg-charcoal-50 transition-colors">Retour</Link>
+      <Link href="/gestion-627394ec/clients" className="mt-4 inline-block px-4 py-2 border border-charcoal-200 text-charcoal-700 rounded-xl text-sm hover:bg-charcoal-50 transition-colors">Retour</Link>
     </div>
   );
 
@@ -162,7 +162,7 @@ export default function AdminClientDetailPage() {
     <div className="space-y-6 max-w-5xl">
       {/* Header */}
       <div className="flex items-start gap-3">
-        <Link href="/admin/clients" className="p-2 hover:bg-charcoal-100 rounded-xl transition-colors flex-shrink-0">
+        <Link href="/gestion-627394ec/clients" className="p-2 hover:bg-charcoal-100 rounded-xl transition-colors flex-shrink-0">
           <ArrowLeft className="w-4 h-4 text-charcoal-600" />
         </Link>
         <div className="flex-1 min-w-0">
@@ -352,7 +352,7 @@ export default function AdminClientDetailPage() {
           <MessageSquare className="w-10 h-10 text-charcoal-200 mx-auto mb-3" />
           <p className="font-semibold text-charcoal-900 text-sm">Messagerie</p>
           <p className="text-xs text-charcoal-400 mt-1 mb-4">Accédez aux messages via l&apos;espace messages</p>
-          <Link href="/admin/messages" className="inline-flex items-center gap-2 px-4 py-2 bg-rose-600 text-white rounded-xl text-sm font-medium hover:bg-rose-700 transition-colors">
+          <Link href="/gestion-627394ec/messages" className="inline-flex items-center gap-2 px-4 py-2 bg-rose-600 text-white rounded-xl text-sm font-medium hover:bg-rose-700 transition-colors">
             Aller aux messages
           </Link>
         </div>

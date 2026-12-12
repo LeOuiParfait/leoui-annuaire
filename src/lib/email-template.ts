@@ -527,7 +527,7 @@ export function renderAdminAlertEmail(opts: { title: string; lines: string[]; ct
       }),
     ),
     ctaLabel: opts.ctaLabel ?? 'Ouvrir l’administration',
-    ctaUrl: appUrl(opts.ctaPath ?? '/admin'),
+    ctaUrl: appUrl(opts.ctaPath ?? '/gestion-627394ec'),
     footerNote: 'Notification interne LeOui.net, réservée à l’équipe.',
   });
 }
@@ -555,7 +555,7 @@ export function renderSupportStaffAlertEmail(opts: { name: string; role: string;
       infoTable([['De', esc(opts.name)], ['Profil', esc(opts.role)], ['E-mail', esc(opts.email) || '-'], ['Type', esc(opts.category)]]) +
       quote(esc(opts.message).replace(/\n/g, '<br/>')),
     ctaLabel: 'Répondre depuis l’administration',
-    ctaUrl: appUrl('/admin/support'),
+    ctaUrl: appUrl('/gestion-627394ec/support'),
     footerNote: 'Notification interne LeOui.net, assistance.',
   });
 }

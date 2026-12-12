@@ -227,7 +227,11 @@ export default function AbonnementPage() {
             <p className="text-sm font-semibold text-charcoal-900 flex items-center gap-2">
               <CreditCard className="w-4 h-4" /> Carte bancaire
             </p>
-            <p className="text-xs text-charcoal-500 mt-1">Paiement sécurisé via Stripe.</p>
+            <div className="flex items-center gap-1.5 mt-1.5">
+              <img src="/brands/visa.svg" alt="Visa" className="h-4 w-auto" />
+              <img src="/brands/mastercard.svg" alt="Mastercard" className="h-4 w-auto" />
+            </div>
+            <p className="text-xs text-charcoal-500 mt-1.5">Paiement sécurisé via Stripe.</p>
           </button>
           <button
             onClick={() => setPaymentProvider('paypal')}
@@ -237,8 +241,8 @@ export default function AbonnementPage() {
                 : 'border-charcoal-200 bg-white hover:bg-stone-50'
             }`}
           >
-            <p className="text-sm font-semibold text-charcoal-900">PayPal</p>
-            <p className="text-xs text-charcoal-500 mt-1">Prélèvement automatique mensuel.</p>
+            <img src="/brands/paypal.svg" alt="PayPal" className="h-5 w-auto" />
+            <p className="text-xs text-charcoal-500 mt-2">Prélèvement automatique mensuel.</p>
           </button>
         </div>
       </div>

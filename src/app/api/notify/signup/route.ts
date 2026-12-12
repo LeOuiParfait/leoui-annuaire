@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
         html: renderAdminAlertEmail({
           title: 'Nouvelle inscription couple',
           ctaLabel: 'Voir les clients',
-          ctaPath: '/admin/clients',
+          ctaPath: '/gestion-627394ec/clients',
           lines: [
             `<strong>Nom</strong> : ${esc(decoded.name || '-')}`,
             `<strong>E-mail</strong> : ${esc(decoded.email || '-')}`,

@@ -10,7 +10,7 @@ import { CATEGORY_LABELS, STATUS_LABELS } from '../domain/support-rules';
 import type { PublicTicket, SupportMessage, TicketCategory } from '../domain/types';
 import { loadStored, saveStored, supportApi, type StoredTicket } from './supportClient';
 
-const HIDDEN_ON = ['/admin', '/playlist/', '/livre-or/', '/espace-client/plan-de-table', '/app/'];
+const HIDDEN_ON = ['/gestion-627394ec', '/playlist/', '/livre-or/', '/espace-client/plan-de-table', '/app/'];
 
 const CATEGORY_HINTS: Record<TicketCategory, string> = {
   commercial: 'Plans, abonnements, démonstration',

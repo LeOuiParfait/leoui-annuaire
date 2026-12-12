@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Heart, LogOut, Menu, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { LogOut, Menu, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface SidebarItem {
   href: string;
@@ -129,19 +129,16 @@ export default function DashboardSidebar({
       >
         <div className="flex flex-col h-full bg-white rounded-2xl shadow-sm overflow-hidden">
           <div className={`flex items-center flex-shrink-0 ${collapsed ? 'flex-col gap-2 pt-4 pb-3 px-2' : 'pt-4 pb-3 pl-4 pr-2.5 gap-2.5'}`}>
-            <Link href="/" aria-label="LeOui.net, accueil"
-              className="w-9 h-9 flex-shrink-0 border border-rose-600 flex items-center justify-center hover:bg-rose-600 transition-colors group">
-              <Heart className="w-4 h-4 text-rose-600 fill-rose-600 group-hover:text-white group-hover:fill-white transition-colors" />
+            <Link href="/" aria-label="LeOui.net, accueil" className="flex items-center flex-shrink-0 min-w-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={collapsed ? '/symbole.png' : '/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages.png'}
+                alt="LeOui.net"
+                className={collapsed ? 'w-8 h-8 object-contain' : 'h-7 w-auto'}
+              />
             </Link>
-            {!collapsed && (
-              <Link href="/" className="flex-1 min-w-0 whitespace-nowrap">
-                <span className="font-serif text-charcoal-900 text-[1.2rem] leading-none block">
-                  LeOui<span className="text-rose-600">.</span>net
-                </span>
-                {subtitle && (
-                  <span className="text-[9px] text-charcoal-400 font-semibold uppercase tracking-widest block mt-1">{subtitle}</span>
-                )}
-              </Link>
+            {!collapsed && subtitle && (
+              <span className="text-[9px] text-charcoal-400 font-semibold uppercase tracking-widest">{subtitle}</span>
             )}
             <button
               type="button"
@@ -221,10 +218,8 @@ export default function DashboardSidebar({
           <div className="absolute left-0 top-0 bottom-0 w-64 bg-white shadow-2xl flex flex-col z-50">
             <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
               <Link href="/" className="flex items-center gap-2.5" onClick={() => setMobileOpen(false)}>
-                <div className="w-8 h-8 border border-rose-600 flex items-center justify-center">
-                  <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-600" />
-                </div>
-                <span className="font-serif text-lg text-charcoal-900">LeOui.net</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages.png" alt="LeOui.net" className="h-6 w-auto" />
               </Link>
               <button onClick={() => setMobileOpen(false)} className="p-1.5 text-charcoal-400 hover:text-charcoal-700 rounded-lg hover:bg-stone-100">
                 <X className="w-4 h-4" />
@@ -255,10 +250,8 @@ export default function DashboardSidebar({
             <Menu className="w-5 h-5" />
           </button>
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 border border-rose-600 flex items-center justify-center">
-              <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-600" />
-            </div>
-            <span className="font-serif text-lg text-charcoal-900">LeOui.net</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages.png" alt="LeOui.net" className="h-6 w-auto" />
           </Link>
           <Avatar size="w-9 h-9" />
         </header>

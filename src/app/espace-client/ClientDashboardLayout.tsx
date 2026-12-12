@@ -122,15 +122,14 @@ function ClientDashboardContent({ children }: { children: React.ReactNode }) {
 
           {/* Logo + nom complet (jamais tronqué) + bouton déplier/replier */}
           <div className={`flex items-center flex-shrink-0 ${collapsed ? 'flex-col gap-2 pt-4 pb-3 px-2' : 'pt-4 pb-3 pl-4 pr-2.5 gap-2.5'}`}>
-            <Link href="/" aria-label="LeOui.net, accueil"
-              className="w-9 h-9 flex-shrink-0 border border-rose-600 flex items-center justify-center hover:bg-rose-600 transition-colors group">
-              <Heart className="w-4 h-4 text-rose-600 fill-rose-600 group-hover:text-white group-hover:fill-white transition-colors" />
+            <Link href="/" aria-label="LeOui.net, accueil" className="flex items-center flex-shrink-0 min-w-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={collapsed ? '/symbole.png' : '/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages.png'}
+                alt="LeOui.net"
+                className={collapsed ? 'w-8 h-8 object-contain' : 'h-7 w-auto'}
+              />
             </Link>
-            {!collapsed && (
-              <Link href="/" className="font-serif text-charcoal-900 text-[1.2rem] leading-none whitespace-nowrap flex-1 min-w-0">
-                LeOui<span className="text-rose-600">.</span>net
-              </Link>
-            )}
             <button
               type="button"
               onClick={() => setCollapsed((c) => !c)}
@@ -284,10 +283,8 @@ function ClientDashboardContent({ children }: { children: React.ReactNode }) {
             {/* Header */}
             <div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
               <Link href="/" className="flex items-center gap-2.5" onClick={() => setMobileOpen(false)}>
-                <div className="w-8 h-8 border border-rose-600 flex items-center justify-center">
-                  <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-600" />
-                </div>
-                <span className="font-serif text-lg text-charcoal-900">LeOui.net</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages.png" alt="LeOui.net" className="h-6 w-auto" />
               </Link>
               <button onClick={() => setMobileOpen(false)}
                 className="p-1.5 text-charcoal-400 hover:text-charcoal-700 rounded-lg hover:bg-stone-100">
@@ -365,10 +362,8 @@ function ClientDashboardContent({ children }: { children: React.ReactNode }) {
             <Menu className="w-5 h-5" />
           </button>
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 border border-rose-600 flex items-center justify-center">
-              <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-600" />
-            </div>
-            <span className="font-serif text-lg text-charcoal-900">LeOui.net</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages.png" alt="LeOui.net" className="h-6 w-auto" />
           </Link>
           <div className="w-9 h-9 rounded-full overflow-hidden bg-gradient-to-br from-champagne-400 to-rose-400 flex items-center justify-center">
             {client?.photo ? (

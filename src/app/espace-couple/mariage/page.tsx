@@ -311,14 +311,14 @@ export default function MariagePage() {
               <div className="text-center py-8">
                 <Users className="w-10 h-10 text-charcoal-200 mx-auto mb-2" />
                 <p className="text-sm text-charcoal-400">Aucun prestataire réservé pour l'instant</p>
-                <Link href="/espace-client/prestataires" className="mt-2 inline-block text-xs text-rose-600 hover:underline">Parcourir les prestataires →</Link>
+                <Link href="/espace-couple/prestataires" className="mt-2 inline-block text-xs text-rose-600 hover:underline">Parcourir les prestataires →</Link>
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {teamVendors.filter(v => teamFilter === 'Tous' || v.category === teamFilter).map(v => {
                   const initials = v.name?.split(' ').map((w: string) => w[0]).slice(0, 2).join('').toUpperCase();
                   return (
-                    <Link key={v.id} href={`/espace-client/prestataires/${v.id}`} className="group block rounded-xl border border-charcoal-100 overflow-hidden hover:border-rose-200 transition-all">
+                    <Link key={v.id} href={`/espace-couple/prestataires/${v.id}`} className="group block rounded-xl border border-charcoal-100 overflow-hidden hover:border-rose-200 transition-all">
                       <div className="relative h-28 bg-stone-100">
                         {v.photo ? (
                           <img src={v.photo} alt={v.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -347,7 +347,7 @@ export default function MariagePage() {
                 })}
               </div>
             )}
-            <Link href="/espace-client/prestataires" className="mt-4 w-full flex items-center justify-center gap-2 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors">
+            <Link href="/espace-couple/prestataires" className="mt-4 w-full flex items-center justify-center gap-2 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition-colors">
               Découvrir les prestataires
             </Link>
           </div>
@@ -381,7 +381,7 @@ export default function MariagePage() {
                 {guestStats.total > 5 && <p className="text-[0.65rem] text-charcoal-400 text-right">+{guestStats.total - 5} autres</p>}
               </div>
             )}
-            <Link href="/espace-client/invites" className="w-full flex items-center justify-center py-2.5 border-2 border-rose-500 text-rose-600 hover:bg-rose-50 text-sm font-semibold rounded-xl transition-colors">
+            <Link href="/espace-couple/invites" className="w-full flex items-center justify-center py-2.5 border-2 border-rose-500 text-rose-600 hover:bg-rose-50 text-sm font-semibold rounded-xl transition-colors">
               {recentGuests.length === 0 ? 'Ajouter un invité' : 'Gérer les invités'}
             </Link>
           </div>
@@ -431,7 +431,7 @@ export default function MariagePage() {
             </button>
             <p className="text-[0.65rem] text-charcoal-400 mt-2">
               ou{' '}
-              <Link href="/espace-client/prestataires?cat=Lieux%20de%20r%C3%A9ception" className="text-rose-600 hover:underline">parcourir les lieux de réception</Link>
+              <Link href="/espace-couple/prestataires?cat=Lieux%20de%20r%C3%A9ception" className="text-rose-600 hover:underline">parcourir les lieux de réception</Link>
             </p>
           </div>
         )}
@@ -499,7 +499,7 @@ export default function MariagePage() {
           <div className="bg-white rounded-2xl border border-charcoal-100 shadow-soft overflow-hidden">
             <div className="px-5 py-4 border-b border-charcoal-100 flex items-center justify-between">
               <h2 className="font-semibold text-charcoal-900 text-sm">Moodboard</h2>
-              <Link href="/espace-client/galerie" className="text-xs text-rose-600 hover:underline flex items-center gap-1">Galerie <ChevronRight className="w-3 h-3" /></Link>
+              <Link href="/espace-couple/galerie" className="text-xs text-rose-600 hover:underline flex items-center gap-1">Galerie <ChevronRight className="w-3 h-3" /></Link>
             </div>
             {displayImages.length > 0 ? (
               <div className="grid grid-cols-3 gap-px">
@@ -510,7 +510,7 @@ export default function MariagePage() {
             ) : (
               <div className="px-5 py-8 text-center">
                 <p className="text-xs text-charcoal-400 mb-3 italic">Aucune photo dans votre galerie</p>
-                <Link href="/espace-client/galerie" className="text-xs font-medium text-rose-600 hover:text-rose-700 hover:underline">
+                <Link href="/espace-couple/galerie" className="text-xs font-medium text-rose-600 hover:text-rose-700 hover:underline">
                   Ajouter des photos →
                 </Link>
               </div>

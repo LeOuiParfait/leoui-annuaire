@@ -243,7 +243,7 @@ export default function ResetPasswordPage() {
                 Votre adresse e-mail est confirmée. Votre compte LeOui.net est pleinement actif.
               </p>
               <button
-                onClick={() => router.push('/espace-client')}
+                onClick={() => router.push('/espace-couple')}
                 className="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-6 flex items-center justify-center gap-2 transition-colors"
               >
                 Accéder à mon espace <ArrowRight className="w-4 h-4" />

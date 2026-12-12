@@ -27,7 +27,7 @@ export default function AuthRouteGuard({ children, requiredArea }: Props) {
       return;
     }
     if (requiredArea === 'prestataire' && role === 'client') {
-      router.replace('/espace-client');
+      router.replace('/espace-couple');
     }
   }, [loading, user?.uid, user?.role, requiredArea, pathname, router]);
 

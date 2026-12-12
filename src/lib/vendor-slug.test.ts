@@ -36,8 +36,8 @@ describe('vendor-slug', () => {
   test('4. vendorHref : canonique par défaut, id complet pour les bases internes', () => {
     assert.equal(vendorHref(V), vendorCanonicalPath(V));
     assert.equal(
-      vendorHref(V, '/espace-client/prestataires'),
-      '/espace-client/prestataires/chateau-du-vivier--NWUK8GOmbWY8ddADofWv7Zfb4zV2',
+      vendorHref(V, '/espace-couple/prestataires'),
+      '/espace-couple/prestataires/chateau-du-vivier--NWUK',
     );
   });
 

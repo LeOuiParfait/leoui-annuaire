@@ -19,7 +19,7 @@ export default function Header() {
   const roleHome =
     user?.role === 'admin' ? { href: '/gestion-627394ec', label: 'Administration' }
     : user?.role === 'planner' || user?.role === 'vendor' ? { href: '/espace-prestataire', label: 'Espace prestataire' }
-    : hasCoupleSpace ? { href: '/espace-client', label: 'Espace couple' }
+    : hasCoupleSpace ? { href: '/espace-couple', label: 'Espace couple' }
     : null; // compte purement Market : aucun lien vers l'espace couple
   const marketLinks = [
     { href: '/app/market', label: 'Vue d’ensemble', icon: LayoutDashboard },

@@ -9,6 +9,7 @@ import {
   Award, Users, Zap, ChevronDown, Image as ImageIcon, Check, ExternalLink,
 } from 'lucide-react';
 import { vendorParamToId } from '@/lib/vendor-slug';
+import { resolveVendorDocId } from '@/lib/vendor-resolve';
 
 interface VendorProfile {
   id: string;
@@ -45,7 +46,7 @@ export default function VendorProfileInPrestatairePage({ params }: { params: { i
 
   useEffect(() => {
     if (!id) return;
-    getDocument('vendors', id)
+    resolveVendorDocId(id).then((docId) => getDocument('vendors', docId))
       .then(data => setVendor(data as VendorProfile | null))
       .catch(() => setVendor(null))
       .finally(() => setLoading(false));

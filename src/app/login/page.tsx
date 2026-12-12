@@ -24,7 +24,7 @@ export default function LoginPage() {
   const nextUrl = (() => {
     const n = searchParams?.get('next');
     if (n && n.startsWith('/')) return decodeURIComponent(n);
-    return '/espace-client';
+    return '/espace-couple';
   })();
   const fromMarket = nextUrl.startsWith('/occasions-mariage') || nextUrl.startsWith('/app/market');
   const hasRedirectedRef = useRef(false);
@@ -245,7 +245,7 @@ export default function LoginPage() {
 
           <p className="text-center text-sm text-charcoal-500 mt-6">
             Pas encore de compte ?{' '}
-            <Link href={`/signup${nextUrl !== '/espace-client' ? `?next=${encodeURIComponent(nextUrl)}` : ''}`} className="text-rose-600 font-semibold hover:underline">S'inscrire gratuitement</Link>
+            <Link href={`/signup${nextUrl !== '/espace-couple' ? `?next=${encodeURIComponent(nextUrl)}` : ''}`} className="text-rose-600 font-semibold hover:underline">S'inscrire gratuitement</Link>
           </p>
         </div>
       </div>

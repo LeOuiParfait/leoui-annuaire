@@ -29,15 +29,15 @@ interface ClientDashboardLayoutProps {
 }
 
 const navItems = [
-  { href: '/espace-client', icon: LayoutDashboard, label: 'Tableau de bord' },
-  { href: '/espace-client/planning', icon: Calendar, label: 'Planning' },
-  { href: '/espace-client/prestataires', icon: Users, label: 'Prestataires' },
-  { href: '/espace-client/checklist', icon: CheckSquare, label: 'Checklist' },
-  { href: '/espace-client/documents', icon: FileText, label: 'Documents' },
-  { href: '/espace-client/messages', icon: MessageSquare, label: 'Messages' },
-  { href: '/espace-client/galerie', icon: Image, label: 'Galerie' },
-  { href: '/espace-client/mariage', icon: Heart, label: 'Mon Mariage' },
-  { href: '/espace-client/parametres', icon: Settings, label: 'Paramètres' },
+  { href: '/espace-couple', icon: LayoutDashboard, label: 'Tableau de bord' },
+  { href: '/espace-couple/planning', icon: Calendar, label: 'Planning' },
+  { href: '/espace-couple/prestataires', icon: Users, label: 'Prestataires' },
+  { href: '/espace-couple/checklist', icon: CheckSquare, label: 'Checklist' },
+  { href: '/espace-couple/documents', icon: FileText, label: 'Documents' },
+  { href: '/espace-couple/messages', icon: MessageSquare, label: 'Messages' },
+  { href: '/espace-couple/galerie', icon: Image, label: 'Galerie' },
+  { href: '/espace-couple/mariage', icon: Heart, label: 'Mon Mariage' },
+  { href: '/espace-couple/parametres', icon: Settings, label: 'Paramètres' },
 ];
 
 export function ClientDashboardLayout({ children, clientName, daysRemaining }: ClientDashboardLayoutProps) {
@@ -46,7 +46,7 @@ export function ClientDashboardLayout({ children, clientName, daysRemaining }: C
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isActive = (href: string) => {
-    if (href === '/espace-client') return pathname === '/espace-client';
+    if (href === '/espace-couple') return pathname === '/espace-couple';
     return pathname.startsWith(href);
   };
 
@@ -92,7 +92,7 @@ export function ClientDashboardLayout({ children, clientName, daysRemaining }: C
 
       <div className="p-4 border-t border-white/10">
         <Link
-          href="/espace-client/notifications"
+          href="/espace-couple/notifications"
           onClick={onNavigate}
           className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white transition-all mb-1"
         >
@@ -165,7 +165,7 @@ export function ClientDashboardLayout({ children, clientName, daysRemaining }: C
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Link href="/espace-client/notifications">
+              <Link href="/espace-couple/notifications">
                 <Button variant="ghost" size="icon">
                   <Bell className="h-5 w-5 text-brand-gray" />
                 </Button>

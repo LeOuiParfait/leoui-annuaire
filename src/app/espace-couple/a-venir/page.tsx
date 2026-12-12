@@ -119,7 +119,7 @@ export default function UpcomingFeaturesPage() {
             Dites-le à votre wedding planner via la messagerie : vos demandes orientent l’ordre dans lequel nous livrons ces outils.
           </p>
         </div>
-        <Link href="/espace-client/messages"
+        <Link href="/espace-couple/messages"
           className="inline-flex items-center justify-center h-11 px-6 bg-white text-charcoal-900 text-[13px] font-medium hover:bg-rose-50 transition-colors rounded-sm">
           Écrire à mon wedding planner
         </Link>

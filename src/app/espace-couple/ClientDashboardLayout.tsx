@@ -16,41 +16,41 @@ import { TourProvider } from '@/components/tour/TourContext';
 import TourManager from '@/components/tour/TourManager';
 
 const NAV = [
-  { href: '/espace-client',              label: 'Tableau de bord', icon: LayoutDashboard, exact: true, tourId: 'dashboard' },
-  { href: '/espace-client/mariage',      label: 'Mon mariage',     icon: MapPin, tourId: 'venue' },
-  { href: '/espace-client/planning',     label: 'Planning',        icon: CalendarDays, tourId: 'planning' },
-  { href: '/espace-client/prestataires', label: 'Prestataires',    icon: Users, tourId: 'vendors' },
-  { href: '/espace-client/checklist',    label: 'Checklist',       icon: CheckSquare },
-  { href: '/espace-client/invites',      label: 'Invités',         icon: UserCheck },
-  { href: '/espace-client/menu',         label: 'Menu & Traiteur', icon: UtensilsCrossed },
-  { href: '/espace-client/plan-de-table', label: 'Plan de table',  icon: Armchair },
-  { href: '/espace-client/planning-jour-j', label: 'Jour J',        icon: Clock },
-  { href: '/espace-client/messages',     label: 'Messages',        icon: MessageSquare, tourId: 'messaging' },
-  { href: '/espace-client/documents',    label: 'Documents',       icon: FileText },
-  { href: '/espace-client/galerie',      label: 'Galerie',         icon: Image },
-  { href: '/espace-client/livre-d-or',   label: 'Livre d’or',      icon: BookHeart },
-  { href: '/espace-client/gazette',      label: 'Gazette',         icon: Newspaper },
-  { href: '/espace-client/playlist',     label: 'Playlist & DJ',   icon: Disc3 },
-  { href: '/espace-client/calculatrice', label: 'Budget',          icon: Calculator },
-  { href: '/espace-client/a-venir',      label: 'À venir',         icon: Sparkles },
+  { href: '/espace-couple',              label: 'Tableau de bord', icon: LayoutDashboard, exact: true, tourId: 'dashboard' },
+  { href: '/espace-couple/mariage',      label: 'Mon mariage',     icon: MapPin, tourId: 'venue' },
+  { href: '/espace-couple/planning',     label: 'Planning',        icon: CalendarDays, tourId: 'planning' },
+  { href: '/espace-couple/prestataires', label: 'Prestataires',    icon: Users, tourId: 'vendors' },
+  { href: '/espace-couple/checklist',    label: 'Checklist',       icon: CheckSquare },
+  { href: '/espace-couple/invites',      label: 'Invités',         icon: UserCheck },
+  { href: '/espace-couple/menu',         label: 'Menu & Traiteur', icon: UtensilsCrossed },
+  { href: '/espace-couple/plan-de-table', label: 'Plan de table',  icon: Armchair },
+  { href: '/espace-couple/planning-jour-j', label: 'Jour J',        icon: Clock },
+  { href: '/espace-couple/messages',     label: 'Messages',        icon: MessageSquare, tourId: 'messaging' },
+  { href: '/espace-couple/documents',    label: 'Documents',       icon: FileText },
+  { href: '/espace-couple/galerie',      label: 'Galerie',         icon: Image },
+  { href: '/espace-couple/livre-d-or',   label: 'Livre d’or',      icon: BookHeart },
+  { href: '/espace-couple/gazette',      label: 'Gazette',         icon: Newspaper },
+  { href: '/espace-couple/playlist',     label: 'Playlist & DJ',   icon: Disc3 },
+  { href: '/espace-couple/calculatrice', label: 'Budget',          icon: Calculator },
+  { href: '/espace-couple/a-venir',      label: 'À venir',         icon: Sparkles },
 ];
 
 /**
  * Mapping des routes vers les IDs de guides
  */
 const ROUTE_GUIDE_MAPPING: Record<string, string> = {
-  '/espace-client': 'dashboard',
-  '/espace-client/planning': 'planning',
-  '/espace-client/prestataires': 'prestataires',
-  '/espace-client/mariage': 'mariage',
-  '/espace-client/messages': 'messages',
+  '/espace-couple': 'dashboard',
+  '/espace-couple/planning': 'planning',
+  '/espace-couple/prestataires': 'prestataires',
+  '/espace-couple/mariage': 'mariage',
+  '/espace-couple/messages': 'messages',
 };
 
 function ClientDashboardContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, signOut } = useAuth();
   const { client, event } = useClientData();
-  const isFullCanvasRoute = pathname.startsWith('/espace-client/plan-de-table');
+  const isFullCanvasRoute = pathname.startsWith('/espace-couple/plan-de-table');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => isFullCanvasRoute);
   const [unreadNotifCount, setUnreadNotifCount] = useState(0);
@@ -147,7 +147,7 @@ function ClientDashboardContent({ children }: { children: React.ReactNode }) {
           <nav className="flex-1 flex flex-col gap-0.5 py-3 px-2 overflow-y-auto overflow-x-hidden subtle-scroll">
             {NAV.map(item => {
               const active = isActive(item);
-              const badgeCount = item.href === '/espace-client/messages' ? unreadMsgCount : 0;
+              const badgeCount = item.href === '/espace-couple/messages' ? unreadMsgCount : 0;
               return (
                 <div key={item.href} className="relative group" data-tour={item.tourId}>
                   <Link
@@ -188,7 +188,7 @@ function ClientDashboardContent({ children }: { children: React.ReactNode }) {
           <div className="flex flex-col gap-0.5 py-3 px-2 flex-shrink-0">
             {/* Bell */}
             <div className="relative group">
-              <Link href="/espace-client/notifications"
+              <Link href="/espace-couple/notifications"
                 className={`flex items-center gap-3 rounded-xl hover:bg-rose-50 transition-colors ${collapsed ? 'w-10 h-10 mx-auto justify-center' : 'px-3 py-2.5'}`}>
                 <div className="relative flex-shrink-0">
                   <Bell className="w-[17px] h-[17px] text-charcoal-400" />
@@ -210,7 +210,7 @@ function ClientDashboardContent({ children }: { children: React.ReactNode }) {
 
             {/* Settings */}
             <div className="relative group">
-              <Link href="/espace-client/parametres"
+              <Link href="/espace-couple/parametres"
                 className={`flex items-center gap-3 rounded-xl hover:bg-rose-50 transition-colors ${collapsed ? 'w-10 h-10 mx-auto justify-center' : 'px-3 py-2.5'}`}>
                 <Settings className="w-[17px] h-[17px] text-charcoal-400 flex-shrink-0" />
                 {!collapsed && <span className="text-sm font-medium text-charcoal-600">Paramètres</span>}
@@ -225,7 +225,7 @@ function ClientDashboardContent({ children }: { children: React.ReactNode }) {
 
             {/* Avatar row */}
             <div className={`flex items-center gap-2.5 mt-1 ${collapsed ? 'justify-center' : 'px-3 py-1'}`}>
-              <Link href="/espace-client/parametres"
+              <Link href="/espace-couple/parametres"
                 className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center shadow-sm flex-shrink-0 bg-gradient-to-br from-champagne-400 to-rose-400">
                 {client?.photo ? (
                   <img src={client.photo} alt={coupleName} className="w-full h-full object-cover" />
@@ -328,7 +328,7 @@ function ClientDashboardContent({ children }: { children: React.ReactNode }) {
             </nav>
             {/* Bottom */}
             <div className="border-t border-stone-100 py-2 px-2">
-              <Link href="/espace-client/notifications" onClick={() => setMobileOpen(false)}
+              <Link href="/espace-couple/notifications" onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-3 px-3 py-2.5 text-sm text-charcoal-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition-colors">
                 <span className="relative flex-shrink-0">
                   <Bell className="w-4 h-4 text-charcoal-400" />
@@ -340,7 +340,7 @@ function ClientDashboardContent({ children }: { children: React.ReactNode }) {
                 </span>
                 Notifications
               </Link>
-              <Link href="/espace-client/parametres" onClick={() => setMobileOpen(false)}
+              <Link href="/espace-couple/parametres" onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-3 px-3 py-2.5 text-sm text-charcoal-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition-colors">
                 <Settings className="w-4 h-4 text-charcoal-400" /> Paramètres
               </Link>

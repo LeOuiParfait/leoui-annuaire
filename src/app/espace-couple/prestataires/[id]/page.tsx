@@ -12,6 +12,7 @@ import { renderContactEmail, renderNewReviewEmail } from '@/lib/email-template';
 import { toast } from 'sonner';
 import { Image as ImageIcon, UserCheck, UserPlus } from 'lucide-react';
 import { vendorParamToId } from '@/lib/vendor-slug';
+import { resolveVendorDocId } from '@/lib/vendor-resolve';
 
 export default function ClientVendorProfilePage({ params }: { params: { id: string } }) {
   const id = vendorParamToId(params.id);
@@ -41,7 +42,7 @@ export default function ClientVendorProfilePage({ params }: { params: { id: stri
     const load = async () => {
       setLoading(true);
       try {
-        let vendorData = await getDocument('vendors', id);
+        let vendorData = await getDocument('vendors', await resolveVendorDocId(id));
         if (!vendorData) {
           const [byUid, byLegacyId] = await Promise.all([
             getDocuments('vendors', [{ field: 'uid', operator: '==', value: id }]),
@@ -394,9 +395,9 @@ export default function ClientVendorProfilePage({ params }: { params: { id: stri
         reviews={reviews}
         promotions={promotions}
         similarVendors={similarVendors}
-        homeHref="/espace-client"
-        vendorsIndexHref="/espace-client/prestataires"
-        similarHrefBase="/espace-client/prestataires"
+        homeHref="/espace-couple"
+        vendorsIndexHref="/espace-couple/prestataires"
+        similarHrefBase="/espace-couple/prestataires"
         onSubmitContact={handleContact}
         onContactSimilar={handleContactSimilar}
         contactSubmitDisabled={(form) => !form.message.trim()}

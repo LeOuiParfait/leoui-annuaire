@@ -123,7 +123,7 @@ export default function EspaceClientPage() {
             />
           </div>
           {/* CTA */}
-          <Link href="/espace-client/prestataires"
+          <Link href="/espace-couple/prestataires"
             className="flex items-center gap-1.5 bg-rose-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-charcoal-700 transition-colors whitespace-nowrap shadow-sm">
             <Plus className="w-3.5 h-3.5" /> Prestataires
           </Link>
@@ -143,7 +143,7 @@ export default function EspaceClientPage() {
           <div className="relative flex-1 min-w-0 p-6 flex flex-col">
             <div className="flex items-start justify-between mb-2">
               <h2 className="text-white/70 text-sm font-medium">Votre mariage</h2>
-              <Link href="/espace-client/mariage" className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white text-charcoal-900 text-xs font-medium shadow-sm hover:bg-rose-50 transition-colors">
+              <Link href="/espace-couple/mariage" className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white text-charcoal-900 text-xs font-medium shadow-sm hover:bg-rose-50 transition-colors">
                 Modifier
               </Link>
             </div>
@@ -161,13 +161,13 @@ export default function EspaceClientPage() {
             </div>
 
             <div className="mt-auto pt-5 flex flex-wrap gap-2">
-              <Link href="/espace-client/mariage" className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-500 text-white text-xs font-medium rounded-full hover:bg-rose-400 transition-colors">
+              <Link href="/espace-couple/mariage" className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-500 text-white text-xs font-medium rounded-full hover:bg-rose-400 transition-colors">
                 Gérer <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
-              <Link href="/espace-client/invites" className="inline-flex items-center gap-1.5 px-4 py-2 border border-rose-500/40 text-white text-xs font-medium rounded-full hover:bg-rose-500/10 transition-colors">
+              <Link href="/espace-couple/invites" className="inline-flex items-center gap-1.5 px-4 py-2 border border-rose-500/40 text-white text-xs font-medium rounded-full hover:bg-rose-500/10 transition-colors">
                 Invités <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
-              <Link href="/espace-client/prestataires" className="inline-flex items-center gap-1.5 px-4 py-2 border border-rose-500/40 text-white text-xs font-medium rounded-full hover:bg-rose-500/10 transition-colors">
+              <Link href="/espace-couple/prestataires" className="inline-flex items-center gap-1.5 px-4 py-2 border border-rose-500/40 text-white text-xs font-medium rounded-full hover:bg-rose-500/10 transition-colors">
                 Prestataires <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -235,7 +235,7 @@ export default function EspaceClientPage() {
               <h3 className="font-semibold text-charcoal-900 text-sm">Vos invités</h3>
               <p className="text-xs text-charcoal-500 mt-0.5">Gérez votre liste</p>
             </div>
-            <Link href="/espace-client/invites" className="text-xs text-charcoal-400 hover:text-charcoal-700 flex items-center gap-0.5">
+            <Link href="/espace-couple/invites" className="text-xs text-charcoal-400 hover:text-charcoal-700 flex items-center gap-0.5">
               Voir <ChevronRight className="w-3 h-3" />
             </Link>
           </div>
@@ -243,7 +243,7 @@ export default function EspaceClientPage() {
           <div className="mt-2 mb-1">
             <GaugeChart value={guestStats.confirmed} max={Math.max(guestStats.total, totalGuests, 1)} color="#E11D48" />
           </div>
-          <Link href="/espace-client/invites"
+          <Link href="/espace-couple/invites"
             className="w-full flex items-center justify-center gap-1.5 py-2.5 bg-stone-100 hover:bg-stone-200 text-charcoal-700 text-sm font-medium rounded-xl transition-colors">
             <Plus className="w-3.5 h-3.5" /> Ajouter un invité
           </Link>
@@ -256,7 +256,7 @@ export default function EspaceClientPage() {
               <h3 className="font-semibold text-charcoal-900 text-sm">Votre checklist</h3>
               <p className="text-xs text-charcoal-500 mt-0.5">Préparez chaque détail</p>
             </div>
-            <Link href="/espace-client/checklist" className="text-xs text-charcoal-400 hover:text-charcoal-700 flex items-center gap-0.5">
+            <Link href="/espace-couple/checklist" className="text-xs text-charcoal-400 hover:text-charcoal-700 flex items-center gap-0.5">
               Voir <ChevronRight className="w-3 h-3" />
             </Link>
           </div>
@@ -273,7 +273,7 @@ export default function EspaceClientPage() {
             <span>{taskStats.done} réalisées</span>
             <span>{taskStats.total} au total</span>
           </div>
-          <Link href="/espace-client/checklist"
+          <Link href="/espace-couple/checklist"
             className="w-full flex items-center justify-center gap-1.5 py-2.5 bg-stone-100 hover:bg-stone-200 text-charcoal-700 text-sm font-medium rounded-xl transition-colors">
             <CheckSquare className="w-3.5 h-3.5" /> Voir la checklist
           </Link>
@@ -283,7 +283,7 @@ export default function EspaceClientPage() {
         <div className="bg-white rounded-2xl shadow-sm p-5">
           <div className="flex items-start justify-between mb-4">
             <h3 className="font-semibold text-charcoal-900 text-sm">Mon équipe pro</h3>
-            <Link href="/espace-client/prestataires"
+            <Link href="/espace-couple/prestataires"
               className="flex items-center gap-1 text-xs font-medium text-charcoal-700 bg-stone-100 hover:bg-stone-200 px-2.5 py-1 rounded-lg transition-colors">
               Ajouter <Plus className="w-3 h-3" />
             </Link>
@@ -315,7 +315,7 @@ export default function EspaceClientPage() {
               })}
             </div>
           )}
-          <Link href="/espace-client/prestataires"
+          <Link href="/espace-couple/prestataires"
             className="mt-4 flex items-center justify-center gap-1 text-xs text-charcoal-400 hover:text-charcoal-700 transition-colors">
             Voir tous les prestataires <ArrowRight className="w-3 h-3" />
           </Link>

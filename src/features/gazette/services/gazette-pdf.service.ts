@@ -765,10 +765,10 @@ export class GazettePdfService {
       const origin = typeof window !== 'undefined' ? window.location.origin : 'https://leoui.net';
       const targetUrl =
         gazette.qr_code_target === 'photos'
-          ? `${origin}/espace-client/photos`
+          ? `${origin}/espace-couple/photos`
           : gazette.qr_code_target === 'honeymoon'
-          ? `${origin}/espace-client/cagnotte`
-          : `${origin}/espace-client/livre-d-or`;
+          ? `${origin}/espace-couple/cagnotte`
+          : `${origin}/espace-couple/livre-d-or`;
 
       const targetLabel =
         gazette.qr_code_target === 'photos'

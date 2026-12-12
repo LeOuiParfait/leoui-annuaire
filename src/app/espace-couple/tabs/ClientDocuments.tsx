@@ -33,7 +33,7 @@ export function ClientDocuments({ clientId }: Props) {
         <h3 className="font-display text-heading-sm text-charcoal-900 flex items-center gap-2">
           <FileText className="w-5 h-5 text-rose-500" />Documents
         </h3>
-        <Link href="/espace-client/documents" className="flex items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-700">
+        <Link href="/espace-couple/documents" className="flex items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-700">
           Voir tout<ChevronRight className="w-3 h-3" />
         </Link>
       </div>

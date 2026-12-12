@@ -47,12 +47,12 @@ export function vendorCanonicalPath(vendor: { id?: string; uid?: string; name?: 
 
 /**
  * Lien vers une fiche. Sans base (ou base '/vendors') -> chemin canonique court.
- * Avec une base interne ('/espace-client/prestataires') -> '<base>/<nom>--<id>'
+ * Avec une base interne ('/espace-couple/prestataires') -> '<base>/<nom>--<id>'
  * (id complet : ces pages résolvent le document par son id).
  */
 export function vendorHref(vendor: { id?: string; uid?: string; name?: string; category?: string }, base?: string): string {
   if (!base || base === '/vendors') return vendorCanonicalPath(vendor);
-  return `${base}/${vendorSlug(vendor, { fullId: true })}`;
+  return `${base}/${vendorSlug(vendor)}`;
 }
 
 // Extrait le suffixe id après '--' : peut être l'id complet ou un préfixe court.

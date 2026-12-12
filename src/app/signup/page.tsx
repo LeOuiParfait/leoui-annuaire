@@ -38,7 +38,7 @@ export default function SignupPage() {
   const nextUrl = (() => {
     const n = searchParams?.get('next');
     if (n && n.startsWith('/')) return decodeURIComponent(n);
-    return '/espace-client';
+    return '/espace-couple';
   })();
   const fromMarket = nextUrl.startsWith('/occasions-mariage') || nextUrl.startsWith('/app/market');
   const { user, loading: authLoading, signInWithGoogle } = useAuth();
@@ -422,7 +422,7 @@ export default function SignupPage() {
 
           <p className="text-center text-sm text-charcoal-500 mt-6">
             Déjà un compte ?{' '}
-            <Link href={`/login${nextUrl !== '/espace-client' ? `?next=${encodeURIComponent(nextUrl)}` : ''}`} className="text-rose-600 font-semibold hover:underline">Se connecter</Link>
+            <Link href={`/login${nextUrl !== '/espace-couple' ? `?next=${encodeURIComponent(nextUrl)}` : ''}`} className="text-rose-600 font-semibold hover:underline">Se connecter</Link>
           </p>
 
           {/* Vendor portal CTA */}

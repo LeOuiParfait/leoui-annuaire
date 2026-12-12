@@ -52,7 +52,7 @@ export default function Footer() {
   // Market (sans projet mariage) ne voit aucun lien vers l'espace couple.
   const spaceLinks: { href: string; label: string }[] = user
     ? [
-        ...(hasCoupleSpace ? [{ href: '/espace-client', label: 'Espace couple' }] : []),
+        ...(hasCoupleSpace ? [{ href: '/espace-couple', label: 'Espace couple' }] : []),
         ...(user.role === 'admin' ? [{ href: '/gestion-627394ec', label: 'Administration' }] : []),
         ...(user.role === 'planner' || user.role === 'vendor'
           ? [{ href: '/espace-prestataire', label: 'Espace prestataire' }]

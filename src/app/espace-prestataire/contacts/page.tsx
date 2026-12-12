@@ -181,7 +181,7 @@ export default function ContactsPage() {
             type: 'message',
             title: `Nouveau message de ${user.displayName || 'votre prestataire'}`,
             message: content.slice(0, 100),
-            link: '/espace-client/messages',
+            link: '/espace-couple/messages',
           }))
           .catch(() => {});
         notifyMessageEmail(selected.id, content);

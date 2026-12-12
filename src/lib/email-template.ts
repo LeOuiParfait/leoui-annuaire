@@ -203,7 +203,7 @@ export function renderWelcomeEmail(opts: { name: string }) {
       ]),
     ].join(''),
     ctaLabel: 'Accéder à mon espace',
-    ctaUrl: appUrl('/espace-client'),
+    ctaUrl: appUrl('/espace-couple'),
   });
 }
 
@@ -215,7 +215,7 @@ export function renderClientMessageEmail(opts: { clientName: string; senderName:
     preheader: `${opts.senderName} vous a répondu via LeOui.net`,
     bodyHtml: p(`Bonjour <strong>${esc(opts.clientName)}</strong>,`) + p(`<strong>${esc(opts.senderName)}</strong> vous a envoyé un message&nbsp;:`) + quote(`«&nbsp;${esc(opts.message)}&nbsp;»`),
     ctaLabel: 'Lire et répondre',
-    ctaUrl: appUrl('/espace-client/messages'),
+    ctaUrl: appUrl('/espace-couple/messages'),
     footerNote: 'Vous recevez cet e-mail car vous avez une conversation sur LeOui.net.',
   });
 }
@@ -228,7 +228,7 @@ export function renderReviewReplyEmail(opts: { clientName: string; vendorName: s
     preheader: 'Votre avis a reçu une réponse',
     bodyHtml: p(`Bonjour <strong>${esc(opts.clientName)}</strong>,`) + p(`<strong>${esc(opts.vendorName)}</strong> a répondu à l’avis que vous avez laissé&nbsp;:`) + quote(`«&nbsp;${esc(opts.reply)}&nbsp;»`),
     ctaLabel: 'Voir la réponse',
-    ctaUrl: appUrl('/espace-client/prestataires'),
+    ctaUrl: appUrl('/espace-couple/prestataires'),
   });
 }
 
@@ -243,7 +243,7 @@ export function renderContractEmail(opts: { clientName: string; vendorName: stri
       p(`<strong>${esc(opts.vendorName)}</strong> vous a envoyé ${opts.contractName ? `le contrat <strong>«&nbsp;${esc(opts.contractName)}&nbsp;»</strong>` : 'un contrat'} à consulter et signer.`) +
       `<p style="margin:0;color:${BRAND.muted};font-size:13.5px;">Vous le retrouvez à tout moment dans votre espace, rubrique Documents.</p>`,
     ctaLabel: 'Consulter le contrat',
-    ctaUrl: appUrl('/espace-client/documents'),
+    ctaUrl: appUrl('/espace-couple/documents'),
   });
 }
 
@@ -582,7 +582,7 @@ export function renderSupportReceivedEmail(opts: { name: string; subject: string
       infoTable([['Objet', esc(opts.subject)], ['Type', esc(opts.category)]]) +
       quote(esc(opts.message)),
     ctaLabel: 'Suivre ma demande',
-    ctaUrl: appUrl('/espace-client'),
+    ctaUrl: appUrl('/espace-couple'),
     footerNote: 'Vous recevez cet e-mail car vous avez contacté l’assistance LeOui.net.',
   });
 }
@@ -595,7 +595,7 @@ export function renderSupportReplyEmail(opts: { name: string; subject: string; r
     preheader: `Réponse à « ${opts.subject} »`,
     bodyHtml: p(`Bonjour <strong>${esc(opts.name)}</strong>,`) + infoTable([['Objet', esc(opts.subject)]]) + quote(esc(opts.reply).replace(/\n/g, '<br/>')) + `<p style="margin:0;color:${BRAND.muted};font-size:13.5px;">Poursuivez la conversation depuis l’assistance, en bas à droite de votre espace.</p>`,
     ctaLabel: 'Ouvrir la conversation',
-    ctaUrl: appUrl('/espace-client'),
+    ctaUrl: appUrl('/espace-couple'),
     footerNote: 'Vous recevez cet e-mail car vous avez contacté l’assistance LeOui.net.',
   });
 }

@@ -36,9 +36,9 @@ interface UsePageTourReturn {
  * 
  * ```tsx
  * const routeMapping = {
- *   '/espace-client': 'dashboard',
- *   '/espace-client/planning': 'planning',
- *   '/espace-client/prestataires': 'prestataires',
+ *   '/espace-couple': 'dashboard',
+ *   '/espace-couple/planning': 'planning',
+ *   '/espace-couple/prestataires': 'prestataires',
  * };
  * 
  * const { startCurrentPageTour, hasGuideForCurrentPage } = usePageTour({

@@ -62,7 +62,7 @@ const AuthContext = createContext<AuthContextType>({
 function getRoleDashboard(role?: string) {
   if (role === 'admin') return '/gestion-627394ec';
   if (role === 'planner' || role === 'vendor') return '/espace-prestataire';
-  return '/espace-client';
+  return '/espace-couple';
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

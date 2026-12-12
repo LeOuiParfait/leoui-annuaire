@@ -230,7 +230,7 @@ export default function ContratsPage() {
             type: 'document',
             title: `${typeLabelCap} reçu(e)`,
             message: `${vendorName} vous a envoyé la ${typeLabel} ${c.reference}. À consulter.`,
-            link: '/espace-client/documents',
+            link: '/espace-couple/documents',
           }))
           .catch(() => {});
       }

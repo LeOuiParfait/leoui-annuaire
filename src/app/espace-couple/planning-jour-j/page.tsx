@@ -149,7 +149,7 @@ export default function PlanningJourJPage() {
       <div className="w-full bg-white border border-stone-200 px-6 py-20 text-center">
         <p className="font-serif italic text-charcoal-500 text-2xl">Le planning n’est pas encore disponible</p>
         <p className="text-sm text-charcoal-400 mt-2">Renseignez d’abord votre mariage pour commencer.</p>
-        <Link href="/espace-client/mariage" className="inline-block mt-6 text-[13px] text-charcoal-900 border-b border-charcoal-900 pb-0.5 hover:text-rose-600 hover:border-rose-600">Ouvrir « Mon mariage »</Link>
+        <Link href="/espace-couple/mariage" className="inline-block mt-6 text-[13px] text-charcoal-900 border-b border-charcoal-900 pb-0.5 hover:text-rose-600 hover:border-rose-600">Ouvrir « Mon mariage »</Link>
       </div>
     );
   }
@@ -244,7 +244,7 @@ export default function PlanningJourJPage() {
             {!weddingDate && (
               <p className="text-[13px] text-charcoal-600 mt-3 border-l-2 border-amber-500 pl-3">
                 Date du mariage non renseignée : le planning est calé sur aujourd’hui en attendant.{' '}
-                <Link href="/espace-client/mariage" className="underline underline-offset-2 hover:text-rose-600">La renseigner</Link>
+                <Link href="/espace-couple/mariage" className="underline underline-offset-2 hover:text-rose-600">La renseigner</Link>
               </p>
             )}
 

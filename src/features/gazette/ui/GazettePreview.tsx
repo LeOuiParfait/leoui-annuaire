@@ -200,7 +200,7 @@ export function GazettePreview({
   const qrTarget = gazette.qr_code_target || 'guestbook';
 
   useEffect(() => {
-    const path = qrTarget === 'photos' ? '/espace-client/photos' : qrTarget === 'honeymoon' ? '/espace-client/cagnotte' : '/espace-client/livre-d-or';
+    const path = qrTarget === 'photos' ? '/espace-couple/photos' : qrTarget === 'honeymoon' ? '/espace-couple/cagnotte' : '/espace-couple/livre-d-or';
     QRCode.toDataURL(`${window.location.origin}${path}`, { margin: 0, width: 240, color: { dark: t.ink, light: '#0000' } })
       .then(setQr).catch(() => setQr(''));
   }, [qrTarget, t.ink]);

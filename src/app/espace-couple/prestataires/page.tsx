@@ -187,7 +187,7 @@ export default function PrestatairesPage() {
   const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
   const openProfile = useCallback((v: Vendor) => {
-    router.push(`/espace-client/prestataires/${v.id}`);
+    router.push(`/espace-couple/prestataires/${v.id}`);
   }, [router]);
 
   if (dataLoading || loading) return (
@@ -379,7 +379,7 @@ export default function PrestatairesPage() {
                   subscriptionTier={vendor.subscriptionTier}
                   description={vendor.description}
                   hasPromo={vendor.hasPromo}
-                  hrefBase="/espace-client/prestataires"
+                  hrefBase="/espace-couple/prestataires"
                   variant="horizontal"
                   showFavorite
                   isFavorite={favorites.has(vendor.id)}
@@ -405,7 +405,7 @@ export default function PrestatairesPage() {
                   subscriptionTier={vendor.subscriptionTier}
                   description={vendor.description}
                   hasPromo={vendor.hasPromo}
-                  hrefBase="/espace-client/prestataires"
+                  hrefBase="/espace-couple/prestataires"
                   variant="compact"
                   showFavorite
                   isFavorite={favorites.has(vendor.id)}

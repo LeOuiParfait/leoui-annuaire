@@ -147,7 +147,7 @@ export default function VendorProfileDetailView({
   const nextUrl = useMemo(() => {
     const base = isLoggedIn
       ? (pathname || vendorHref({ id: vendorId, name: vendor.name, category: vendor.category }))
-      : `/espace-client/prestataires/${vendorId}`;
+      : `/espace-couple/prestataires/${vendorId}`;
     const params = new URLSearchParams(searchParams?.toString() || '');
     if (pendingPromoToken) params.set('promoToken', pendingPromoToken);
     const query = params.toString();
@@ -690,24 +690,24 @@ export default function VendorProfileDetailView({
                           <div
                             key={i}
                             className={`relative p-5 ${
-                              pkg.popular ? 'bg-rose-600 text-white' : 'bg-ivory-50 border border-ivory-200'
+                              pkg.popular ? 'bg-white border-2 border-rose-600' : 'bg-ivory-50 border border-ivory-200'
                             }`}
                           >
                             {pkg.popular && (
-                              <div className="absolute -top-3 left-5 px-3 py-1 bg-white text-rose-600 text-xs font-semibold uppercase tracking-wider">
+                              <div className="absolute -top-3 left-5 px-3 py-1 bg-rose-600 text-white text-xs font-semibold uppercase tracking-wider">
                                 Recommandé
                               </div>
                             )}
                             <div className="flex items-start justify-between gap-3 mb-3">
-                              <h4 className={`font-serif text-lg ${pkg.popular ? 'text-white' : 'text-ivory-900'}`}>{pkg.name}</h4>
+                              <h4 className="font-serif text-lg text-ivory-900">{pkg.name}</h4>
                               {pkg.price && (
-                                <p className={`font-serif text-xl whitespace-nowrap ${pkg.popular ? 'text-white' : 'text-ivory-800'}`}>{pkg.price}</p>
+                                <p className={`font-serif text-xl whitespace-nowrap ${pkg.popular ? 'text-rose-600' : 'text-ivory-800'}`}>{pkg.price}</p>
                               )}
                             </div>
-                            <ul className={`space-y-2 pt-3 border-t ${pkg.popular ? 'border-white/20' : 'border-ivory-200'}`}>
+                            <ul className={`space-y-2 pt-3 border-t ${pkg.popular ? 'border-rose-200' : 'border-ivory-200'}`}>
                               {pkg.items?.map((item: string, j: number) => (
-                                <li key={j} className={`flex items-start gap-2 text-sm ${pkg.popular ? 'text-white/80' : 'text-ivory-700'}`}>
-                                  <span className={`w-1 h-1 rounded-full mt-2 flex-shrink-0 ${pkg.popular ? 'bg-white' : 'bg-ivory-600'}`}></span>
+                                <li key={j} className="flex items-start gap-2 text-sm text-ivory-700">
+                                  <span className={`w-1 h-1 rounded-full mt-2 flex-shrink-0 ${pkg.popular ? 'bg-rose-500' : 'bg-ivory-600'}`}></span>
                                   {item}
                                 </li>
                               ))}
@@ -885,7 +885,7 @@ export default function VendorProfileDetailView({
                       </p>
                     </div>
                   ) : (
-                    <div className="relative">
+                    <div className="relative sm:-mx-6">
                       {/* Flèche gauche - visible uniquement si on peut défiler */}
                       {canScrollLeft && (
                         <button
@@ -900,7 +900,7 @@ export default function VendorProfileDetailView({
 
                       <div
                         ref={reviewsScrollRef}
-                        className="flex gap-5 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide"
+                        className="flex gap-5 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide sm:px-6"
                         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                       >
                         {publishedReviews.map((review: any, i: number) => {
@@ -914,8 +914,6 @@ export default function VendorProfileDetailView({
                             .join('')
                             .toUpperCase();
                           const comment: string = review.comment || '';
-                          const words = comment.trim().split(/\s+/);
-                          const title = review.title || (words.length > 6 ? words.slice(0, 5).join(' ') : '');
                           const isLong = comment.length > 180;
                           return (
                             <article
@@ -948,8 +946,8 @@ export default function VendorProfileDetailView({
                                 </div>
                                 <span className="text-sm font-semibold text-charcoal-900">{(review.rating || 5).toFixed(1)}</span>
                               </div>
-                              {title && (
-                                <p className="font-bold text-charcoal-900 text-sm mb-2">{title}</p>
+                              {review.title && (
+                                <p className="font-bold text-charcoal-900 text-sm mb-2">{review.title}</p>
                               )}
                               <p className={`text-sm text-charcoal-600 leading-relaxed flex-1 ${isLong ? 'line-clamp-4' : ''}`}>
                                 {comment}

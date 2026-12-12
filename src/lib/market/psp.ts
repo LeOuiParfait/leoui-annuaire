@@ -1,5 +1,5 @@
 /**
- * Adaptateur PSP LeOui Market — Stripe Connect (DIP boundary).
+ * Adaptateur PSP LeOui Market - Stripe Connect (DIP boundary).
  *
  * Rôle : isoler TOUT appel à Stripe derrière des fonctions métier nommées.
  * Les services (order-service, dispute-service) restent purs DB ; c'est la
@@ -9,14 +9,14 @@
  *   1. createCheckoutSession → l'acheteur paie sur la page hébergée Stripe
  *   2. Webhook checkout.session.completed → order-service.createOrder(psp_ref)
  *   3. Les fonds dorment sur le solde Stripe de la PLATEFORME (= le séquestre
- *      légal — Stripe est le tiers de confiance régulé, pas nous)
+ *      légal - Stripe est le tiers de confiance régulé, pas nous)
  *   4. executeSellerTransfer après confirmReceipt/confirmPickup/arbitrage vendeur
  *   5. refundPayment après arbitrage acheteur
  *
  * Architecture (DIP / testabilité) :
  *   - createPspAdapter(stripeClient) → toutes les fonctions injectables en test
  *   - Les exports nommés (createCheckoutSession, …) utilisent le client Stripe
- *     de production — commodité pour les routes de production.
+ *     de production - commodité pour les routes de production.
  *
  * Sécurité :
  *  - Montants recalculés côté serveur depuis l'annonce, jamais depuis le client
@@ -33,7 +33,7 @@ export type { Stripe };
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
-/** Montants en centimes pour l'API Stripe (integers — jamais de virgule). */
+/** Montants en centimes pour l'API Stripe (integers - jamais de virgule). */
 export const cents = (eur: number) => Math.round(eur * 100);
 
 /** true si le PSP est configuré (mode live/test Stripe), false = mode démo. */
@@ -46,7 +46,7 @@ export interface MarketCheckoutParams {
   buyerEmail: string | null;
   listingId: string;
   listingTitle: string;
-  /** Montant total calculé côté serveur (euros) — jamais depuis le client. */
+  /** Montant total calculé côté serveur (euros) - jamais depuis le client. */
   amountEur: number;
   quantity: number;
   deliveryMode: 'shipping' | 'pickup';
@@ -64,7 +64,7 @@ export function createPspAdapter(s: Stripe) {
   return {
     /**
      * Crée un compte Express pour le vendeur.
-     * (transfers uniquement — la plateforme collecte le paiement)
+     * (transfers uniquement - la plateforme collecte le paiement)
      */
     async createConnectAccount(email: string): Promise<string> {
       const account = await s.accounts.create({
@@ -100,7 +100,7 @@ export function createPspAdapter(s: Stripe) {
     /**
      * Crée une Stripe Checkout Session hébergée.
      * Le metadata porte tout le nécessaire pour recréer la commande au webhook.
-     * (metadata values = strings ≤ 500 chars — l'adresse tient en JSON compact.)
+     * (metadata values = strings ≤ 500 chars - l'adresse tient en JSON compact.)
      */
     async createCheckoutSession(p: MarketCheckoutParams): Promise<string> {
       const session = await s.checkout.sessions.create({

@@ -8,7 +8,7 @@ import { sendMailServer } from '@/lib/mailer';
 const EMAIL_RE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/;
 const HOURLY_LIMIT = { limit: 30, windowMs: 60 * 60 * 1000 };
 
-// POST /api/send-email — réservé aux utilisateurs connectés.
+// POST /api/send-email - réservé aux utilisateurs connectés.
 // Avant : route ouverte à tous (relais d'emails depuis l'adresse du site).
 // Désormais : jeton Firebase obligatoire, 30 envois/heure/utilisateur,
 // destinataire unique et valide, en-têtes protégés, envois journalisés.

@@ -1,5 +1,5 @@
 /**
- * Géométrie pure de la salle — aucune dépendance (ni Firebase, ni React, ni Three).
+ * Géométrie pure de la salle - aucune dépendance (ni Firebase, ni React, ni Three).
  * Unités : le plan 2D et la 3D partagent le même repère. 1 mètre = UNITS_PER_M unités plan.
  * Origine en haut à gauche de la salle, y vers le bas (repère SVG).
  */
@@ -57,7 +57,7 @@ export function roomPolygon(room: RoomConfig): Point[] {
   return roomPolygonMeters(room).map((p) => ({ x: p.x * UNITS_PER_M, y: p.y * UNITS_PER_M }));
 }
 
-/** Surface d'un polygone (formule de Gauss) — mètres² si le polygone est en mètres. */
+/** Surface d'un polygone (formule de Gauss) - mètres² si le polygone est en mètres. */
 export function polygonArea(poly: Point[]): number {
   let s = 0;
   for (let i = 0; i < poly.length; i++) {

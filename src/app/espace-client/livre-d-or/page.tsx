@@ -283,7 +283,7 @@ export default function CoupleGuestbookPage() {
 
   return (
     <div className="space-y-10 max-w-4xl mx-auto pb-16">
-      {/* ── En-tête — même DA que les autres pages ───────────────────── */}
+      {/* ── En-tête - même DA que les autres pages ───────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="label-xs text-rose-600 mb-2 tracking-[0.1em]">Souvenirs</p>
@@ -417,7 +417,7 @@ export default function CoupleGuestbookPage() {
         )}
       </div>
 
-      {/* ── Lecteur continu — barre fine ── */}
+      {/* ── Lecteur continu - barre fine ── */}
       {podcastIndex !== null && currentPodcastTrack && (
         <div className="flex items-center justify-between gap-4 py-3 px-4 bg-charcoal-900 rounded-lg">
           <div className="flex items-center gap-3 min-w-0">
@@ -471,7 +471,7 @@ export default function CoupleGuestbookPage() {
         </div>
       )}
 
-      {/* ── Liste des messages — journal éditorial : date à gauche, parole à droite ── */}
+      {/* ── Liste des messages - journal éditorial : date à gauche, parole à droite ── */}
       {filteredEntries.length === 0 ? (
         <div className="border border-dashed border-stone-300 rounded-2xl py-14 px-6 text-center">
           <p className="font-serif text-charcoal-900 text-xl" style={{ fontWeight: 400 }}>Aucun message pour l’instant</p>

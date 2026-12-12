@@ -195,7 +195,7 @@ export default function AdminArticlesPage() {
         )}
       </div>
 
-      {/* Pagination — 5 articles par page */}
+      {/* Pagination - 5 articles par page */}
       {articles.length > ITEMS_PER_PAGE && (() => {
         const totalPages = Math.ceil(articles.length / ITEMS_PER_PAGE);
         return (

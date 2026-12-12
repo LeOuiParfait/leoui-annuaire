@@ -1,4 +1,4 @@
-// Lien partagé du Planning du jour J (témoins, prestataires) — accès sans compte.
+// Lien partagé du Planning du jour J (témoins, prestataires) - accès sans compte.
 // Fine couche : validation du jeton + quota, puis délégation au service. Admin SDK uniquement.
 
 import { NextRequest, NextResponse } from 'next/server';

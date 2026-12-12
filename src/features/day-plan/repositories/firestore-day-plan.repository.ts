@@ -1,5 +1,5 @@
 /**
- * Implémentation Firestore (SDK client) — utilisée par le couple connecté.
+ * Implémentation Firestore (SDK client) - utilisée par le couple connecté.
  * Les propositions des prestataires sont créées par l'API (Admin SDK) : ici, lecture et décision seulement.
  */
 

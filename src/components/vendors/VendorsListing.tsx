@@ -272,7 +272,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
       <style>{bounceXKeyframes}</style>
       <Header />
 
-      {/* HERO — même dégradé et style calligraphique */}
+      {/* HERO - même dégradé et style calligraphique */}
       <section className="relative overflow-hidden bg-charcoal-900" style={{ minHeight: '380px' }}>
         <div className="absolute inset-0">
           <img

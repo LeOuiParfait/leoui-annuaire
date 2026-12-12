@@ -1,4 +1,4 @@
-// Interfaces (ports) de la messagerie — DIP : le service ne dépend que de ces
+// Interfaces (ports) de la messagerie - DIP : le service ne dépend que de ces
 // contrats ; Firestore, Firebase Auth et l'envoi d'email sont des détails injectés.
 
 import { RateBucket } from './messaging-rules';

@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * Assistant de configuration de la salle — s'ouvre au premier lancement.
+ * Assistant de configuration de la salle - s'ouvre au premier lancement.
  * Layout split : image mariage à gauche, parcours 4 étapes à droite.
- * Génération déléguée au service (SRP) — ce composant ne fait que collecter.
+ * Génération déléguée au service (SRP) - ce composant ne fait que collecter.
  */
 
 import { useState } from 'react';
@@ -25,7 +25,7 @@ const ITEM_CHOICES: { type: RoomItemType; hint: string }[] = [
   { type: 'entrance', hint: 'Entrée principale' },
 ];
 
-/** Aperçu "mini plan de table" — la table entourée de ses chaises. */
+/** Aperçu "mini plan de table" - la table entourée de ses chaises. */
 const ShapePreview = ({ shape }: { shape: TableShape }) => {
   const dots = (pts: [number, number][]) =>
     pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.4" fill="#B4A79C" />);
@@ -183,7 +183,7 @@ export function SetupWizard({
                         </span>
                         <span className={`text-[12px] font-semibold leading-tight ${active ? 'text-charcoal-900' : 'text-charcoal-600'}`}>{ROOM_ITEM_DEFS[type].label}</span>
                         <span className="text-[10px] text-charcoal-400 leading-tight">{hint}</span>
-                        {/* Badge de sélection — bas de tuile */}
+                        {/* Badge de sélection - bas de tuile */}
                         <span className={`absolute bottom-2 left-1/2 -translate-x-1/2 w-[18px] h-[18px] rounded-full flex items-center justify-center transition-colors ${active ? 'bg-rose-600 text-white' : 'border border-stone-300'}`}>
                           {active && <Check className="w-2.5 h-2.5" />}
                         </span>

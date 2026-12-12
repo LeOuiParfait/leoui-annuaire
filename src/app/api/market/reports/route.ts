@@ -12,7 +12,7 @@ const REPORT_REASONS = [
   'autre',
 ] as const;
 
-// POST /api/market/reports — signalement d'annonce (CDC §2.6 modération).
+// POST /api/market/reports - signalement d'annonce (CDC §2.6 modération).
 export async function POST(req: Request) {
   try {
     const decoded = await requireAuth(req);

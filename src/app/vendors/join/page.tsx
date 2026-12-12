@@ -154,7 +154,7 @@ export default function VendorJoinPage() {
     <div className="min-h-screen bg-white">
       <Header />
 
-      {/* HERO — Harmonized Style */}
+      {/* HERO - Harmonized Style */}
       <section className="relative overflow-hidden bg-charcoal-900" style={{ minHeight: '580px' }}>
         <div className="absolute inset-0">
           <img
@@ -233,7 +233,7 @@ export default function VendorJoinPage() {
         </div>
       </section>
 
-      {/* STATS — ligne éditoriale, grands chiffres Bodoni */}
+      {/* STATS - ligne éditoriale, grands chiffres Bodoni */}
       <section className="bg-white border-b border-stone-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-y-10 md:gap-x-0 md:divide-x md:divide-stone-200">
@@ -254,7 +254,7 @@ export default function VendorJoinPage() {
         </div>
       </section>
 
-      {/* BENEFITS — 3 piliers impactants */}
+      {/* BENEFITS - 3 piliers impactants */}
       <section className="py-24 px-4 sm:px-6 bg-white">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
@@ -319,7 +319,7 @@ export default function VendorJoinPage() {
         </div>
       </section>
 
-      {/* HOW IT WORKS — Conversion oriented */}
+      {/* HOW IT WORKS - Conversion oriented */}
       <section id="comment-ca-marche" className="py-20 lg:py-24 px-4 sm:px-6 bg-stone-50">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
@@ -395,7 +395,7 @@ export default function VendorJoinPage() {
       </section>
 
 
-      {/* FAQ — Réassurance */}
+      {/* FAQ - Réassurance */}
       <section className="py-20 lg:py-24 px-4 sm:px-6 bg-white">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-12">
@@ -418,7 +418,7 @@ export default function VendorJoinPage() {
             ))}
           </div>
 
-          {/* Support contact — bandeau visuel */}
+          {/* Support contact - bandeau visuel */}
           <div className="relative overflow-hidden mt-16">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -454,7 +454,7 @@ export default function VendorJoinPage() {
 
 
 
-      {/* REGISTRATION FORM — Conversion maximisée */}
+      {/* REGISTRATION FORM - Conversion maximisée */}
       <section id="register" className="py-14 lg:py-20 px-4 sm:px-6 bg-stone-50 scroll-mt-20">
         <div className="max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-5 gap-10 lg:gap-12 items-start">

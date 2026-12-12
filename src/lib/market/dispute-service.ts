@@ -1,5 +1,5 @@
 /**
- * Litiges LeOui Market — CDC §litiges.
+ * Litiges LeOui Market - CDC §litiges.
  *
  * Architecture SOLID / DIP :
  *  ─ SRP : ce fichier gère uniquement les règles métier des litiges.
@@ -11,7 +11,7 @@
  *
  * Structure :
  *  1. Constantes et labels (DISPUTE_REASON_LABELS, DISPUTE_STATUS_LABELS)
- *  2. Règles pures exportées (canOpenDispute, isDisputeActive…) — sans I/O
+ *  2. Règles pures exportées (canOpenDispute, isDisputeActive…) - sans I/O
  *  3. Factory createDisputeService(db) → retourne les méthodes du service
  *     ├─ Méthodes admin  : listAll, getForAdmin, resolve
  *     └─ Méthodes public : open, get, addMessage, withdraw, listForUser

@@ -1,4 +1,4 @@
-// Persistance des annonces — DIP : les services dépendent de l'interface
+// Persistance des annonces - DIP : les services dépendent de l'interface
 // ListingStore, jamais de Firestore directement. L'implémentation Firestore
 // reçoit l'instance `db` par injection → remplaçable par un fake en tests.
 
@@ -101,7 +101,7 @@ export function createFirestoreListingStore(db: Firestore): ListingStore {
     },
 
     async incrementViews(id) {
-      // Incrément atomique — pas de read-modify-write.
+      // Incrément atomique - pas de read-modify-write.
       const { FieldValue } = await import('firebase-admin/firestore');
       await col().doc(id).update({ views_count: FieldValue.increment(1) });
     },

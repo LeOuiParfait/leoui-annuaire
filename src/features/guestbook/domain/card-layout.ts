@@ -1,5 +1,5 @@
 /**
- * Mise en page de la carte de table — A4 paysage, tri-fold (3 panneaux de 99 mm).
+ * Mise en page de la carte de table - A4 paysage, tri-fold (3 panneaux de 99 mm).
  * Module pur : produit une liste d'opérations de dessin en millimètres, consommée à la fois
  * par le moteur PDF (jsPDF) et par l'aperçu à l'écran → les deux sont identiques.
  *
@@ -55,7 +55,7 @@ export function splitNames(names: string): string[] {
 const estimateLines = (text: string, maxWidth: number, sizePt: number, factor = 0.41) =>
   Math.max(1, Math.ceil((text.length * sizePt * 0.3528 * factor) / maxWidth));
 
-/** Cadre de la photo (mm) — partagé avec le moteur PDF pour recadrer l'image au bon ratio. */
+/** Cadre de la photo (mm) - partagé avec le moteur PDF pour recadrer l'image au bon ratio. */
 export const CARD_PHOTO = { x: 12, y: 14, w: 75, h: 108 } as const;
 
 export function buildCardLayout(d: GuestbookCardDesign): CardOp[] {

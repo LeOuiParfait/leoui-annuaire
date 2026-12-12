@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Paramètres du livre d'or — modal plein écran sur mobile, deux colonnes sur desktop :
+ * Paramètres du livre d'or - modal plein écran sur mobile, deux colonnes sur desktop :
  *   haut / gauche = aperçu en direct (page invité ou carte de table)
  *   bas  / droite = formulaire par onglets (Page invité · Carte de table · Général)
  * Rendu dans un portail (document.body) : le fond sombre couvre toujours toute la fenêtre,
@@ -182,7 +182,7 @@ export function GuestbookSettingsModal({
               </div>
             </>
           )}
-          {/* Fermer — toujours accessible sur mobile (au-dessus de l'aperçu) */}
+          {/* Fermer - toujours accessible sur mobile (au-dessus de l'aperçu) */}
           <button type="button" onClick={onClose} aria-label="Fermer"
             className="md:hidden absolute top-3 right-3 w-9 h-9 rounded-full bg-black/45 backdrop-blur-sm text-white flex items-center justify-center">
             <X className="w-4 h-4" />

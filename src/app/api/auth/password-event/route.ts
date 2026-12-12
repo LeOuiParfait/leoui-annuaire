@@ -11,7 +11,7 @@ const EMAIL_RE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/;
 
 // POST /api/auth/password-event { email }
 // Envoie le mail « votre mot de passe a été modifié » après un reset non authentifié.
-// Limité : 5 / heure / couple IP+email — ne confirme jamais si le compte existe.
+// Limité : 5 / heure / couple IP+email - ne confirme jamais si le compte existe.
 export async function POST(req: NextRequest) {
   try {
     const { email } = (await req.json().catch(() => ({}))) as { email?: unknown };

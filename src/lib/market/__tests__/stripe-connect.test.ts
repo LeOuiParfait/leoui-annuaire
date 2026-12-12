@@ -1,13 +1,13 @@
 /**
- * Tests Stripe Connect — LeOui Market PSP layer
+ * Tests Stripe Connect - LeOui Market PSP layer
  *
  * Couvre :
- *  A. Adaptateur PSP (createPspAdapter) — fonctions isolées via faux client Stripe
+ *  A. Adaptateur PSP (createPspAdapter) - fonctions isolées via faux client Stripe
  *  B. Logique webhook checkout.session.completed (kind=market_order)
  *  C. Logique webhook account.updated
  *  D. settlePayout (libération après confirmReceipt / confirmPickup)
  *  E. settleDispute (refund acheteur / transfer vendeur)
- *  F. Mode démo — isPspEnabled false → aucun appel Stripe
+ *  F. Mode démo - isPspEnabled false → aucun appel Stripe
  *  G. Idempotency keys
  *  H. Calculs de montants (cents)
  *
@@ -75,7 +75,7 @@ function makeFakeStripe(overrides: Record<string, any> = {}) {
   return fakeStripe;
 }
 
-/** Fake Firestore — réutilisé de escrow-full-flow.test.ts */
+/** Fake Firestore - réutilisé de escrow-full-flow.test.ts */
 function makeDb(seed: Record<string, Record<string, any>> = {}) {
   const data: Record<string, Record<string, any>> = JSON.parse(JSON.stringify(seed));
   let n = 0;
@@ -372,7 +372,7 @@ await test('deux appels avec le même payoutId → même idempotencyKey (pas de 
   await psp.executeSellerTransfer({ payoutId: 'po_dup', sellerConnectId: 'acct_s', amountEur: 100, orderId: 'O1' });
   await psp.executeSellerTransfer({ payoutId: 'po_dup', sellerConnectId: 'acct_s', amountEur: 100, orderId: 'O1' });
   const transferCalls = fake._calls.filter((c: any) => c.method === 'transfers.create');
-  // Les deux appels portent la MÊME idempotencyKey — Stripe déduplique côté serveur.
+  // Les deux appels portent la MÊME idempotencyKey - Stripe déduplique côté serveur.
   assert.ok(transferCalls.every((c: any) => c.idempotencyKey === 'payout_po_dup'));
 });
 
@@ -526,9 +526,9 @@ await test('décision seller → skip si vendeur sans compte Connect', async () 
   assert.equal(fake._calls.length, 0, 'Stripe ne doit pas être appelé');
 });
 
-// ── G. Webhook — checkout.session.completed (kind=market_order) ───────────────
+// ── G. Webhook - checkout.session.completed (kind=market_order) ───────────────
 
-console.log('\nG. Webhook — checkout.session.completed');
+console.log('\nG. Webhook - checkout.session.completed');
 
 await test('kind=market_order → crée la commande avec le psp_ref réel du PaymentIntent', async () => {
   const { db, data } = makeDb({
@@ -598,7 +598,7 @@ await test('kind != market_order → commande NON créée (webhook abonnements)'
   const { data } = makeDb({ market_orders: {} });
   // Simule le cas où metadata.kind est absent (webhook abonnement existant)
   const session = { metadata: { uid: 'vendor_123', planId: 'pro' }, payment_intent: 'pi_sub' };
-  // Le handler vérifie kind avant de créer la commande — rien ne se passe
+  // Le handler vérifie kind avant de créer la commande - rien ne se passe
   if (session.metadata && 'kind' in session.metadata) {
     assert.fail('Ce branch ne doit pas être atteint');
   }
@@ -607,7 +607,7 @@ await test('kind != market_order → commande NON créée (webhook abonnements)'
 
 // ── H. account.updated webhook ────────────────────────────────────────────────
 
-console.log('\nH. Webhook — account.updated');
+console.log('\nH. Webhook - account.updated');
 
 await test('account.updated → psp_onboarded synchronisé en base', async () => {
   const { db, data } = makeDb({

@@ -208,7 +208,7 @@ export function RestaurantMenuCard({
             <p className={`${kicker} text-charcoal-400 mt-2`}>{formattedDate}</p>
           )}
 
-          {/* Basculer la vue — onglets textuels */}
+          {/* Basculer la vue - onglets textuels */}
           <div className="mt-6 flex items-center justify-center gap-8">
             {(
               [
@@ -244,7 +244,7 @@ export function RestaurantMenuCard({
 
           return (
             <div className="mt-10 max-w-3xl mx-auto grid lg:grid-cols-[13.5rem_1fr] gap-8 lg:gap-10">
-              {/* Sommaire — numéros Bodoni, service actif en rose */}
+              {/* Sommaire - numéros Bodoni, service actif en rose */}
               <nav
                 aria-label="Services du menu"
                 className="flex lg:flex-col overflow-x-auto scrollbar-none lg:overflow-visible border-b lg:border-b-0 lg:border-r border-stone-200 lg:pr-7 -mx-2 px-2 lg:mx-0 lg:px-0 lg:self-start lg:sticky lg:top-6"

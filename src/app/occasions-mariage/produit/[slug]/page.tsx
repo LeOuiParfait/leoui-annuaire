@@ -452,7 +452,7 @@ export default function ListingDetailPage() {
                     className="w-full mt-3"
                   />
 
-                  {/* Réassurance — uniquement des garanties réellement en place */}
+                  {/* Réassurance - uniquement des garanties réellement en place */}
                   <ul className="mt-4 pt-4 border-t border-charcoal-100 space-y-2.5 text-xs text-charcoal-600">
                     <li className="flex items-start gap-2.5">
                       <ShieldCheck className="w-4 h-4 text-rose-600 flex-shrink-0 mt-px" />
@@ -476,7 +476,7 @@ export default function ListingDetailPage() {
                 </>
               )}
 
-              {/* Vendeur — compact, au contact du CTA */}
+              {/* Vendeur - compact, au contact du CTA */}
               {seller && (
                 <div className="mt-5 pt-4 border-t border-charcoal-100 flex items-center gap-3">
                   <Avatar name={seller.display_name} photoUrl={seller.photo_url} size={40} />

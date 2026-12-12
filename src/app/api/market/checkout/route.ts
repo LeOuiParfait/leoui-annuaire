@@ -5,7 +5,7 @@
  * La commande Firestore n'est créée qu'APRÈS paiement confirmé, dans le
  * webhook checkout.session.completed (kind = 'market_order').
  *
- * Sécurité : le montant est recalculé ici depuis l'annonce en base —
+ * Sécurité : le montant est recalculé ici depuis l'annonce en base -
  * jamais depuis le body client (anti-tampering).
  *
  * Body : { listing_id, quantity, delivery_mode, shipping_address? }

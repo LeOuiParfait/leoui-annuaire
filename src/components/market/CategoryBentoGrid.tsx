@@ -6,7 +6,7 @@ import { MARKET_CATEGORIES } from '@/lib/market/categories';
 import { MarketListing } from '@/lib/market/types';
 import { ArrowUpRight } from 'lucide-react';
 
-// Photos par catégorie — contenu vérifié (images locales public/ + Pexels
+// Photos par catégorie - contenu vérifié (images locales public/ + Pexels
 // dont le contenu est confirmé par l'usage existant sur le site).
 const CATEGORY_IMAGES: Record<string, string> = {
   'decoration': '/mariage%20(2).jpg',           // arche florale de cérémonie
@@ -19,7 +19,7 @@ const CATEGORY_IMAGES: Record<string, string> = {
   'materiel-evenementiel': 'https://images.pexels.com/photos/15865408/pexels-photo-15865408.jpeg?auto=compress&cs=tinysrgb&w=600', // ambiance DJ/musique
 };
 
-// Cartes catégorie — style référence : fond crème, photo en arche,
+// Cartes catégorie - style référence : fond crème, photo en arche,
 // chip flottante avec le compteur réel d'annonces.
 export default function CategoryBentoGrid() {
   const [listings, setListings] = useState<MarketListing[] | null>(null);
@@ -60,7 +60,7 @@ export default function CategoryBentoGrid() {
                   loading="lazy"
                 />
               </div>
-              {/* Chip flottante — compteur réel d'annonces */}
+              {/* Chip flottante - compteur réel d'annonces */}
               <div className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap">
                 <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[0.68rem] font-semibold shadow-lg ${
                   count > 0 ? 'bg-white/95 text-charcoal-900' : 'bg-white/80 text-charcoal-500'

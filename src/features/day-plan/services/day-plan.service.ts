@@ -1,5 +1,5 @@
 /**
- * Service Planning du jour J — cas d'usage du couple.
+ * Service Planning du jour J - cas d'usage du couple.
  * DIP : dépend des interfaces de repository ; l'instanciation concrète se fait dans la page (composition root).
  * Chaque méthode reçoit le planning courant et renvoie le planning à jour après avoir persisté
  * uniquement le chemin modifié (`days.<key>` ou `share`).
@@ -148,7 +148,7 @@ export class DayPlanService {
     return next;
   }
 
-  /** Décale un moment (et la suite si `cascade`) — utilisé pour résoudre une alerte de trajet. */
+  /** Décale un moment (et la suite si `cascade`) - utilisé pour résoudre une alerte de trajet. */
   async shift(plan: DayPlan, key: DayKey, itemId: string, minutes: number, cascade: boolean): Promise<DayPlan> {
     if (!plan.days[key].items.some((i) => i.id === itemId)) throw new NotFoundError('Ce moment n’existe plus.');
     return this.persistDay(plan, key, shiftFrom(plan.days[key].items, itemId, minutes, cascade));

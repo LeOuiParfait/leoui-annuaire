@@ -3,7 +3,7 @@ import { errorResponse, requireAuth } from '@/lib/api-auth';
 import { getMessagingService } from '@/lib/market/server';
 import { ValidationError } from '@/lib/market/errors';
 
-// POST — bloque ou débloque un utilisateur. Corps : { user_id, blocked: boolean }
+// POST - bloque ou débloque un utilisateur. Corps : { user_id, blocked: boolean }
 export async function POST(req: Request) {
   try {
     const decoded = await requireAuth(req);

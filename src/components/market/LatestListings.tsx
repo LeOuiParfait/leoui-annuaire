@@ -7,7 +7,7 @@ import ListingRow from './ListingRow';
 import { MarketListing } from '@/lib/market/types';
 import { Plus } from 'lucide-react';
 
-// Dernières annonces — vraies données, élément central du catalogue (type leboncoin).
+// Dernières annonces - vraies données, élément central du catalogue (type leboncoin).
 export default function LatestListings({ limit = 8 }: { limit?: number }) {
   const [listings, setListings] = useState<MarketListing[]>([]);
   const [loading, setLoading] = useState(true);

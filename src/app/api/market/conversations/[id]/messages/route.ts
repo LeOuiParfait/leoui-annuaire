@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { errorResponse, requireAuth } from '@/lib/api-auth';
 import { getMessagingService } from '@/lib/market/server';
 
-// POST — envoi d'un message. Corps : { body?, attachments?, client_id }
+// POST - envoi d'un message. Corps : { body?, attachments?, client_id }
 export async function POST(req: Request, { params }: { params: { id: string } }) {
   try {
     const decoded = await requireAuth(req);

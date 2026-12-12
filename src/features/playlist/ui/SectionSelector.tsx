@@ -112,7 +112,7 @@ export function SectionSelector({
         </form>
       )}
 
-      {/* Sommaire des moments — ordinaux Bodoni, liseré rose actif */}
+      {/* Sommaire des moments - ordinaux Bodoni, liseré rose actif */}
       <div className="flex md:flex-col overflow-x-auto scrollbar-none pb-1 md:pb-0 -mx-1 px-1 md:mx-0 md:px-0">
         {sections.map((section, idx) => {
           const isActive = section.id === activeSectionId;

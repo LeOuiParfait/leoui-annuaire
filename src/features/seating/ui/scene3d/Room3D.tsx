@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Architecture de la salle 3D — construite à partir du polygone exact (carré, rectangle, L, U, T, ovale).
+ * Architecture de la salle 3D - construite à partir du polygone exact (carré, rectangle, L, U, T, ovale).
  * - Le sol utilise ShapeGeometry → mêmes angles rentrants que sur le plan 2D.
  * - Chaque pan de mur est tourné vers l'intérieur (`FrontSide`) : quand la caméra tourne,
  *   les murs situés entre elle et la salle deviennent invisibles tout seuls (pas besoin de les masquer à la main).
@@ -128,7 +128,7 @@ export function Room3D({ room: rawRoom, decor }: { room?: RoomConfig; decor: Dec
         />
       </mesh>
 
-      {/* Socle sous la dalle — donne de l'épaisseur quand on regarde de biais */}
+      {/* Socle sous la dalle - donne de l'épaisseur quand on regarde de biais */}
       <mesh geometry={floorGeom} position={[0, -0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <meshStandardMaterial color="#bfb8ae" roughness={0.9} side={THREE.DoubleSide} />
       </mesh>

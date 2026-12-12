@@ -2,7 +2,7 @@
 
 /**
  * Autocomplétion d'adresses (Base Adresse Nationale).
- * À la sélection : remplit rue + ville + code postal d'un coup —
+ * À la sélection : remplit rue + ville + code postal d'un coup -
  * le champ Ville se remplit tout seul, sans saisie supplémentaire.
  */
 

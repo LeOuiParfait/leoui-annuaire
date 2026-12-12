@@ -1,6 +1,6 @@
 /**
  * Repository en mémoire pour les tests unitaires du service Plan de table.
- * Implémente SeatingRepository — DIP respecté, aucun accès Firestore.
+ * Implémente SeatingRepository - DIP respecté, aucun accès Firestore.
  */
 
 import type { SeatingPlan, SeatAssignments } from '../domain/types';

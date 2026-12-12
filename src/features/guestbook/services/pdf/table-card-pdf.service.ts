@@ -1,5 +1,5 @@
 /**
- * Carte de table « livre d'or » — PDF A4 paysage tri-fold (photo + QR code).
+ * Carte de table « livre d'or » - PDF A4 paysage tri-fold (photo + QR code).
  * Ne contient aucune mise en page : il exécute les opérations de `buildCardLayout`
  * (identiques à l'aperçu à l'écran) avec les polices embarquées.
  */

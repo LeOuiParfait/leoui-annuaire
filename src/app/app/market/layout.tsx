@@ -77,7 +77,7 @@ export default function MarketSpaceLayout({ children }: { children: React.ReactN
 
       <div className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
         <aside className="lg:sticky lg:top-32 space-y-5">
-          {/* Identité — éditorial pur : caps label + nom serif + avatar discret */}
+          {/* Identité - éditorial pur : caps label + nom serif + avatar discret */}
           <div>
             <p className="text-[10px] uppercase tracking-[0.18em] text-charcoal-400 font-semibold mb-3">
               Espace Market
@@ -93,7 +93,7 @@ export default function MarketSpaceLayout({ children }: { children: React.ReactN
             </div>
           </div>
 
-          {/* CTA — bouton rose franc, angles droits, caps espacé (anti-pilule) */}
+          {/* CTA - bouton rose franc, angles droits, caps espacé (anti-pilule) */}
           <Link
             href="/occasions-mariage/deposer-une-annonce"
             className="group flex items-center justify-center gap-2 w-full py-3 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors"

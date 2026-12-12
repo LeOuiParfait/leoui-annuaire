@@ -1,4 +1,4 @@
-// Types de la messagerie LeOui Market — alignés sur docs/FIRESTORE_SCHEMA.md.
+// Types de la messagerie LeOui Market - alignés sur docs/FIRESTORE_SCHEMA.md.
 // Collections : market_conversations/{id}, sous-collection messages/{id},
 // market_presence/{uid}, market_blocks/{blocker}_{blocked}, market_rate_limits/*.
 

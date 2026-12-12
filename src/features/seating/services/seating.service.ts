@@ -1,5 +1,5 @@
 /**
- * Service Plan de table — cas d'usage métier.
+ * Service Plan de table - cas d'usage métier.
  * DIP : dépend de l'interface SeatingRepository, jamais de Firestore directement.
  */
 
@@ -125,7 +125,7 @@ export function createSeatingService(repo: SeatingRepository) {
 
     /**
      * Assigne un invité à une chaise.
-     * Invariant : un invité n'occupe qu'une seule chaise — on purge ses anciennes places.
+     * Invariant : un invité n'occupe qu'une seule chaise - on purge ses anciennes places.
      */
     async assign(plan: SeatingPlan, tableId: string, seatIndex: number, guestId: string | null): Promise<SeatAssignments> {
       const assignments = { ...plan.assignments };
@@ -246,7 +246,7 @@ export function createSeatingService(repo: SeatingRepository) {
       return tables;
     },
 
-    /** Rotation d'un élément — `deg` = angle absolu (poignée) ou delta si `delta: true`. */
+    /** Rotation d'un élément - `deg` = angle absolu (poignée) ou delta si `delta: true`. */
     async rotateElement(plan: SeatingPlan, id: string, deg: number, delta = false): Promise<SeatingPlan> {
       const norm = (r: number) => Math.round(((r % 360) + 360) % 360);
       const target = (r: number) => norm(delta ? r + deg : deg);
@@ -332,7 +332,7 @@ export function createSeatingService(repo: SeatingRepository) {
         return -1;
       };
 
-      // Passe 0 — invités avec une table nommée dans la page Invités ("Table 1", "Famille"…)
+      // Passe 0 - invités avec une table nommée dans la page Invités ("Table 1", "Famille"…)
       // → on les place à la table dont le label correspond (insensible à la casse).
       const labelOf = (l: string) => l.trim().toLowerCase();
       for (const g of [...unseated]) {

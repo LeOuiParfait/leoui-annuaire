@@ -1,4 +1,4 @@
-// Validation des entrées LeOui Market — SRP : les routes API ne valident pas,
+// Validation des entrées LeOui Market - SRP : les routes API ne valident pas,
 // elles délèguent ici. Lève ValidationError (code 400) avec le détail par champ.
 
 import {

@@ -5,7 +5,7 @@ import { getListingService } from '@/lib/market/server';
 import { validateListingPatch } from '@/lib/market/validation';
 import { loadPublicSeller } from '@/lib/market/seller-public';
 
-// GET /api/market/listings/[id] — détail public (id ou slug, +1 vue).
+// GET /api/market/listings/[id] - détail public (id ou slug, +1 vue).
 // Inclut le sous-ensemble public du profil vendeur (CDC §2.6).
 export async function GET(req: Request, { params }: { params: { id: string } }) {
   try {
@@ -19,7 +19,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
   }
 }
 
-// PATCH /api/market/listings/[id] — modification propriétaire.
+// PATCH /api/market/listings/[id] - modification propriétaire.
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
   try {
     const decoded = await requireAuth(req);
@@ -31,7 +31,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 }
 
-// DELETE /api/market/listings/[id] — suppression (soft-delete 'removed').
+// DELETE /api/market/listings/[id] - suppression (soft-delete 'removed').
 export async function DELETE(req: Request, { params }: { params: { id: string } }) {
   try {
     const decoded = await requireAuth(req);

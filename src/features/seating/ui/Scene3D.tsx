@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Vue 3D interactive de la salle — React Three Fiber.
+ * Vue 3D interactive de la salle - React Three Fiber.
  * - Échelle métrique réelle : 1 unité Three = 1 mètre = UNITS_PER_M unités du plan 2D.
  * - La salle suit la forme et les dimensions choisies ; les murs côté caméra disparaissent tout seuls.
  * - Sélection, déplacement au sol (bloquant l'orbite), clic droit / appui long / barre d'actions

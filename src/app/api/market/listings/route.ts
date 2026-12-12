@@ -5,7 +5,7 @@ import { getListingService } from '@/lib/market/server';
 import { parsePublicFilters, validateListingInput } from '@/lib/market/validation';
 import { ForbiddenError } from '@/lib/market/errors';
 
-// GET /api/market/listings — catalogue public (visiteur non connecté).
+// GET /api/market/listings - catalogue public (visiteur non connecté).
 // ?mine=1 avec auth → annonces du vendeur connecté.
 export async function GET(req: Request) {
   try {
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
   }
 }
 
-// POST /api/market/listings — création d'annonce.
+// POST /api/market/listings - création d'annonce.
 // RM-004 : profil vendeur complété obligatoire avant la 1re annonce.
 export async function POST(req: Request) {
   try {

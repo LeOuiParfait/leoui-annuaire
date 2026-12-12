@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { errorResponse, requireAuth } from '@/lib/api-auth';
 import { getMessagingService } from '@/lib/market/server';
 
-// POST /api/market/conversations — premier contact depuis une annonce ou un profil vendeur.
+// POST /api/market/conversations - premier contact depuis une annonce ou un profil vendeur.
 // Corps : { listing_id | seller_id, body?, attachments?, client_id }
 export async function POST(req: Request) {
   try {

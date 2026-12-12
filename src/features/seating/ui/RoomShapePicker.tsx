@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Choix de la forme + dimensions de la salle — composant de saisie pur
+ * Choix de la forme + dimensions de la salle - composant de saisie pur
  * (aucune persistance : l'appelant décide quand sauvegarder). Réutilisé dans
  * l'assistant et dans le panneau « Salle » du plan.
  */

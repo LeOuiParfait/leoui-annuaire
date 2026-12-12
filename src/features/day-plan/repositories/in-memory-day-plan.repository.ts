@@ -1,4 +1,4 @@
-/** Implémentations en mémoire — tests unitaires des services (même contrat que Firestore). */
+/** Implémentations en mémoire - tests unitaires des services (même contrat que Firestore). */
 
 import type { DayBlock, DayKey, DayPlan, DayPlanShare, VendorRequest, VendorRequestStatus } from '../domain/types';
 import type { DayPlanRepository, VendorRequestRepository } from './day-plan.repository.interface';

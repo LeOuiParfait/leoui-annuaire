@@ -64,7 +64,7 @@ export default function AdminPrestatairesPage() {
    * Bascule le statut actif/inactif d'un prestataire.
    * Utilise la route PATCH /api/admin/vendors/[id] (Admin SDK) au lieu de
    * l'ancien workaround vendors-seed qui recréait un compte Firebase Auth
-   * complet pour chaque toggle — ce qui était incorrect.
+   * complet pour chaque toggle - ce qui était incorrect.
    * L'email de notification au prestataire est envoyé de façon non-bloquante.
    */
   const toggleStatus = async (vendor: Vendor) => {
@@ -74,7 +74,7 @@ export default function AdminPrestatairesPage() {
       if (!token) { toast.error('Session expirée'); return; }
       const newStatus = vendor.status === 'active' ? 'inactive' : 'active';
 
-      // Route dédiée — ne recrée pas de compte Firebase Auth
+      // Route dédiée - ne recrée pas de compte Firebase Auth
       const res = await fetch(`/api/admin/vendors/${vendor.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

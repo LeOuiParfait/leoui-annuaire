@@ -4,7 +4,7 @@ import { getMessagingService } from '@/lib/market/server';
 
 type Ctx = { params: { id: string; messageId: string } };
 
-// PATCH — modification du texte (auteur, 10 min). Corps : { body }
+// PATCH - modification du texte (auteur, 10 min). Corps : { body }
 export async function PATCH(req: Request, { params }: Ctx) {
   try {
     const decoded = await requireAuth(req);
@@ -16,7 +16,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   }
 }
 
-// DELETE — suppression (auteur, 10 min) : le contenu est effacé.
+// DELETE - suppression (auteur, 10 min) : le contenu est effacé.
 export async function DELETE(req: Request, { params }: Ctx) {
   try {
     const decoded = await requireAuth(req);

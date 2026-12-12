@@ -77,7 +77,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex bg-white">
 
-      {/* LEFT — editorial photo panel */}
+      {/* LEFT - editorial photo panel */}
       <div className="hidden lg:block lg:w-[48%] relative overflow-hidden flex-shrink-0">
         <img
           src="https://images.pexels.com/photos/32795181/pexels-photo-32795181.jpeg"
@@ -122,7 +122,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* RIGHT — form panel */}
+      {/* RIGHT - form panel */}
       <div className="flex-1 flex flex-col lg:justify-center px-6 sm:px-10 lg:px-14 py-10 bg-white overflow-y-auto">
         {/* Mobile photo banner */}
         <div className="lg:hidden relative -mx-6 sm:-mx-10 -mt-10 mb-8 h-44 overflow-hidden">

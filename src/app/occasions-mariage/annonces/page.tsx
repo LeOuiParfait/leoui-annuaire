@@ -172,7 +172,7 @@ function CatalogueContent() {
     <div className="min-h-screen bg-white">
       <Header />
 
-      {/* Hero — vraie pleine largeur, format compact identique à la page market */}
+      {/* Hero - vraie pleine largeur, format compact identique à la page market */}
       <section className="relative overflow-hidden bg-charcoal-900">
           <img
             src="/mariage%20(4).jpg"
@@ -270,7 +270,7 @@ function CatalogueContent() {
               </div>
             )}
 
-            {/* Pagination — segmented control éditorial */}
+            {/* Pagination - segmented control éditorial */}
             {!loading && listings.length > 0 && (offset > 0 || listings.length === PER_PAGE) && (
               <div className="flex items-center justify-center mt-12">
                 <nav

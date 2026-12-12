@@ -1,4 +1,4 @@
-// Tests E2E du flux Escrow LeOui Market — couvre les 5 scénarios testés manuellement :
+// Tests E2E du flux Escrow LeOui Market - couvre les 5 scénarios testés manuellement :
 //   1. Achat → order.status = 'paid' + fonds bloqués (payout_pending)
 //   2. Vendeur : saisie du suivi colis → 'shipped' + tracking visible
 //   3. Vendeur : code remise en main propre → 'completed' + payout
@@ -13,7 +13,7 @@ import { createDisputeService } from '../dispute-service';
 import { ConflictError, ForbiddenError, ValidationError } from '../errors';
 
 // ── Fake Firestore : collections, where(==), limit, transactions ─────────────
-// Les docs retournés par les queries portent un `ref` avec update/set —
+// Les docs retournés par les queries portent un `ref` avec update/set -
 // indispensable car les services écrivent via paymentDoc.ref / orderRef.
 function makeDb(seed: Record<string, Record<string, any>>) {
   const data: Record<string, Record<string, any>> = JSON.parse(JSON.stringify(seed));
@@ -97,7 +97,7 @@ async function main() {
   const disputes = (db: any) => createDisputeService(db);
 
   // ════════════════════════════════════════════════════════════════════════
-  // SCÉNARIO 1 — Achat : commande payée + fonds bloqués sous séquestre
+  // SCÉNARIO 1 - Achat : commande payée + fonds bloqués sous séquestre
   // ════════════════════════════════════════════════════════════════════════
   {
     const { db, data } = makeDb(seedListing());
@@ -131,7 +131,7 @@ async function main() {
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // SCÉNARIO 2 — Vendeur : saisie du suivi colis → affiché côté acheteur
+  // SCÉNARIO 2 - Vendeur : saisie du suivi colis → affiché côté acheteur
   // ════════════════════════════════════════════════════════════════════════
   {
     const { db } = makeDb(seedListing());
@@ -164,7 +164,7 @@ async function main() {
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // SCÉNARIO 3 — Remise en main propre : code vendeur → completed + payout
+  // SCÉNARIO 3 - Remise en main propre : code vendeur → completed + payout
   // ════════════════════════════════════════════════════════════════════════
   {
     const { db } = makeDb(seedListing());
@@ -197,7 +197,7 @@ async function main() {
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // SCÉNARIO 4 — Acheteur : « J'ai reçu le colis » → libération des fonds
+  // SCÉNARIO 4 - Acheteur : « J'ai reçu le colis » → libération des fonds
   // ════════════════════════════════════════════════════════════════════════
   {
     const { db } = makeDb(seedListing());
@@ -237,7 +237,7 @@ async function main() {
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // SCÉNARIO 5 — Litige → arbitrage admin (acheteur = refund / vendeur = payout)
+  // SCÉNARIO 5 - Litige → arbitrage admin (acheteur = refund / vendeur = payout)
   // ════════════════════════════════════════════════════════════════════════
   {
     const { db, data } = makeDb(seedListing());

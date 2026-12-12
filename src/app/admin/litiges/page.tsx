@@ -1,11 +1,11 @@
 'use client';
 
 /**
- * Page d'arbitrage des litiges LeOui Market — /admin/litiges
+ * Page d'arbitrage des litiges LeOui Market - /admin/litiges
  *
  * Architecture (SOLID / DIP) :
  *  - Cette page est uniquement un composant de présentation (SRP).
- *    Elle ne contient aucune logique métier — tout est délégué aux API routes.
+ *    Elle ne contient aucune logique métier - tout est délégué aux API routes.
  *  - Les données viennent de /api/admin/market/disputes (GET) et
  *    /api/admin/market/disputes/[id] (PATCH resolve).
  *  - L'API route vérifie le claim Firebase `role === 'admin'` via requireAuth().
@@ -22,7 +22,7 @@
  *     → Met à jour order, payment, payout de façon atomique
  *
  * Pas d'accès direct Firestore depuis le client pour les collections market_*
- * (interdit par les règles Firestore — tout passe par Admin SDK côté serveur).
+ * (interdit par les règles Firestore - tout passe par Admin SDK côté serveur).
  */
 
 import ChampagneSpinner from '@/components/loaders/ChampagneSpinner';
@@ -46,7 +46,7 @@ const STATUS_TONES: Record<string, 'rose' | 'amber' | 'green' | 'red' | 'grey'> 
   closed: 'grey',          // clôturé (retiré par l'acheteur)
 };
 
-// Statuts considérés comme "actifs" — litige pas encore tranché.
+// Statuts considérés comme "actifs" - litige pas encore tranché.
 const ACTIVE_STATUSES = ['open', 'awaiting_seller', 'under_review'] as const;
 
 // ── Composant auxiliaire : rendu d'un message dans le fil ─────────────────────
@@ -101,7 +101,7 @@ export default function AdminLitigesPage() {
   const [resolving, setResolving] = useState(false);
   // Message d'erreur de chargement
   const [error, setError]         = useState<string | null>(null);
-  // Pagination — 5 litiges par page
+  // Pagination - 5 litiges par page
   const [page, setPage]           = useState(1);
 
   // ── Chargement des litiges ──────────────────────────────────────────────────
@@ -117,7 +117,7 @@ export default function AdminLitigesPage() {
     setLoading(true);
     setError(null);
     try {
-      // Récupération du token Firebase ID — nécessaire pour l'API admin.
+      // Récupération du token Firebase ID - nécessaire pour l'API admin.
       // Si null : layout aurait dû redirecter, mais on gère le cas défensif.
       const token = await auth.currentUser?.getIdToken();
       if (!token) {
@@ -168,7 +168,7 @@ export default function AdminLitigesPage() {
    * Contraintes :
    *  - Note de résolution obligatoire (≥ 10 caractères).
    *  - Idempotence assurée côté service : un litige déjà tranché lève
-   *    ConflictError (code 409) — on affiche l'erreur à l'admin.
+   *    ConflictError (code 409) - on affiche l'erreur à l'admin.
    *  - Après résolution : ferme le modal, vide la note, recharge la liste.
    *
    * @param decision 'buyer' → remboursement acheteur | 'seller' → libération vendeur
@@ -209,7 +209,7 @@ export default function AdminLitigesPage() {
         throw new Error(data.error || `Erreur HTTP ${res.status}`);
       }
 
-      // Succès — message adapté à la décision
+      // Succès - message adapté à la décision
       const successMsg =
         decision === 'buyer'
           ? 'Décision actée, remboursement de l\'acheteur initié.'
@@ -296,7 +296,7 @@ export default function AdminLitigesPage() {
           </p>
         </div>
       ) : (
-        // Liste des litiges — 5 par page
+        // Liste des litiges - 5 par page
         <div className="space-y-2">
           {disputes.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE).map((d) => (
             <button
@@ -343,7 +343,7 @@ export default function AdminLitigesPage() {
         </div>
       )}
 
-      {/* ── Pagination — 5 litiges par page ── */}
+      {/* ── Pagination - 5 litiges par page ── */}
       {disputes.length > ITEMS_PER_PAGE && (() => {
         const totalPages = Math.ceil(disputes.length / ITEMS_PER_PAGE);
         return (

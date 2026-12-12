@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Lien partagé du Planning du jour J — témoins (lecture seule) et prestataires (lecture + proposition d'horaire).
+ * Lien partagé du Planning du jour J - témoins (lecture seule) et prestataires (lecture + proposition d'horaire).
  * Aucun compte requis : toutes les données passent par l'API, qui valide le jeton.
  */
 

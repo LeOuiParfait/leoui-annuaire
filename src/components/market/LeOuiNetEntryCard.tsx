@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Rangée « Déjà un compte LeOui.net ? » — compacte, entièrement cliquable.
+ * Rangée « Déjà un compte LeOui.net ? » - compacte, entièrement cliquable.
  * Utilisée sur /occasions-mariage/connexion et /occasions-mariage/inscription :
  * ouvre le modal de connexion LeOui.net sans quitter la page.
  */

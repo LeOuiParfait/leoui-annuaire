@@ -8,7 +8,7 @@ import { uploadFile } from '@/lib/storage';
 import { Upload, Camera, X, ZoomIn, ChevronLeft, ChevronRight, Trash2, Move } from 'lucide-react';
 import { toast } from 'sonner';
 
-/* Album definitions — staticCover is always used as album cover */
+/* Album definitions - staticCover is always used as album cover */
 const ALBUMS = [
   { id: 'inspiration-deco',       label: 'Inspiration Déco & Fleurs',        desc: 'Tables, arches, luminaires, ambiance',      staticCover: 'https://images.pexels.com/photos/37058553/pexels-photo-37058553.jpeg?auto=compress&cs=tinysrgb&w=600' },
   { id: 'inspiration-robe',       label: 'Inspiration Robe & Tenues',        desc: 'Robes, costumes, accessoires',              staticCover: 'https://images.pexels.com/photos/27307456/pexels-photo-27307456.png?auto=compress&cs=tinysrgb&w=600' },

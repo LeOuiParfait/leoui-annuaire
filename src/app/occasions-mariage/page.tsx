@@ -53,7 +53,7 @@ export default function MarketHomePage() {
 
       <main className="px-2 sm:px-3 pb-3 space-y-3">
 
-        {/* ── HERO — vraie pleine largeur, bord à bord ─── */}
+        {/* ── HERO - vraie pleine largeur, bord à bord ─── */}
         <section className="-mx-2 sm:-mx-3">
           <div className="relative overflow-hidden bg-charcoal-900">
             <img
@@ -114,7 +114,7 @@ export default function MarketHomePage() {
           </Link>
         </section>
 
-        {/* ── COMMENT ÇA MARCHE — rangées zigzag ─────────────────── */}
+        {/* ── COMMENT ÇA MARCHE - rangées zigzag ─────────────────── */}
         <section className="space-y-3">
           <HowItWorksRow
             eyebrow="Pour les acheteurs"
@@ -152,7 +152,7 @@ export default function MarketHomePage() {
           <CategoryBentoGrid />
         </section>
 
-        {/* ── CTA VENDEUR — carte pleine couleur type référence ──── */}
+        {/* ── CTA VENDEUR - carte pleine couleur type référence ──── */}
         <section className="relative rounded-[28px] bg-rose-600 overflow-hidden p-10 sm:p-16 text-center">
           <p
             aria-hidden

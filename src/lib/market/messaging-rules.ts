@@ -1,4 +1,4 @@
-// Règles pures de la messagerie — aucune dépendance (ni Firestore, ni horloge
+// Règles pures de la messagerie - aucune dépendance (ni Firestore, ni horloge
 // implicite) : tout est testable en passant l'heure en paramètre.
 
 export const MESSAGE_MAX_LENGTH = 2000;

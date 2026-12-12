@@ -4,7 +4,7 @@ import { errorResponse } from '@/lib/api-auth';
 import { NotFoundError } from '@/lib/market/errors';
 import { loadPublicSeller } from '@/lib/market/seller-public';
 
-// GET /api/market/sellers/[id] — profil vendeur public (visiteurs non connectés inclus).
+// GET /api/market/sellers/[id] - profil vendeur public (visiteurs non connectés inclus).
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   try {
     const seller = await loadPublicSeller(adminDb, adminAuth, params.id);

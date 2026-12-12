@@ -8,9 +8,9 @@ import { SITE_URL } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-// POST /api/auth/verify-email-request — utilisateur connecté uniquement.
+// POST /api/auth/verify-email-request - utilisateur connecté uniquement.
 // Envoie NOTRE e-mail de vérification (template + SMTP) avec un lien direct
-// vers /reset-password?mode=verifyEmail — jamais la page firebaseapp.com.
+// vers /reset-password?mode=verifyEmail - jamais la page firebaseapp.com.
 export async function POST(req: NextRequest) {
   try {
     const decoded = await requireAuth(req);

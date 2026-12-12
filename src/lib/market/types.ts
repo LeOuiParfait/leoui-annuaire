@@ -1,4 +1,4 @@
-// Types métier LeOui Market — alignés sur docs/FIRESTORE_SCHEMA.md
+// Types métier LeOui Market - alignés sur docs/FIRESTORE_SCHEMA.md
 // Statuts commande / paiement / reversement volontairement séparés (CDC §14).
 
 export type ListingCondition = 'neuf' | 'comme_neuf' | 'bon_etat' | 'usage';

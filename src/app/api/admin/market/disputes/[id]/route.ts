@@ -9,7 +9,7 @@
  *  - DIP : dépend de DisputeService via getDisputeService() (composition root).
  *    La route n'importe pas Firestore directement.
  *  - OCP : pour ajouter une action (ex: 'add_note'), on étend le PATCH sans
- *    modifier la logique existante — le service gère chaque action.
+ *    modifier la logique existante - le service gère chaque action.
  *
  * Sécurité :
  *  - requireAdmin() factorisé ici : requiert token Firebase + claim role=admin.
@@ -40,7 +40,7 @@ import { executeSellerTransfer, refundPayment, isPspEnabled } from '@/lib/market
 
 /**
  * Exécute le mouvement d'argent réel après arbitrage (séquestre).
- *  'buyer'  → refund du PaymentIntent (psp_ref réel uniquement — les
+ *  'buyer'  → refund du PaymentIntent (psp_ref réel uniquement - les
  *             paiements pi_test_* de la démo sont ignorés silencieusement)
  *  'seller' → transfer vers le compte Connect du vendeur + payout 'paid'
  * Toute erreur Stripe est loguée sans faire échouer la décision d'arbitrage.
@@ -125,7 +125,7 @@ export async function PATCH(
     // Authentification + rôle admin
     const decoded = await requireAdmin(req);
 
-    // Parsing du corps — seule l'action 'resolve' est reconnue pour l'instant
+    // Parsing du corps - seule l'action 'resolve' est reconnue pour l'instant
     const body = await req.json() as { action?: string; decision?: string; note?: string };
 
     if (body.action !== 'resolve') {

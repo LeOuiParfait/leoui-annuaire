@@ -108,7 +108,7 @@ function dishLine(
 ): number {
   const nameX = x + 14;
 
-  // Grand ordinal Bodoni, rose très clair — signature visuelle de la carte
+  // Grand ordinal Bodoni, rose très clair - signature visuelle de la carte
   doc.setFont('Numeral', 'normal');
   doc.setFontSize(16);
   setText(doc, '#E9B9C8');
@@ -212,7 +212,7 @@ async function drawCover(
 
 export class MenuPdfService {
   /**
-   * Carte du menu imprimable, façon menu gastronomique de magazine —
+   * Carte du menu imprimable, façon menu gastronomique de magazine -
    * destinée aux tables, sans données de régimes ou d'allergies.
    */
   static async generateMenuCard(options: MenuCardPdfOptions): Promise<void> {

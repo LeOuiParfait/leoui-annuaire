@@ -64,7 +64,7 @@
     text-wrap: balance;
   }
 
-  /* Refined glass — warmer, less frosted */
+  /* Refined glass - warmer, less frosted */
   .glass-effect {
     background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(12px);
@@ -90,7 +90,7 @@
       rgba(20,14,10,0) 100%);
   }
 
-  /* Gradient backgrounds — flat, not gradient */
+  /* Gradient backgrounds - flat, not gradient */
   .gradient-champagne   { background-color: #FDF6F8; }
   .bg-gradient-champagne{ background-color: #FDF6F8; }
   .gradient-rose        { background-color: #FFF1F2; }
@@ -150,7 +150,7 @@
 @layer components {
 
   /* ──────────────────────────────
-     BUTTONS — architectural, minimal
+     BUTTONS - architectural, minimal
   ────────────────────────────── */
 
   .btn-primary {
@@ -194,7 +194,7 @@
   }
 
   /* ──────────────────────────────
-     INPUTS — refined, minimal
+     INPUTS - refined, minimal
   ────────────────────────────── */
 
   .input-field {
@@ -207,7 +207,7 @@
     border-radius: 0;
   }
 
-  /* Underline-only input — most editorial */
+  /* Underline-only input - most editorial */
   .input-underline {
     @apply w-full px-0 py-3
            bg-transparent border-0 border-b border-charcoal-200
@@ -311,7 +311,7 @@
   padding: 0.06em 0.09em 0 0;
 }
 
-/* ─── Toasts LeOui (sonner) — flash messages colorés ─── */
+/* ─── Toasts LeOui (sonner) - flash messages colorés ─── */
 [data-sonner-toast] {
   border: none !important;
   border-radius: 16px !important;

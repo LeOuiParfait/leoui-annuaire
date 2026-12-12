@@ -7,7 +7,7 @@ import {
   Search, ShieldCheck, PackageCheck, Tag, Truck, HandCoins,
 } from 'lucide-react';
 
-// Icônes résolues côté client — les props RSC ne peuvent pas passer
+// Icônes résolues côté client - les props RSC ne peuvent pas passer
 // de fonctions/composants, on passe donc des clés string.
 const STEP_ICONS: Record<string, LucideIcon> = {
   search: Search,
@@ -35,7 +35,7 @@ interface HowItWorksRowProps {
   imageSide?: 'left' | 'right';
 }
 
-// Rangée « Comment ça marche » — layout référence : texte + accordéon d'étapes
+// Rangée « Comment ça marche » - layout référence : texte + accordéon d'étapes
 // d'un côté, grande photo de l'autre. Alterner imageSide à chaque rangée.
 export default function HowItWorksRow({
   eyebrow,
@@ -110,7 +110,7 @@ export default function HowItWorksRow({
         </div>
       </div>
 
-      {/* Photo — en premier sur mobile */}
+      {/* Photo - en premier sur mobile */}
       <div className={`relative min-h-[260px] lg:min-h-full order-1 ${imageSide === 'left' ? 'lg:order-1' : 'lg:order-2'}`}>
         <img src={image} alt={imageAlt} className="absolute inset-0 w-full h-full object-cover" />
       </div>

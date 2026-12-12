@@ -6,7 +6,7 @@
  * Architecture (SOLID / DIP) :
  *  - Cette route est une couche "transport" mince (SRP) :
  *    elle authentifie, vérifie le rôle, délègue au service, mappe les erreurs.
- *  - Aucune logique métier ici — tout est dans dispute-service.ts (DIP).
+ *  - Aucune logique métier ici - tout est dans dispute-service.ts (DIP).
  *  - Le service est instancié via getDisputeService() (composition root
  *    server.ts), qui injecte adminDb sans que la route en sache quoi que ce soit.
  *
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
     // 1. Vérifier l'authentification Firebase (token Bearer)
     const decoded = await requireAuth(req);
 
-    // 2. Vérifier le claim admin — ForbiddenError (403) si rôle incorrect
+    // 2. Vérifier le claim admin - ForbiddenError (403) si rôle incorrect
     if (decoded.role !== 'admin') {
       throw new ForbiddenError('Accès réservé à l\'équipe LeOui.net');
     }
@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
     const status = new URL(req.url).searchParams.get('status') || undefined;
 
     // 4. Délégation au service (DIP : la route ne sait pas comment les données
-    //    sont stockées — c'est la responsabilité du store/service)
+    //    sont stockées - c'est la responsabilité du store/service)
     const disputes = await getDisputeService().listAll(status);
 
     return NextResponse.json({ ok: true, disputes });

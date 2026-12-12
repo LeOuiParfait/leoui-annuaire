@@ -4,7 +4,7 @@ import { getOrderService } from '@/lib/market/server';
 import { CreateOrderInput } from '@/lib/market/order-types';
 import { ValidationError } from '@/lib/market/errors';
 
-// POST /api/market/orders — Création d'une commande avec séquestre
+// POST /api/market/orders - Création d'une commande avec séquestre
 export async function POST(req: Request) {
   try {
     const decoded = await requireAuth(req);
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   }
 }
 
-// GET /api/market/orders — Lister ses commandes (acheteur ou vendeur via ?as=seller)
+// GET /api/market/orders - Lister ses commandes (acheteur ou vendeur via ?as=seller)
 export async function GET(req: Request) {
   try {
     const decoded = await requireAuth(req);

@@ -1,5 +1,5 @@
 /**
- * Planning du jour J — entités du domaine (aucun import Firebase).
+ * Planning du jour J - entités du domaine (aucun import Firebase).
  * Source de vérité : docs/FIRESTORE_SCHEMA.md §3 (`day_plans/{event_id}`).
  */
 

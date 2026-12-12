@@ -1,5 +1,5 @@
 /**
- * Domaine Plan de table — types purs, aucune dépendance Firestore.
+ * Domaine Plan de table - types purs, aucune dépendance Firestore.
  * Schéma : docs/FIRESTORE_SCHEMA.md §2 `seating_plans/{event_id}`.
  */
 
@@ -17,7 +17,7 @@ export interface SeatingTable {
   rotation: number;    // degrés
   seats: number;       // nb de chaises
   color?: string;
-  /** Type par index de chaise — absent = 'standard'. */
+  /** Type par index de chaise - absent = 'standard'. */
   seat_types?: Record<number, SeatType>;
 }
 
@@ -66,7 +66,7 @@ export type ChairStyle = 'napoleon' | 'chiavari_bois' | 'chiavari_or' | 'chiavar
 export type CenterpieceStyle = 'candelabre' | 'boule_blanche' | 'couronne_basse' | 'eucalyptus' | 'bougeoirs' | 'aucun';
 export type Mood = 'jour' | 'soiree';
 
-/** Décor global de la salle — appliqué à la vue 3D. */
+/** Décor global de la salle - appliqué à la vue 3D. */
 export interface DecorConfig {
   floor: FloorStyle;
   wall_color: string;

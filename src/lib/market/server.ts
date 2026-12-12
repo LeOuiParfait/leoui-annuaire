@@ -1,4 +1,4 @@
-// Composition root serveur — câble les implémentations concrètes derrière
+// Composition root serveur - câble les implémentations concrètes derrière
 // les interfaces (équivalent DI container pour Next.js API routes).
 // ⚠️ Server-only : n'importer que depuis des API routes (firebase-admin).
 

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Section « Accès invité » — papier ivoire éditorial : explications + actions à gauche,
+ * Section « Accès invité » - papier ivoire éditorial : explications + actions à gauche,
  * la vraie carte de table (miniature, mise à jour en direct) posée à droite.
  * Pas de pastille d'icône ni de bouton arrondi décoratif : un bouton principal, des liens soulignés.
  */

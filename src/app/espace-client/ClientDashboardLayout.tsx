@@ -170,7 +170,7 @@ function ClientDashboardContent({ children }: { children: React.ReactNode }) {
                       </span>
                     )}
                   </Link>
-                  {/* Tooltip — only when collapsed */}
+                  {/* Tooltip - only when collapsed */}
                   {collapsed && (
                     <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-2.5 py-1.5 bg-rose-700 text-white text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 shadow-lg">
                       {item.label}

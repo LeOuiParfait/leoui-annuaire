@@ -255,7 +255,7 @@ export function Chair3D({ style, seatType, occupied }: { style: ChairStyle; seat
     );
   }
 
-  // Chiavari (bois, or, noire) — barreaux fins + coussin
+  // Chiavari (bois, or, noire) - barreaux fins + coussin
   const frame = seatType === 'vip' ? '#d4af37' : style === 'chiavari_or' ? '#d4b26a' : style === 'chiavari_noire' ? '#242129' : '#be8a47';
   const metal = style === 'chiavari_or' || seatType === 'vip' ? 0.65 : 0.08;
   const rough = style === 'chiavari_or' || seatType === 'vip' ? 0.24 : 0.34;

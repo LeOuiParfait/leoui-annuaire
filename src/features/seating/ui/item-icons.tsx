@@ -1,6 +1,6 @@
 /**
- * Icônes illustrées des éléments de salle — PNG Flaticon téléchargés en local.
- * Dossier : public/animations/ — zéro dépendance réseau.
+ * Icônes illustrées des éléments de salle - PNG Flaticon téléchargés en local.
+ * Dossier : public/animations/ - zéro dépendance réseau.
  */
 
 import type { RoomItemType } from '../domain/types';

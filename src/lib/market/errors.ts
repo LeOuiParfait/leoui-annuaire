@@ -1,4 +1,4 @@
-// Erreurs métier LeOui Market — chaque erreur porte son code HTTP
+// Erreurs métier LeOui Market - chaque erreur porte son code HTTP
 // pour être mappée directement en réponse API.
 
 export class MarketError extends Error {

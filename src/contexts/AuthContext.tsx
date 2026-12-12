@@ -81,7 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Lecture du profil : displayName + couple_space — un seul doc read, AVANT
+      // Lecture du profil : displayName + couple_space - un seul doc read, AVANT
       // setLoading(false) → pas de flash dans le menu.
       let displayName = firebaseUser.displayName;
       let coupleSpaceFromProfile = false;

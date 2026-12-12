@@ -15,7 +15,7 @@ import { Eye, EyeOff, Mail, Lock, Heart, X, ArrowRight, ArrowLeft } from 'lucide
 import Link from 'next/link';
 
 interface Props {
-  /** Mode initial — seul 'login' est utilisé désormais. */
+  /** Mode initial - seul 'login' est utilisé désormais. */
   mode?: 'login';
   onClose: () => void;
 }

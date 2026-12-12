@@ -133,7 +133,7 @@ export default function EspaceClientPage() {
       {/* ── ROW 1: Featured beige card + Dark J-X card ── */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
 
-        {/* FEATURED — dark action card */}
+        {/* FEATURED - dark action card */}
         <div className="lg:col-span-3 rounded-2xl bg-charcoal-900 text-white shadow-sm overflow-hidden relative flex flex-col-reverse sm:flex-row" style={{ minHeight: 240 }}>
           {/* Photo nette, sans voile : elle occupe sa propre colonne */}
           <div className="relative h-44 sm:h-auto sm:w-[42%] flex-shrink-0 order-first sm:order-last">
@@ -174,7 +174,7 @@ export default function EspaceClientPage() {
           </div>
         </div>
 
-        {/* J-X CARD — modern minimal */}
+        {/* J-X CARD - modern minimal */}
         <div data-tour="countdown" className="lg:col-span-2 rounded-2xl bg-white shadow-sm border border-stone-100 overflow-hidden" style={{ minHeight: 240 }}>
           <div className="p-6 h-full flex flex-col">
             <div className="flex items-center justify-between mb-2">
@@ -228,7 +228,7 @@ export default function EspaceClientPage() {
       {/* ── ROW 2: Invités gauge + Checklist bar + Équipe list ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-tour="quick-actions">
 
-        {/* INVITÉS — "Steps for Today" card */}
+        {/* INVITÉS - "Steps for Today" card */}
         <div className="bg-white rounded-2xl shadow-sm p-5">
           <div className="flex items-start justify-between mb-1">
             <div>
@@ -249,7 +249,7 @@ export default function EspaceClientPage() {
           </Link>
         </div>
 
-        {/* CHECKLIST — "Weight Loss Plan" card */}
+        {/* CHECKLIST - "Weight Loss Plan" card */}
         <div data-tour="progress" className="bg-white rounded-2xl shadow-sm p-5">
           <div className="flex items-start justify-between mb-1">
             <div>
@@ -279,7 +279,7 @@ export default function EspaceClientPage() {
           </Link>
         </div>
 
-        {/* MON ÉQUIPE — "My Habits" card */}
+        {/* MON ÉQUIPE - "My Habits" card */}
         <div className="bg-white rounded-2xl shadow-sm p-5">
           <div className="flex items-start justify-between mb-4">
             <h3 className="font-semibold text-charcoal-900 text-sm">Mon équipe pro</h3>

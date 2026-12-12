@@ -1,5 +1,5 @@
 /**
- * Implémentation Admin SDK — réservée aux API routes (liens partagés sans compte).
+ * Implémentation Admin SDK - réservée aux API routes (liens partagés sans compte).
  * Server-only.
  */
 

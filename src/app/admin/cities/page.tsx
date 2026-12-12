@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Gestion des villes — /admin/cities
+ * Gestion des villes - /admin/cities
  *
  * Les villes stockées dans Firestore pilotent les pages SEO /prestataires/{ville}.
  * Ajout via autocomplete geo.api.gouv.fr (même API que le reste de l'app).

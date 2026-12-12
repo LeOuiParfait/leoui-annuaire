@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { MarketListing } from '@/lib/market/types';
 import { Plus } from 'lucide-react';
 
-// Colonne droite du hero — 3 dernières annonces RÉELLES (prix, titre, ville).
+// Colonne droite du hero - 3 dernières annonces RÉELLES (prix, titre, ville).
 // Si pas encore d'annonces : cartes visuelles sobres pointant vers le dépôt.
 export default function HeroListingsColumn() {
   const [listings, setListings] = useState<MarketListing[] | null>(null);

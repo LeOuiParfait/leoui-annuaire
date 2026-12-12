@@ -1,4 +1,4 @@
-// Helper d'authentification des API routes — mutualise le pattern
+// Helper d'authentification des API routes - mutualise le pattern
 // Bearer <Firebase idToken> répété dans les routes existantes.
 // Server-only (firebase-admin).
 

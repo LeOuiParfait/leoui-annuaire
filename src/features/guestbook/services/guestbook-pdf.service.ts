@@ -122,7 +122,7 @@ export class GuestbookPdfService {
         drawSpaced(doc, `MESSAGE VOCAL${e.duration_sec ? '  ·  ' + fmtDuration(e.duration_sec) : ''}`, MARGIN, y, { spacing: 0.7 });
         y += 7;
 
-        // Forme d'onde — barres fines
+        // Forme d'onde - barres fines
         const wave = e.waveform?.length ? e.waveform : [];
         const bars = 38;
         setFill(doc, C.accent);

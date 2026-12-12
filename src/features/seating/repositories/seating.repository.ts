@@ -1,6 +1,6 @@
 /**
- * Accès données Plan de table — interface + implémentation Firestore (SDK client).
- * Un doc `seating_plans/{event_id}` par mariage — lecture par ID, jamais de requête.
+ * Accès données Plan de table - interface + implémentation Firestore (SDK client).
+ * Un doc `seating_plans/{event_id}` par mariage - lecture par ID, jamais de requête.
  */
 
 import { db } from '@/lib/firebase';
@@ -48,12 +48,12 @@ export class FirestoreSeatingRepository implements SeatingRepository {
   }
 }
 
-/** Invités confirmés du mariage — lus depuis `guests`, jamais dupliqués. */
+/** Invités confirmés du mariage - lus depuis `guests`, jamais dupliqués. */
 export interface SeatingGuest {
   id: string;
   name: string;
   side?: string;
-  /** Nom de table saisi dans la page Invités — prioritaire à l'auto-assignation. */
+  /** Nom de table saisi dans la page Invités - prioritaire à l'auto-assignation. */
   table?: string;
   has_children?: boolean;
   children_count?: number;

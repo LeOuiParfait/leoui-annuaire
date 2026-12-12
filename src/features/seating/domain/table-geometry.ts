@@ -1,5 +1,5 @@
 /**
- * Géométrie pure d'une table et de ses chaises — partagée par le plan 2D et la vue 3D
+ * Géométrie pure d'une table et de ses chaises - partagée par le plan 2D et la vue 3D
  * pour que les deux affichent exactement la même disposition.
  * Repère : unités plan (1 m = 50 unités), y vers le bas.
  */

@@ -30,7 +30,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: 'Forbidden' }, { status: 403 });
     }
 
-    // 3. Parser le body — uid OU email requis + validation stricte du rôle
+    // 3. Parser le body - uid OU email requis + validation stricte du rôle
     const { uid: rawUid, email, role, vendorType } = await req.json() as {
       uid?: string;
       email?: string;
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Résoudre l'UID — soit directement, soit via lookup par email
+    // 4. Résoudre l'UID - soit directement, soit via lookup par email
     let uid = rawUid;
     if (!uid) {
       if (!email) {

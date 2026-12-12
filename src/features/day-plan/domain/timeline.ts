@@ -229,7 +229,7 @@ export function formatDuration(minutes: number): string {
 const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
-/** « samedi 15 septembre 2026 » — sans passer par le fuseau du navigateur. */
+/** « samedi 15 septembre 2026 » - sans passer par le fuseau du navigateur. */
 export function formatLongDate(date: string): string {
   const d = new Date(toUtcMs(`${date}T00:00`));
   return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;

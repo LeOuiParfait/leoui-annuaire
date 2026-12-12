@@ -127,13 +127,13 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* ── Navigation principale — 2 colonnes ── */}
+      {/* ── Navigation principale - 2 colonnes ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        {/* Colonne gauche — accès rapide + Market */}
+        {/* Colonne gauche - accès rapide + Market */}
         <div className="space-y-4">
 
-          {/* Accès rapide — liste propre sans photos */}
+          {/* Accès rapide - liste propre sans photos */}
           <div className="bg-white border border-charcoal-100 rounded-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-charcoal-100">
               <p className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-widest">Sections</p>
@@ -164,7 +164,7 @@ export default function AdminDashboard() {
             </nav>
           </div>
 
-          {/* Market stats — compact */}
+          {/* Market stats - compact */}
           <div className="bg-white border border-charcoal-100 rounded-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-charcoal-100 flex items-center justify-between">
               <p className="text-[11px] font-semibold text-charcoal-400 uppercase tracking-widest">LeOui Market</p>
@@ -201,7 +201,7 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Colonne droite — listes récentes */}
+        {/* Colonne droite - listes récentes */}
         <div className="lg:col-span-2 space-y-4">
 
           {/* Derniers clients */}

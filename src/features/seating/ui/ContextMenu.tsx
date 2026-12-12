@@ -3,7 +3,7 @@
 /**
  * Menu contextuel d'un élément du plan (clic droit sur PC, appui long sur mobile).
  * PC : petit menu flottant collé au curseur. Mobile : feuille en bas d'écran (cibles tactiles larges).
- * Composant de présentation pur — les actions sont fournies par l'appelant.
+ * Composant de présentation pur - les actions sont fournies par l'appelant.
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';

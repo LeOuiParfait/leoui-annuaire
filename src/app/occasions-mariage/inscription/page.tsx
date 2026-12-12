@@ -31,7 +31,7 @@ export default function MarketSignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [terms, setTerms] = useState(false);
 
-  // Profil vendeur — toujours collecté
+  // Profil vendeur - toujours collecté
   const [sellerStatus, setSellerStatus] = useState<'particulier' | 'professionnel'>('particulier');
   const [street, setStreet] = useState('');
   const [city, setCity] = useState('');
@@ -181,7 +181,7 @@ export default function MarketSignupPage() {
             </div>
           </Field>
 
-          {/* Profil vendeur — toujours affiché */}
+          {/* Profil vendeur - toujours affiché */}
           <div className="space-y-4 pt-1">
             <p className="label-xs text-charcoal-600">Votre profil vendeur</p>
 

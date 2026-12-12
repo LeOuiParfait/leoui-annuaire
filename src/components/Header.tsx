@@ -47,7 +47,7 @@ export default function Header() {
   return (
     <>
       <header className="sticky top-0 z-50 glass-effect border-b border-charcoal-100/60">
-        {/* Top bar — accès entreprise */}
+        {/* Top bar - accès entreprise */}
         <div className="hidden sm:block bg-charcoal-900 text-white">
           <div className="max-w-7xl mx-auto px-6 lg:px-10 h-9 flex items-center justify-end gap-6">
             <Link
@@ -90,7 +90,7 @@ export default function Header() {
               <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages.png" alt="LeOui.net" className="h-7 w-auto" />
             </Link>
 
-            {/* Desktop nav — animated underline links */}
+            {/* Desktop nav - animated underline links */}
             <div className="hidden lg:flex items-center gap-8">
               {navLinks.map(({ href, label }) => (
                 <Link

@@ -2,7 +2,7 @@
  * POST /api/admin/bootstrap
  *
  * Endpoint de démarrage pour créer le PREMIER compte admin.
- * Ne nécessite PAS d'être déjà admin — utilise un secret partagé.
+ * Ne nécessite PAS d'être déjà admin - utilise un secret partagé.
  *
  * Usage (curl) :
  *   curl -X POST http://localhost:3000/api/admin/bootstrap \

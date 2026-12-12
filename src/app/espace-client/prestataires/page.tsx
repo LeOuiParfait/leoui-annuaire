@@ -286,7 +286,7 @@ export default function PrestatairesPage() {
         )}
       </div>
 
-      {/* ── MAIN CONTENT — sidebar + results ── */}
+      {/* ── MAIN CONTENT - sidebar + results ── */}
       <div className="flex gap-5 items-start">
 
         {/* LEFT SIDEBAR */}

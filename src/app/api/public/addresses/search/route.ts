@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 /**
  * Autocomplétion d'adresses françaises (Base Adresse Nationale).
- * Proxy de api-adresse.data.gouv.fr — renvoie rue + ville + code postal
+ * Proxy de api-adresse.data.gouv.fr - renvoie rue + ville + code postal
  * pour pouvoir pré-remplir les champs du formulaire.
  */
 export type AddressSuggestion = {

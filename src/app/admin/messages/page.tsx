@@ -147,7 +147,7 @@ export default function AdminMessagesPage() {
   const filtered = conversations.filter((c) =>
     (c.client_name || '').toLowerCase().includes(search.toLowerCase())
   );
-  // Affichage progressif — 5 conversations visibles, bouton "Voir plus"
+  // Affichage progressif - 5 conversations visibles, bouton "Voir plus"
   const visible = filtered.slice(0, visibleCount);
 
   return (

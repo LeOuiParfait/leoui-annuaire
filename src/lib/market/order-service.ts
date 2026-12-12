@@ -1,5 +1,5 @@
 /**
- * Service de gestion des commandes et du séquestre (Escrow) — LeOui Market.
+ * Service de gestion des commandes et du séquestre (Escrow) - LeOui Market.
  *
  * Architecture SOLID / DIP :
  *  ─ SRP : ce fichier gère uniquement les règles métier des commandes.
@@ -10,12 +10,12 @@
  *    une branche dans createOrder, sans modifier les méthodes existantes.
  *
  * Méthodes exposées par createOrderService(db) :
- *  1. createOrder    — crée commande + paiement, réserve le stock (transaction)
- *  2. shipOrder      — vendeur renseigne transporteur + n° de suivi
- *  3. confirmReceipt — acheteur confirme la réception → libère les fonds (payout)
- *  4. confirmPickup  — vendeur saisit le code de remise → libère les fonds
- *  5. listUserOrders — liste les commandes d'un utilisateur (acheteur ou vendeur)
- *  6. getOrderById   — détail d'une commande (accès restreint aux participants)
+ *  1. createOrder    - crée commande + paiement, réserve le stock (transaction)
+ *  2. shipOrder      - vendeur renseigne transporteur + n° de suivi
+ *  3. confirmReceipt - acheteur confirme la réception → libère les fonds (payout)
+ *  4. confirmPickup  - vendeur saisit le code de remise → libère les fonds
+ *  5. listUserOrders - liste les commandes d'un utilisateur (acheteur ou vendeur)
+ *  6. getOrderById   - détail d'une commande (accès restreint aux participants)
  *
  * Règles CDC respectées :
  *  RM-010/011 : réservation atomique du stock (transaction Firestore)

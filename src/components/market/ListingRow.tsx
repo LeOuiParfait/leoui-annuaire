@@ -15,7 +15,7 @@ const CONDITION_CLS: Record<string, string> = {
 };
 
 /**
- * Ligne horizontale catalogue — image pleine hauteur à gauche, contenu à droite.
+ * Ligne horizontale catalogue - image pleine hauteur à gauche, contenu à droite.
  * Même langage visuel que ListingCard : rounded-2xl, bordure douce, hover shadow.
  */
 export default function ListingRow({ listing }: { listing: MarketListing }) {
@@ -27,7 +27,7 @@ export default function ListingRow({ listing }: { listing: MarketListing }) {
       href={`/occasions-mariage/produit/${listing.slug}`}
       className="group flex bg-white rounded-2xl border border-charcoal-100 overflow-hidden hover:shadow-lg hover:border-rose-200 transition-all duration-200"
     >
-      {/* Image — pleine hauteur, épouse le bord gauche de la carte */}
+      {/* Image - pleine hauteur, épouse le bord gauche de la carte */}
       <div className="relative w-28 sm:w-44 flex-shrink-0 bg-charcoal-50">
         {img ? (
           <img

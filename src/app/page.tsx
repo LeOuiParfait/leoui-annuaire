@@ -69,7 +69,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-white">
       <Header />
 
-      {/* ── HERO — clean editorial ── */}
+      {/* ── HERO - clean editorial ── */}
       <section className="relative overflow-hidden" style={{ minHeight: '100svh' }}>
         <div className="absolute inset-0">
           <img
@@ -159,7 +159,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── NOS MÉTIERS — numbered horizontal strip ── */}
+      {/* ── NOS MÉTIERS - numbered horizontal strip ── */}
       <section className="py-24 bg-white" style={{ backgroundColor: '#FAF6F8' }}>
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
 
@@ -214,7 +214,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── SÉLECTION — magazine list layout ── */}
+      {/* ── SÉLECTION - magazine list layout ── */}
       <section id="recommandations" className="py-24 bg-white" style={{ backgroundColor: '#FAF6F8' }}>
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
 
@@ -240,7 +240,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* Magazine list — dynamic data from DB */}
+          {/* Magazine list - dynamic data from DB */}
           <HomeFeaturedVendors />
 
           <div className="mt-10 text-center">
@@ -251,7 +251,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── GALERIE — asymmetric editorial grid ── */}
+      {/* ── GALERIE - asymmetric editorial grid ── */}
       <section className="py-16 bg-white" style={{ backgroundColor: '#FAF6F8' }}>
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           <div className="mb-8">
@@ -321,7 +321,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── REGIONS — dark section ── */}
+      {/* ── REGIONS - dark section ── */}
       <section className="py-24 bg-charcoal-900">
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           <div className="flex items-end justify-between mb-12">
@@ -342,7 +342,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── TÉMOIGNAGES — pull quotes ── */}
+      {/* ── TÉMOIGNAGES - pull quotes ── */}
       <section className="py-24 bg-white" style={{ backgroundColor: '#FAF6F8' }}>
         <div className="max-w-6xl mx-auto px-6 lg:px-10">
           <div className="text-center mb-16">
@@ -396,12 +396,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── PRESTATAIRES — minimal CTA ── */}
+      {/* ── PRESTATAIRES - minimal CTA ── */}
       <section className="py-24 bg-white border-t border-charcoal-100">
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           <div className="flex flex-col lg:flex-row items-start lg:items-end gap-8 lg:gap-20">
 
-            {/* Left — text */}
+            {/* Left - text */}
             <div className="flex-1">
               <p className="label-xs text-champagne-600 mb-4 tracking-[0.12em]">- Portail prestataires</p>
               <h2
@@ -424,7 +424,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right — vertical list of benefits */}
+            {/* Right - vertical list of benefits */}
             <div className="lg:w-72 flex-shrink-0">
               {[
                 { icon: TrendingUp, text: 'Visibilité premium en ligne' },
@@ -444,7 +444,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── SEO LINKS SECTION — Entreprises par secteur et département ── */}
+      {/* ── SEO LINKS SECTION - Entreprises par secteur et département ── */}
       <section className="py-16 bg-charcoal-50 border-t border-charcoal-100">
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
           {/* Section 1: Par secteur */}

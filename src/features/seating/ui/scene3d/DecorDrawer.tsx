@@ -3,7 +3,7 @@
 /**
  * Panneau de personnalisation de la vue 3D :
  *  - PC : tiroir latéral droit, la salle reste visible à côté.
- *  - Mobile : feuille en bas d'écran (demi-hauteur, défilable) — on voit les changements en direct.
+ *  - Mobile : feuille en bas d'écran (demi-hauteur, défilable) - on voit les changements en direct.
  * Quatre onglets en grille fixe (aucun défilement horizontal) : Sol · Mobilier · Fleurs · Salle.
  */
 

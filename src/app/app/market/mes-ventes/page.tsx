@@ -1,11 +1,11 @@
 'use client';
 
 /**
- * Page Mes Ventes — Tableau de bord vendeur LeOui Market.
+ * Page Mes Ventes - Tableau de bord vendeur LeOui Market.
  *
  * Pattern Suspense requis par Next.js App Router : useSearchParams()
  * doit être dans un composant enfant enveloppé par <Suspense>.
- * (cf. messages/page.tsx — même pattern)
+ * (cf. messages/page.tsx - même pattern)
  *
  * Stripe Connect : bannière onboarding affichée tant que le vendeur
  * n'a pas complété son KYC/RIB. Statut synchronisé depuis Stripe à
@@ -44,7 +44,7 @@ function saleTag(o: MarketOrder): { tone: 'rose' | 'amber' | 'green' | 'red' | '
   }
 }
 
-// ── Composant interne — doit être dans Suspense car il utilise useSearchParams ─
+// ── Composant interne - doit être dans Suspense car il utilise useSearchParams ─
 
 function MesVentesInner() {
   const { user } = useAuth();
@@ -194,7 +194,7 @@ function MesVentesInner() {
         </Link>
       </div>
 
-      {/* ── Bannière Connect onboarding — visible uniquement si non onboardé ── */}
+      {/* ── Bannière Connect onboarding - visible uniquement si non onboardé ── */}
       {connectStatus !== null && !connectStatus.onboarded && (
         <article className="bg-white border border-charcoal-200">
           <header className="flex items-center justify-between gap-3 px-5 py-3 border-b border-charcoal-200 bg-ivory-50/60">
@@ -205,7 +205,7 @@ function MesVentesInner() {
             </span>
           </header>
           <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8">
-            {/* Visuel — photo vendeuse */}
+            {/* Visuel - photo vendeuse */}
             <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-full overflow-hidden border border-charcoal-200 self-start sm:self-center">
               <img
                 src="/connect-vendeuse.jpg"
@@ -337,7 +337,7 @@ function MesVentesInner() {
       {shippingOrderId && (
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-charcoal-950/60">
           <form onSubmit={ship} className="bg-white w-full sm:max-w-lg overflow-hidden rounded-t-2xl sm:rounded-2xl shadow-2xl flex">
-            {/* Visuel latéral — livraison */}
+            {/* Visuel latéral - livraison */}
             <div className="relative w-36 sm:w-44 flex-shrink-0">
               <img src="/shipping-modal.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-black/10" />
@@ -399,7 +399,7 @@ function MesVentesInner() {
       {pickupOrderId && (
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-charcoal-950/60">
           <form onSubmit={confirmPickup} className="bg-white w-full sm:max-w-lg overflow-hidden rounded-t-2xl sm:rounded-2xl shadow-2xl flex">
-            {/* Visuel latéral — remise en main propre */}
+            {/* Visuel latéral - remise en main propre */}
             <div className="relative w-36 sm:w-44 flex-shrink-0">
               <img src="/pickup-modal.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-black/10" />
@@ -455,7 +455,7 @@ function MesVentesInner() {
   );
 }
 
-// ── Export par défaut — Suspense requis par useSearchParams ──────────────────
+// ── Export par défaut - Suspense requis par useSearchParams ──────────────────
 
 export default function MesVentesPage() {
   return (

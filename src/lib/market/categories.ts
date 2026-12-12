@@ -1,4 +1,4 @@
-// Catégories LeOui Market — CDC §2.2.
+// Catégories LeOui Market - CDC §2.2.
 // Administrables en base via `market_categories` ; cette liste sert de seed
 // et de référence de validation côté serveur.
 

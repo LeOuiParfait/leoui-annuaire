@@ -1,12 +1,12 @@
 /**
- * Personnalisation du livre d'or par le couple — domaine pur (aucun import Firebase / React).
+ * Personnalisation du livre d'or par le couple - domaine pur (aucun import Firebase / React).
  *  - `page`  : image + tous les textes de la page publique ouverte par les invités via le QR code.
  *  - `card`  : carte de table imprimable (tri-fold paysage) avec photo et QR code.
  * Les champs sont stockés partiellement dans `guestbooks/{event_id}` ; les valeurs absentes
  * retombent sur les défauts ci-dessous (résolution à la lecture, jamais copiée en base).
  */
 
-/** Image de fond par défaut de la page invité — remplacée seulement si le couple en choisit une. */
+/** Image de fond par défaut de la page invité - remplacée seulement si le couple en choisit une. */
 export const DEFAULT_GUESTBOOK_COVER = '/livre-or-cover.jpg';
 
 export interface GuestbookPageContent {
@@ -100,7 +100,7 @@ export const GUESTBOOK_CARD_DEFAULTS: GuestbookCardDesign = {
   paper: 'blanc',
 };
 
-/** Texte par défaut dérivé du mariage (noms, lieu, date) — appliqué seulement si le champ est vide. */
+/** Texte par défaut dérivé du mariage (noms, lieu, date) - appliqué seulement si le champ est vide. */
 export interface CardFallback { names: string; place: string; date: string }
 
 export function resolveCardDesign(stored: Partial<GuestbookCardDesign> | undefined, fb: CardFallback): GuestbookCardDesign {

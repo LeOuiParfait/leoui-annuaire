@@ -12,7 +12,7 @@ const EMAIL_RE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/;
 
 // POST /api/auth/password-reset-request { email }
 // Génère le code Firebase côté serveur, mais envoie NOTRE e-mail (template + SMTP)
-// avec un lien direct vers /reset-password — jamais la page firebaseapp.com.
+// avec un lien direct vers /reset-password - jamais la page firebaseapp.com.
 // Répond toujours ok : ne révèle pas si le compte existe.
 export async function POST(req: NextRequest) {
   try {

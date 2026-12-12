@@ -125,7 +125,7 @@ export default function WeddingPlannerPageV1() {
     <div className="min-h-screen bg-white">
       <Header />
 
-      {/* HERO — Harmonized Style */}
+      {/* HERO - Harmonized Style */}
       <section className="relative overflow-hidden bg-charcoal-900" style={{ minHeight: '580px' }}>
         <div className="absolute inset-0">
           <img
@@ -203,7 +203,7 @@ export default function WeddingPlannerPageV1() {
         </div>
       </section>
 
-      {/* FEATURES — Cards élégantes */}
+      {/* FEATURES - Cards élégantes */}
       <section id="decouvrir" className="py-24 px-4 sm:px-6 bg-stone-50">
         <div className="max-w-6xl mx-auto">
           <AnimatedSection className="text-center mb-16">
@@ -217,7 +217,7 @@ export default function WeddingPlannerPageV1() {
           </AnimatedSection>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* 1 — Tableau de bord · carte photo */}
+            {/* 1 - Tableau de bord · carte photo */}
             <AnimatedSection delay={0}>
               <div className="group relative rounded-2xl overflow-hidden h-full min-h-[320px] bg-charcoal-900">
                 <img
@@ -239,7 +239,7 @@ export default function WeddingPlannerPageV1() {
               </div>
             </AnimatedSection>
 
-            {/* 2 — Planning intelligent · bloc rose affirmé */}
+            {/* 2 - Planning intelligent · bloc rose affirmé */}
             <AnimatedSection delay={100}>
               <div className="group relative rounded-2xl bg-rose-600 p-6 h-full min-h-[320px] flex flex-col overflow-hidden hover:-translate-y-1 transition-transform duration-300">
                 <span className="self-start border border-white/30 text-white/80 text-[11px] font-semibold px-2.5 py-1 rounded-full">
@@ -258,7 +258,7 @@ export default function WeddingPlannerPageV1() {
               </div>
             </AnimatedSection>
 
-            {/* 3 — Prestataires vérifiés · carte photo */}
+            {/* 3 - Prestataires vérifiés · carte photo */}
             <AnimatedSection delay={200}>
               <div className="group relative rounded-2xl overflow-hidden h-full min-h-[320px] bg-charcoal-900">
                 <img
@@ -280,7 +280,7 @@ export default function WeddingPlannerPageV1() {
               </div>
             </AnimatedSection>
 
-            {/* 4 — Budget maîtrisé · bloc charbon */}
+            {/* 4 - Budget maîtrisé · bloc charbon */}
             <AnimatedSection delay={300}>
               <div className="group relative rounded-2xl bg-charcoal-900 p-6 h-full min-h-[320px] flex flex-col overflow-hidden hover:-translate-y-1 transition-transform duration-300">
                 <span className="self-start border border-white/20 text-white/70 text-[11px] font-semibold px-2.5 py-1 rounded-full">
@@ -302,7 +302,7 @@ export default function WeddingPlannerPageV1() {
         </div>
       </section>
 
-      {/* STEPS — Timeline élégante */}
+      {/* STEPS - Timeline élégante */}
       <section className="py-24 px-4 sm:px-6 bg-white">
         <div className="max-w-6xl mx-auto">
           <AnimatedSection className="text-center mb-16">
@@ -353,7 +353,7 @@ export default function WeddingPlannerPageV1() {
         </div>
       </section>
 
-      {/* TESTIMONIALS — Auto-rotating slider */}
+      {/* TESTIMONIALS - Auto-rotating slider */}
       <section className="py-24 px-4 sm:px-6 bg-stone-900 overflow-hidden">
         <div className="max-w-4xl mx-auto text-center">
           <AnimatedSection>

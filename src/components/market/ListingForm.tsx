@@ -163,7 +163,7 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
 
   return (
     <form onSubmit={submit} className="space-y-12">
-      {/* 01 — Photos */}
+      {/* 01 - Photos */}
       <section>
         <SectionTitle
           eyebrow="01"
@@ -209,7 +209,7 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
         <p className="text-xs text-charcoal-400 mt-3">La première photo est celle qui apparaît dans les résultats.</p>
       </section>
 
-      {/* 02 — L'article */}
+      {/* 02 - L'article */}
       <section className="space-y-5">
         <SectionTitle eyebrow="02" title="L’article" />
         <Field label="Titre de l’annonce" required>
@@ -256,7 +256,7 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
         </Field>
       </section>
 
-      {/* 03 — Prix & état */}
+      {/* 03 - Prix & état */}
       <section className="space-y-5">
         <SectionTitle eyebrow="03" title="Prix et état" />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -287,7 +287,7 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
         </div>
       </section>
 
-      {/* 04 — Remise */}
+      {/* 04 - Remise */}
       <section className="space-y-5">
         <SectionTitle eyebrow="04" title="Remise de l’article" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -324,7 +324,7 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
         )}
       </section>
 
-      {/* 05 — Localisation */}
+      {/* 05 - Localisation */}
       <section className="space-y-5">
         <SectionTitle eyebrow="05" title="Localisation" />
         <Field label="Adresse" hint="Facultatif, remplit la ville et le code postal automatiquement. Jamais affichée ni enregistrée sur l'annonce.">
@@ -364,7 +364,7 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
         </div>
       </section>
 
-      {/* 06 — Détails */}
+      {/* 06 - Détails */}
       <section className="space-y-5">
         <SectionTitle eyebrow="06" title="Détails" aside={<span className="text-xs text-charcoal-400">Facultatif</span>} />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">

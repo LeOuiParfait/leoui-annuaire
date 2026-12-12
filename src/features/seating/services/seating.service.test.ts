@@ -1,5 +1,5 @@
 /**
- * Tests unitaires du service Plan de table — InMemory repository, DIP respecté.
+ * Tests unitaires du service Plan de table - InMemory repository, DIP respecté.
  * Couvre : création, tables, assignations (invariant 1 invité = 1 chaise),
  * auto-assignation (table nommée + side), rotation, éléments de salle.
  */

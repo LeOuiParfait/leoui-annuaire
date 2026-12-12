@@ -49,7 +49,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
   }
 }
 
-// PATCH /api/market/orders/[id] — Deux actions possibles :
+// PATCH /api/market/orders/[id] - Deux actions possibles :
 // 1. Vendeur expédie : { action: 'ship', carrier: string, tracking_number: string }
 // 2. Acheteur confirme réception : { action: 'confirm_receipt' }
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {

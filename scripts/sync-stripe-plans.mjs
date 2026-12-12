@@ -92,10 +92,11 @@ async function findProduct(plan) {
 }
 
 async function upsertProduct(plan) {
-  const description = `${plan.tagline} — ${plan.audience}`.replace(/\s+/g, ' ').trim();
+  const description = `${plan.tagline} : ${plan.audience}`.replace(/\s+/g, ' ').trim();
   const payload = {
     name: plan.name,
     description,
+    images: ['https://www.leoui.net/symbole.png'],
     metadata: { planId: plan.id, tier: plan.id, source: 'leoui-sync' },
     marketing_features: [...plan.features, ...plan.goals].map((name) => ({ name })),
   };
@@ -121,7 +122,7 @@ async function syncPrice(productId, plan) {
     unit_amount: wanted,
     currency: 'eur',
     recurring: { interval: 'month' },
-    nickname: `${plan.name} — ${plan.price} €/mois`,
+    nickname: `${plan.name} - ${plan.price} €/mois`,
     metadata: { planId: plan.id },
   });
   await stripe.products.update(productId, { default_price: price.id });

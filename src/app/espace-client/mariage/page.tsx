@@ -288,7 +288,7 @@ export default function MariagePage() {
       {/* ── MAIN GRID ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
-        {/* ── MONTEZ VOTRE ÉQUIPE PRO — large card spanning 2 cols */}
+        {/* ── MONTEZ VOTRE ÉQUIPE PRO - large card spanning 2 cols */}
         <div className="lg:col-span-2 bg-white rounded-2xl border border-charcoal-100 shadow-soft overflow-hidden">
           <div className="px-5 py-4 border-b border-charcoal-100 flex items-center justify-between">
             <div className="flex items-center gap-2">

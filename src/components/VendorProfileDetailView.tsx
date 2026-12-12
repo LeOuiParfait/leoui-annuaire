@@ -386,7 +386,7 @@ export default function VendorProfileDetailView({
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           {/* LEFT COLUMN */}
           <div className="flex-1 min-w-0 w-full overflow-x-hidden">
-            {/* Photo Gallery — elegant masonry style */}
+            {/* Photo Gallery - elegant masonry style */}
             <div className="sm:hidden w-full">
               <div className="grid grid-cols-2 gap-1">
                 <div className="col-span-2 aspect-[16/10] overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
@@ -696,7 +696,7 @@ export default function VendorProfileDetailView({
 
               {activeTab === 'avis' && (
                 <div>
-                  {/* ── Formulaire laisser un avis — client connecté uniquement ── */}
+                  {/* ── Formulaire laisser un avis - client connecté uniquement ── */}
                   {canReview && !reviewSubmitted && (
                     <div className="mb-8 relative overflow-hidden rounded-3xl border border-champagne-200 bg-gradient-to-b from-champagne-50/60 to-white p-6 sm:p-8">
                       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-rose-300 to-transparent" />
@@ -798,7 +798,7 @@ export default function VendorProfileDetailView({
                     </div>
                   ) : (
                     <div className="relative">
-                      {/* Flèche gauche — visible uniquement si on peut défiler */}
+                      {/* Flèche gauche - visible uniquement si on peut défiler */}
                       {canScrollLeft && (
                         <button
                           type="button"
@@ -886,7 +886,7 @@ export default function VendorProfileDetailView({
                         })}
                       </div>
 
-                      {/* Flèche droite — visible uniquement si on peut défiler */}
+                      {/* Flèche droite - visible uniquement si on peut défiler */}
                       {canScrollRight && (
                         <button
                           type="button"

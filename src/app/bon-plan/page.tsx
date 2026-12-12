@@ -218,7 +218,7 @@ export default function BonPlanPage() {
                 {filtered.length} offre{filtered.length !== 1 ? 's' : ''} disponible{filtered.length !== 1 ? 's' : ''}
               </p>
             </div>
-            {/* Tri en pilules segmentées — plus pro qu'un select natif */}
+            {/* Tri en pilules segmentées - plus pro qu'un select natif */}
             <div className="flex items-center gap-1 bg-stone-100 rounded-full p-1 self-start sm:self-auto">
               {SORTS.map(s => (
                 <button
@@ -304,7 +304,7 @@ function PromoCard({
 
   return (
     <article className="group bg-white border border-charcoal-100 rounded-2xl overflow-hidden hover:border-rose-200 hover:shadow-soft transition-all duration-300 flex flex-col">
-      {/* Visuel — bandeau photo compact, badge d'urgence seulement si pertinent */}
+      {/* Visuel - bandeau photo compact, badge d'urgence seulement si pertinent */}
       <div className="relative aspect-[16/9] overflow-hidden bg-charcoal-100">
         <img
           src={image}
@@ -347,7 +347,7 @@ function PromoCard({
           <p className="text-xs text-charcoal-500 leading-relaxed line-clamp-2 mt-1.5">{promo.description}</p>
         )}
 
-        {/* Conditions + validité — ligne méta discrète */}
+        {/* Conditions + validité - ligne méta discrète */}
         <div className="flex items-center gap-3 mt-3 text-[11px] text-charcoal-400">
           {promo.valid_to && (
             <span className="flex items-center gap-1">
@@ -360,7 +360,7 @@ function PromoCard({
           )}
         </div>
 
-        {/* Zone coupon — séparateur pointillé façon ticket */}
+        {/* Zone coupon - séparateur pointillé façon ticket */}
         <div className="mt-4 pt-4 border-t border-dashed border-charcoal-200">
           <div className="flex items-center justify-between gap-3 bg-ivory-50 border border-charcoal-100 rounded-lg px-3.5 py-2.5">
             <div className="min-w-0">

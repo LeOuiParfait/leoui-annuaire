@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * Fonctionnalités à venir — présentées comme un sommaire de magazine :
+ * Fonctionnalités à venir - présentées comme un sommaire de magazine :
  * grand visuel, numéro en filigrane, texte aéré, alternance gauche/droite.
- * Les « favoris » sont mémorisés sur cet appareil (localStorage) — rien n'est envoyé à l'équipe,
+ * Les « favoris » sont mémorisés sur cet appareil (localStorage) - rien n'est envoyé à l'équipe,
  * le texte de l'interface le dit clairement.
  */
 

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Éléments de salle en 3D — chaque type du CDC a une silhouette reconnaissable
+ * Éléments de salle en 3D - chaque type du CDC a une silhouette reconnaissable
  * (et non un cube gris) : piste en damier + boule à facettes, platines DJ + enceintes,
  * comptoir de bar à bouteilles, buffet à cloches, estrade + arche fleurie, borne photo, arche d'entrée.
  * Dimensions au sol = `item.w / UNITS_PER_M` × `item.h / UNITS_PER_M` → coïncide avec le plan 2D.

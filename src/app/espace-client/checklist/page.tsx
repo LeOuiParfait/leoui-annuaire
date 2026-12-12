@@ -185,7 +185,7 @@ export default function ChecklistPage() {
         <span className="text-sm text-charcoal-500">{completedCount}/{items.length} étapes</span>
       </div>
 
-      {/* Progress — flat editorial bar */}
+      {/* Progress - flat editorial bar */}
       <div className="bg-white rounded-2xl shadow-sm p-6">
         <div className="flex items-end justify-between mb-4">
           <p className="font-serif text-charcoal-900 text-sm font-light">Avancement global</p>
@@ -227,7 +227,7 @@ export default function ChecklistPage() {
         </button>
       </div>
 
-      {/* Items — editorial list */}
+      {/* Items - editorial list */}
       <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
         {sortedFiltered.length === 0 ? (
           <div className="py-16 text-center">
@@ -265,7 +265,7 @@ export default function ChecklistPage() {
                   )}
                 </div>
 
-                {/* Priority badge — flat */}
+                {/* Priority badge - flat */}
                 <span className={`flex-shrink-0 text-[0.65rem] font-semibold tracking-[0.1em] uppercase px-2 py-0.5 ${
                   (priorityConfig[item.priority] || priorityConfig.medium).cls
                 }`}>

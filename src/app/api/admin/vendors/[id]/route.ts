@@ -46,7 +46,7 @@ export async function PATCH(
       throw new NotFoundError('Prestataire introuvable');
     }
 
-    // 3. Parser le body — seul `status` est accepté pour l'instant
+    // 3. Parser le body - seul `status` est accepté pour l'instant
     const body = await req.json() as { status?: string };
 
     if (body.status !== undefined && !ALLOWED_STATUS.includes(body.status as VendorStatus)) {

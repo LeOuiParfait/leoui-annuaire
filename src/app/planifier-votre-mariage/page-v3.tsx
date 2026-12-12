@@ -14,7 +14,7 @@ export default function WeddingPlannerPage() {
     <div className="min-h-screen bg-white">
       <Header />
 
-      {/* HERO — same style as vendors page */}
+      {/* HERO - same style as vendors page */}
       <section className="relative overflow-hidden bg-rose-600" style={{ minHeight: '380px' }}>
         <div className="absolute inset-0">
           <img
@@ -52,7 +52,7 @@ export default function WeddingPlannerPage() {
         </div>
       </section>
 
-      {/* FEATURES — Espace couple */}
+      {/* FEATURES - Espace couple */}
       <section id="features" className="py-20 px-4 sm:px-6 bg-white">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">

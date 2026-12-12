@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Paramètres admin — /admin/parametres
+ * Paramètres admin - /admin/parametres
  *
  * Sections :
  *  1. Profil (photo Cloudinary, nom affiché)

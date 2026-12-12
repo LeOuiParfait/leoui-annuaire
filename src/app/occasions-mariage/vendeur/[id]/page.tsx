@@ -75,7 +75,7 @@ export default function SellerPublicPage() {
 
   return shell(
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-      {/* ── Profil vendeur — éditorial, aucune box décorative ─────────── */}
+      {/* ── Profil vendeur - éditorial, aucune box décorative ─────────── */}
       <section className="flex flex-col sm:flex-row gap-6 sm:gap-10 pb-10 border-b border-charcoal-200">
         <Avatar name={seller.display_name} photoUrl={seller.photo_url} size={88} />
 
@@ -85,7 +85,7 @@ export default function SellerPublicPage() {
           </p>
           <h1 className="font-serif text-4xl text-charcoal-900 leading-none">{seller.display_name}</h1>
 
-          {/* Méta — une seule ligne, séparateurs typographiques */}
+          {/* Méta - une seule ligne, séparateurs typographiques */}
           <p className="mt-3 text-sm text-charcoal-500 flex flex-wrap items-center gap-x-2 gap-y-1">
             {seller.city && (
               <>
@@ -121,7 +121,7 @@ export default function SellerPublicPage() {
             </p>
           )}
 
-          {/* Badges — checks inline, pas de pills */}
+          {/* Badges - checks inline, pas de pills */}
           {(seller.verified.email || seller.verified.phone || seller.verified.identity) && (
             <ul className="flex flex-wrap gap-x-5 gap-y-2 mt-4">
               {seller.verified.email && (

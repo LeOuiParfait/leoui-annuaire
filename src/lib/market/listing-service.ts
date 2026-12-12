@@ -1,4 +1,4 @@
-// Règles métier des annonces — SRP : le service orchestre validation,
+// Règles métier des annonces - SRP : le service orchestre validation,
 // ownership et transitions de statut. DIP : reçoit le ListingStore par
 // injection (factory), jamais instancié en dur → testable sans Firestore.
 
@@ -94,7 +94,7 @@ export function createListingService(store: ListingStore) {
       if (!listing || listing.status === 'removed') throw new NotFoundError('Annonce introuvable');
       if (listing.seller_id !== sellerId) throw new ForbiddenError('Cette annonce ne vous appartient pas');
       if (['reserved', 'sold'].includes(listing.status)) {
-        // Suppression interdite si transaction en cours — soft-delete sinon.
+        // Suppression interdite si transaction en cours - soft-delete sinon.
         throw new ConflictError('Annonce engagée dans une transaction : suppression impossible');
       }
       await store.update(id, { status: 'removed', updated_at: new Date().toISOString() });

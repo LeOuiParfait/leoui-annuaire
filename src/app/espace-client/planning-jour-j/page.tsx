@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Planning du jour J — espace du couple.
+ * Planning du jour J - espace du couple.
  * Composition root : instancie les repositories Firestore et les injecte dans les services.
  * La page orchestre l'écran ; règles métier et accès données vivent dans `src/features/day-plan`.
  */

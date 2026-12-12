@@ -1,4 +1,4 @@
-// Types et interfaces de l'Escrow & Commandes LeOui Market — CDC §4, §5, §14
+// Types et interfaces de l'Escrow & Commandes LeOui Market - CDC §4, §5, §14
 
 import type { OrderStatus, PaymentStatus, PayoutStatus, DeliveryMode } from './types';
 

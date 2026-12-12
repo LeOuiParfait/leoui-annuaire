@@ -2,7 +2,7 @@
  * POST /api/admin/create-user
  *
  * Crée un compte Firebase Auth + document Firestore avec un rôle donné.
- * Réservé aux admins — le caller doit avoir le claim role === 'admin'.
+ * Réservé aux admins - le caller doit avoir le claim role === 'admin'.
  *
  * Body :
  *  { email: string, password: string, displayName: string,

@@ -1,11 +1,11 @@
 'use client';
 
 /**
- * Plan de table — canvas 2D interactif.
+ * Plan de table - canvas 2D interactif.
  * Wizard de génération, tables + éléments draggables, rotation, couleurs,
  * types de chaises (enfant/PMR/VIP), fond de salle personnalisé,
  * placement d'invités par clic ou glisser-déposer, undo/redo, zoom.
- * Aucun accès Firestore direct — tout passe par le service (DIP).
+ * Aucun accès Firestore direct - tout passe par le service (DIP).
  */
 
 import PageLoader from '@/components/loaders/PageLoader';
@@ -36,7 +36,7 @@ const Scene3D = dynamic(() => import('@/features/seating/ui/Scene3D'), { ssr: fa
 const repo = new FirestoreSeatingRepository();
 const service = createSeatingService(repo);
 
-/** Palette nappes — tons LeOui. */
+/** Palette nappes - tons LeOui. */
 const TABLE_COLORS = ['#FFFFFF', '#FAF6F2', '#F3E4DC', '#FBE8ED', '#E9EFE6', '#E4E9F1'];
 
 const SEAT_TYPES: { value: SeatType; label: string; icon: React.ReactNode; fill: string; stroke: string }[] = [
@@ -408,7 +408,7 @@ export default function PlanDeTablePage() {
     toast.success('Salle générée, ajustez les positions à la souris.');
   };
 
-  /** Poignée de rotation — petite bulle ⟳ au-dessus de l'élément sélectionné. */
+  /** Poignée de rotation - petite bulle ⟳ au-dessus de l'élément sélectionné. */
   // Fonction de rendu (et non composant) : un composant redéfini à chaque render serait remonté
   // pendant le glissement et casserait la capture du pointeur.
   const rotateHandle = ({ cx, topY, id }: { cx: number; topY: number; id: string }) => (
@@ -422,7 +422,7 @@ export default function PlanDeTablePage() {
   const selectedTable = plan?.tables.find((t) => t.id === selectedId) || null;
   const selectedItem = plan?.room_items.find((i) => i.id === selectedId) || null;
 
-  /** Carte univers mariage — rendue sous le header sur mobile. */
+  /** Carte univers mariage - rendue sous le header sur mobile. */
   const WeddingCard = ({ className = '' }: { className?: string }) => (
     <div className={`relative rounded-xl overflow-hidden h-36 ${className}`}>
       <img src="/seating-inspiration.jpg" alt="Table de mariage décorée" className="absolute inset-0 w-full h-full object-cover" />
@@ -494,7 +494,7 @@ export default function PlanDeTablePage() {
         </div>
       </div>
 
-      {/* Carte mariage — mobile : juste sous l'en-tête */}
+      {/* Carte mariage - mobile : juste sous l'en-tête */}
       <WeddingCard className="lg:hidden" />
 
       <div className="flex flex-col lg:flex-row gap-4 items-start">
@@ -560,7 +560,7 @@ export default function PlanDeTablePage() {
 
         {/* ── Plan pleine largeur ── */}
         <div className="flex-1 min-w-0 w-full">
-          {/* Barre d'outils — bouton Invités + onglets Tables / Animations + Salle / Vue 3D / Zoom */}
+          {/* Barre d'outils - bouton Invités + onglets Tables / Animations + Salle / Vue 3D / Zoom */}
           <div className="flex items-center gap-2.5 flex-wrap mb-3">
             {/* Bouton tiroir Invités + placement Auto rapide */}
             <div className="flex items-center gap-1.5">
@@ -757,7 +757,7 @@ export default function PlanDeTablePage() {
             </div>
           )}
 
-          {/* Panneau Salle — forme + dimensions (aperçu en direct, enregistrement différé) */}
+          {/* Panneau Salle - forme + dimensions (aperçu en direct, enregistrement différé) */}
           {roomPanelOpen && (
             <div className="mb-3 bg-white rounded-xl border border-stone-200/80 shadow-sm p-4 sm:p-5">
               <div className="flex items-center justify-between mb-3">
@@ -773,9 +773,9 @@ export default function PlanDeTablePage() {
             </div>
           )}
 
-          {/* Canvas — l'extérieur est légèrement plus sombre que le sol : la forme de la salle se lit d'un coup d'œil */}
+          {/* Canvas - l'extérieur est légèrement plus sombre que le sol : la forme de la salle se lit d'un coup d'œil */}
           <div ref={wrapRef} className="relative overflow-hidden rounded-2xl border border-stone-200 bg-[#ECE7E1]">
-            {/* Mobile : Annuler / Rétablir flottants directement dans le coin du plan — zéro scroll pour corriger un geste */}
+            {/* Mobile : Annuler / Rétablir flottants directement dans le coin du plan - zéro scroll pour corriger un geste */}
             <div onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
               className="sm:hidden absolute top-2.5 right-2.5 z-10 flex items-center gap-0.5 bg-white/95 backdrop-blur border border-stone-200/90 rounded-lg p-0.5 shadow-md">
               <button type="button" onClick={undo} disabled={!past.current.length} aria-label="Annuler"
@@ -808,7 +808,7 @@ export default function PlanDeTablePage() {
                   </text>
                 )}
 
-                {/* Éléments de salle — fond blanc doux, icône Flaticon-flat + label */}
+                {/* Éléments de salle - fond blanc doux, icône Flaticon-flat + label */}
                 {plan!.room_items.map((it) => {
                   const sel = selectedId === it.id;
                   const cx = it.x + it.w / 2;
@@ -856,7 +856,7 @@ export default function PlanDeTablePage() {
                   return (
                     <g key={t.id} transform={`rotate(${t.rotation} ${c.x} ${c.y})`}>
 
-                      {/* Chaises — rectangles arrondis orientés (style plan architecte) */}
+                      {/* Chaises - rectangles arrondis orientés (style plan architecte) */}
                       {seats.map((p, i) => {
                         const key = seatKey(t.id, i);
                         const occ = plan!.assignments[key];
@@ -940,7 +940,7 @@ export default function PlanDeTablePage() {
                         </text>
                       </g>
 
-                      {/* Poignée de rotation — visible quand la table est sélectionnée */}
+                      {/* Poignée de rotation - visible quand la table est sélectionnée */}
                       {sel && t.shape !== 'round' && rotateHandle({ cx: c.x, topY: t.y - 18, id: t.id })}
                     </g>
                   );
@@ -948,7 +948,7 @@ export default function PlanDeTablePage() {
               </g>
             </svg>
 
-            {/* Barre d'actions flottante — sous l'élément sélectionné : tourner, dupliquer, supprimer sans quitter le plan */}
+            {/* Barre d'actions flottante - sous l'élément sélectionné : tourner, dupliquer, supprimer sans quitter le plan */}
             {(() => {
               const el = selectedTable || selectedItem;
               const svg = svgRef.current;

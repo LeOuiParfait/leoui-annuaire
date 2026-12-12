@@ -4,7 +4,7 @@ import { getDisputeService } from '@/lib/market/server';
 import { ValidationError } from '@/lib/market/errors';
 import { notifyDisputeOpened } from '@/lib/market/market-mailer';
 
-// GET /api/market/disputes — litiges où l'utilisateur est acheteur ou vendeur.
+// GET /api/market/disputes - litiges où l'utilisateur est acheteur ou vendeur.
 export async function GET(req: Request) {
   try {
     const decoded = await requireAuth(req);
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   }
 }
 
-// POST /api/market/disputes — ouverture par l'acheteur.
+// POST /api/market/disputes - ouverture par l'acheteur.
 export async function POST(req: Request) {
   try {
     const decoded = await requireAuth(req);

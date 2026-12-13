@@ -62,3 +62,19 @@ export async function requestVerificationEmail(): Promise<boolean> {
     return false;
   }
 }
+
+// Passe la fiche prestataire de `pending` a `active` une fois l'e-mail verifie.
+// Idempotent, a appeler apres confirmation ou au chargement de l'espace pro.
+export async function markEmailVerified(): Promise<boolean> {
+  try {
+    const token = await auth.currentUser?.getIdToken();
+    if (!token) return false;
+    const res = await fetch('/api/auth/email-verified', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

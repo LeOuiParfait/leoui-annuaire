@@ -578,14 +578,23 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
                           </p>
                         )}
                         <div className="flex items-center gap-2 mb-1.5">
-                          <div className="flex gap-0.5">
-                            {[...Array(5)].map((_, i) => (
-                              <Star key={i} className={`w-3.5 h-3.5 ${i < Math.floor(vendor.rating) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`} />
-                            ))}
-                          </div>
-                          <span className="text-sm font-semibold text-charcoal-900">{vendor.rating}</span>
-                          <span className="text-sm text-charcoal-500">({vendor.reviewCount})</span>
-                          <span className="text-charcoal-300">·</span>
+                          {(vendor.rating || 0) > 0 ? (
+                            <>
+                              <div className="flex gap-0.5">
+                                {[...Array(5)].map((_, i) => (
+                                  <Star key={i} className={`w-3.5 h-3.5 ${i < Math.floor(vendor.rating) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`} />
+                                ))}
+                              </div>
+                              <span className="text-sm font-semibold text-charcoal-900">{vendor.rating}</span>
+                              <span className="text-sm text-charcoal-500">({vendor.reviewCount})</span>
+                              <span className="text-charcoal-300">·</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="text-sm text-charcoal-400 italic">Nouveau</span>
+                              <span className="text-charcoal-300">·</span>
+                            </>
+                          )}
                           <span className="text-sm text-charcoal-500 flex items-center gap-1">
                             <MapPin className="w-3 h-3" /> {vendor.location}
                           </span>
@@ -630,12 +639,18 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 p-4">
                         <div className="flex items-center gap-2 mb-1">
-                          <div className="flex gap-0.5">
-                            {[...Array(5)].map((_, i) => (
-                              <Star key={i} className={`w-3 h-3 ${i < Math.floor(vendor.rating) ? 'text-amber-400 fill-amber-400' : 'text-white/25'}`} />
-                            ))}
-                          </div>
-                          <span className="text-xs text-white/80 font-medium">{vendor.rating}</span>
+                          {(vendor.rating || 0) > 0 ? (
+                            <>
+                              <div className="flex gap-0.5">
+                                {[...Array(5)].map((_, i) => (
+                                  <Star key={i} className={`w-3 h-3 ${i < Math.floor(vendor.rating) ? 'text-amber-400 fill-amber-400' : 'text-white/25'}`} />
+                                ))}
+                              </div>
+                              <span className="text-xs text-white/80 font-medium">{vendor.rating}</span>
+                            </>
+                          ) : (
+                            <span className="text-xs text-white/70 italic">Nouveau</span>
+                          )}
                         </div>
                         {vendor.hasPromo && (
                           <p className="text-xs text-rose-300 font-medium truncate flex items-center gap-1 mb-0.5">

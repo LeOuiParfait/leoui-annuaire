@@ -58,9 +58,15 @@ export default function VendorCard({
           </div>
 
           <div className="flex items-center space-x-1 mb-3">
-            <Star className="w-4 h-4 text-champagne-600 fill-champagne-600" />
-            <span className="text-body-sm font-medium text-charcoal-900">{rating}</span>
-            <span className="text-body-sm text-charcoal-500">({reviewCount} avis)</span>
+            {rating > 0 ? (
+              <>
+                <Star className="w-4 h-4 text-champagne-600 fill-champagne-600" />
+                <span className="text-body-sm font-medium text-charcoal-900">{rating}</span>
+                <span className="text-body-sm text-charcoal-500">({reviewCount} avis)</span>
+              </>
+            ) : (
+              <span className="text-body-sm text-charcoal-400 italic">Nouveau sur LeOui.net</span>
+            )}
           </div>
 
           <div className="flex items-center justify-between">

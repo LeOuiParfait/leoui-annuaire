@@ -127,14 +127,23 @@ export default function VendorCardUnified({
               </div>
             </div>
             <div className="flex items-center gap-2 mb-1.5">
-              <div className="flex gap-0.5">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className={`w-3.5 h-3.5 ${i < Math.floor(rating || 0) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`} />
-                ))}
-              </div>
-              <span className="text-sm font-semibold text-charcoal-900">{rating || '0.0'}</span>
-              <span className="text-sm text-charcoal-500">({reviewCount || 0})</span>
-              <span className="text-charcoal-300">·</span>
+              {(rating || 0) > 0 ? (
+                <>
+                  <div className="flex gap-0.5">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className={`w-3.5 h-3.5 ${i < Math.floor(rating || 0) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`} />
+                    ))}
+                  </div>
+                  <span className="text-sm font-semibold text-charcoal-900">{rating}</span>
+                  <span className="text-sm text-charcoal-500">({reviewCount || 0})</span>
+                  <span className="text-charcoal-300">·</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-sm text-charcoal-400 italic">Nouveau</span>
+                  <span className="text-charcoal-300">·</span>
+                </>
+              )}
               <span className="text-sm text-charcoal-500 flex items-center gap-1">
                 <MapPin className="w-3 h-3" /> {location || 'France'}
               </span>
@@ -215,12 +224,18 @@ export default function VendorCardUnified({
           {/* Content - Style exact site public */}
           <div className="absolute inset-x-0 bottom-0 p-4">
             <div className="flex items-center gap-2 mb-1">
-              <div className="flex gap-0.5">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className={`w-3 h-3 ${i < Math.floor(rating || 0) ? 'text-amber-400 fill-amber-400' : 'text-white/25'}`} />
-                ))}
-              </div>
-              <span className="text-xs text-white/80 font-medium">{rating || '0.0'}</span>
+              {(rating || 0) > 0 ? (
+                <>
+                  <div className="flex gap-0.5">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className={`w-3 h-3 ${i < Math.floor(rating || 0) ? 'text-amber-400 fill-amber-400' : 'text-white/25'}`} />
+                    ))}
+                  </div>
+                  <span className="text-xs text-white/80 font-medium">{rating}</span>
+                </>
+              ) : (
+                <span className="text-xs text-white/70 italic">Nouveau</span>
+              )}
             </div>
             {hasPromo && (
               <p className="text-xs text-rose-300 font-medium truncate flex items-center gap-1 mb-0.5">

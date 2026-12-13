@@ -12,7 +12,7 @@ import { signInWithCustomToken } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { requestVerificationEmail } from '@/lib/email';
 import {
-  ArrowRight, Star, MessageCircle, Loader2, X,
+  ArrowRight, Star, MessageCircle, Loader2, X, Eye, EyeOff,
 } from 'lucide-react';
 import TitleDecoration from '@/components/market/TitleDecoration';
 
@@ -97,6 +97,7 @@ function FAQItem({ index, question, answer, isOpen, onClick }: { index: number; 
 export default function VendorJoinPage() {
   const router = useRouter();
   const [form, setForm] = useState({ firstName: '', lastName: '', businessName: '', category: '', city: '', email: '', phone: '', password: '', terms: false });
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [platformStats, setPlatformStats] = useState<{ vendorsCount: number; weddingsCount: number } | null>(null);
@@ -593,15 +594,25 @@ export default function VendorJoinPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold tracking-[0.14em] uppercase text-charcoal-500 mb-2">Mot de passe *</label>
-                <input 
-                  type="password" 
-                  required 
-                  minLength={8} 
-                  value={form.password} 
-                  onChange={e => setField('password', e.target.value)} 
-                  className="w-full px-4 py-3 rounded-sm border border-charcoal-200 focus:border-rose-600 focus:ring-1 focus:ring-rose-200 outline-none transition-all bg-white"
-                  placeholder="8 caractères minimum"
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={8}
+                    value={form.password}
+                    onChange={e => setField('password', e.target.value)}
+                    className="w-full px-4 py-3 pr-11 rounded-sm border border-charcoal-200 focus:border-rose-600 focus:ring-1 focus:ring-rose-200 outline-none transition-all bg-white"
+                    placeholder="8 caractères minimum"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(s => !s)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-charcoal-400 hover:text-charcoal-700 transition-colors"
+                    aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <div className="flex items-start gap-3 pt-2">

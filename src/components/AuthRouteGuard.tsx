@@ -1,6 +1,7 @@
 'use client';
 
 import PageLoader from '@/components/loaders/PageLoader';
+import RequireVerifiedEmail from '@/components/RequireVerifiedEmail';
 import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
@@ -37,6 +38,10 @@ export default function AuthRouteGuard({ children, requiredArea }: Props) {
         <PageLoader variant="toast" className="!py-8" />
       </div>
     );
+  }
+
+  if (requiredArea === 'prestataire') {
+    return <RequireVerifiedEmail>{children}</RequireVerifiedEmail>;
   }
 
   return <>{children}</>;

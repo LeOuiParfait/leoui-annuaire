@@ -10,6 +10,7 @@ import {
   applyActionCode,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { markEmailVerified } from '@/lib/email';
 import { Eye, EyeOff, Mail, Lock, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -34,7 +35,13 @@ export default function ResetPasswordPage() {
     if (!oobCode) return;
     if (mode === 'verifyEmail') {
       applyActionCode(auth, oobCode)
-        .then(() => setStage('verified'))
+        .then(async () => {
+          if (auth.currentUser) {
+            try { await auth.currentUser.reload(); } catch {}
+            markEmailVerified();
+          }
+          setStage('verified');
+        })
         .catch(() => setStage('invalid'));
       return;
     }

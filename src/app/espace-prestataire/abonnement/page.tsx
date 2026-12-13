@@ -317,7 +317,7 @@ export default function AbonnementPage() {
           <PageLoader variant="toast" className="!py-8" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10 items-stretch">
           {PAID_PLANS.map((plan) => {
             const isCurrent = currentTier === plan.id && isActive;
             return (
@@ -344,7 +344,7 @@ export default function AbonnementPage() {
                 </div>
                 <p className="px-5 pt-4 font-serif italic text-charcoal-500 text-[14px] leading-snug">{plan.audience}</p>
 
-                <ul className="px-5 pt-4 pb-4 space-y-1.5">
+                <ul className="px-5 pt-4 pb-4 space-y-1.5 flex-1">
                   {plan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2 text-[13px] leading-snug text-charcoal-700">
                       <Check className="w-3.5 h-3.5 text-rose-600 flex-shrink-0 mt-0.5" />

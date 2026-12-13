@@ -21,7 +21,7 @@ export const loadPublicVendors = cache(async () => {
 
   const rawVendors = vendorsSnap.docs
     .map((d) => ({ ...d.data(), id: d.id }))
-    .filter((v: any) => v?.name && v?.status !== 'inactive')
+    .filter((v: any) => v?.name && v?.status !== 'inactive' && v?.status !== 'pending')
     .map((v: any) => ({
       id: String(v.id),
       uid: String(v.uid || v.id),

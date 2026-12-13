@@ -49,7 +49,7 @@ export async function POST(req: Request) {
         name: businessName || name,
         category: category || '',
         location: city || '',
-        status: 'active',
+        status: 'pending',
         rating: 0,
         weddingsCompleted: 0,
         images: [],

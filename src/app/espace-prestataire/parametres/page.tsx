@@ -8,12 +8,13 @@ import { auth } from '@/lib/firebase';
 import { toast } from 'sonner';
 import { sendEmail } from '@/lib/email';
 import { renderPasswordChangedEmail } from '@/lib/email-template';
-import { User, Lock, LogOut, ShieldCheck, Save } from 'lucide-react';
+import { User, Lock, LogOut, ShieldCheck, Save, Eye, EyeOff } from 'lucide-react';
 
 export default function ParametresPage() {
   const { user, signOut } = useAuth();
   const [tab, setTab] = useState<'profil' | 'securite'>('profil');
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
+  const [showPwd, setShowPwd] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const handlePasswordChange = async () => {
@@ -118,13 +119,19 @@ export default function ParametresPage() {
             ].map(f => (
               <div key={f.key}>
                 <label className="block text-sm font-medium text-charcoal-700 mb-1.5">{f.label}</label>
-                <input
-                  type="password"
-                  value={pwForm[f.key as keyof typeof pwForm]}
-                  onChange={e => setPwForm(p => ({ ...p, [f.key]: e.target.value }))}
-                  className="w-full px-4 py-2.5 border border-charcoal-200 rounded-xl text-sm bg-ivory-50 focus:outline-none focus:border-rose-400 transition-all"
-                  placeholder={f.placeholder}
-                />
+                <div className="relative">
+                  <input
+                    type={showPwd ? 'text' : 'password'}
+                    value={pwForm[f.key as keyof typeof pwForm]}
+                    onChange={e => setPwForm(p => ({ ...p, [f.key]: e.target.value }))}
+                    className="w-full px-4 py-2.5 pr-10 border border-charcoal-200 rounded-xl text-sm bg-ivory-50 focus:outline-none focus:border-rose-400 transition-all"
+                    placeholder={f.placeholder}
+                  />
+                  <button type="button" onClick={() => setShowPwd(s => !s)} aria-label={showPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-400 hover:text-charcoal-600 transition-colors">
+                    {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
             ))}
             <button

@@ -38,14 +38,6 @@ import {
   Smile,
 } from 'lucide-react';
 
-const FALLBACK_PHOTOS = [
-  'https://images.pexels.com/photos/2959192/pexels-photo-2959192.jpeg?auto=compress&cs=tinysrgb&w=1200',
-  'https://images.pexels.com/photos/1444442/pexels-photo-1444442.jpeg?auto=compress&cs=tinysrgb&w=600',
-  'https://images.pexels.com/photos/2253870/pexels-photo-2253870.jpeg?auto=compress&cs=tinysrgb&w=600',
-  'https://images.pexels.com/photos/265722/pexels-photo-265722.jpeg?auto=compress&cs=tinysrgb&w=600',
-  'https://images.pexels.com/photos/2253842/pexels-photo-2253842.jpeg?auto=compress&cs=tinysrgb&w=600',
-];
-
 type ContactForm = {
   name: string;
   email: string;
@@ -181,7 +173,7 @@ export default function VendorProfileDetailView({
   const contactButtonRef = useRef<HTMLDivElement>(null);
 
 
-  const photos: string[] = vendor.images?.length ? vendor.images : FALLBACK_PHOTOS;
+  const photos: string[] = vendor.images || [];
   const videos: string[] = vendor.videos || [];
   const faqs: { q: string; a: string }[] = vendor.faqs || [];
   const team: { name: string; role: string; bio: string; photo: string }[] = vendor.team || [];
@@ -189,7 +181,7 @@ export default function VendorProfileDetailView({
   const packages: { name: string; price: string; items: string[]; popular?: boolean }[] = vendor.packages || [];
   const avgRating = reviews.length > 0
     ? (reviews.reduce((s, r) => s + (r.rating || 5), 0) / reviews.length)
-    : (vendor.rating || 5);
+    : (Number(vendor.rating) || 0);
   const publishedReviews = useMemo(
     () => (reviews || [])
       .filter((r: any) => r.status !== 'pending')
@@ -353,7 +345,7 @@ export default function VendorProfileDetailView({
   const tabs = [
     { id: 'informations', label: 'Informations' },
     ...(faqs.length > 0 ? [{ id: 'faq', label: 'FAQ' }] : []),
-    { id: 'avis', label: `Avis (${reviews.length})` },
+    { id: 'avis', label: reviews.length > 0 ? `Avis (${reviews.length})` : 'Avis' },
     ...(reportages.length > 0 ? [{ id: 'reportages', label: `Reportages (${reportages.length})` }] : []),
     ...(activePromos.length > 0 ? [{ id: 'promotions', label: `Promotions (${activePromos.length})` }] : []),
     ...(team.length > 0 ? [{ id: 'equipe', label: `Équipe (${team.length})` }] : []),
@@ -514,6 +506,8 @@ export default function VendorProfileDetailView({
           {/* LEFT COLUMN */}
           <div className="flex-1 min-w-0 w-full overflow-x-hidden">
             {/* Photo Gallery - elegant masonry style */}
+            {photos.length > 0 ? (
+            <>
             <div className="sm:hidden w-full">
               <div className="grid grid-cols-2 gap-1">
                 <div className="col-span-2 aspect-[16/10] overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
@@ -560,6 +554,24 @@ export default function VendorProfileDetailView({
                 </div>
               </div>
             </div>
+            </>
+            ) : (
+            <div className="relative w-full aspect-[16/10] sm:aspect-auto sm:h-[460px] lg:h-[520px] rounded-2xl bg-gradient-to-br from-ivory-100 via-rose-50/60 to-champagne-50 border border-charcoal-100 flex flex-col items-center justify-center text-center px-6">
+              <div className="w-14 h-14 rounded-full bg-white/70 flex items-center justify-center mb-4">
+                <ImageIcon className="w-6 h-6 text-charcoal-400" />
+              </div>
+              <p className="font-serif text-xl text-charcoal-800">{vendor.name}</p>
+              <p className="text-sm text-charcoal-400 mt-1.5">Photos bientôt disponibles</p>
+              <button
+                onClick={() => onFavoriteToggle ? onFavoriteToggle() : setInternalFavorite((f) => !f)}
+                className="absolute top-3 right-3 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-colors z-10"
+                aria-label="Ajouter aux favoris"
+              >
+                <Heart className={`w-4 h-4 ${isFavorite ? 'text-rose-600 fill-rose-600' : 'text-ivory-700'}`} />
+              </button>
+            </div>
+            )}
+
 
             {/* Videos Section */}
             {videos.length > 0 && (
@@ -581,22 +593,30 @@ export default function VendorProfileDetailView({
               <h2 className="font-display text-[1.6rem] leading-tight text-charcoal-900 mb-1">{vendor.name}</h2>
               {vendor.tagline && <p className="text-sm text-charcoal-500 italic mb-2">{vendor.tagline}</p>}
               <div className="flex items-center gap-2 mb-2">
-                <div className="flex gap-0.5">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-4 h-4 ${i < Math.round(avgRating) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
-                    />
-                  ))}
-                </div>
-                <span className="font-semibold text-charcoal-900">{avgRating.toFixed(1)}</span>
-                <span className="text-charcoal-400">·</span>
-                <button
-                  className="text-charcoal-600 underline underline-offset-2 hover:text-rose-600 text-sm"
-                  onClick={() => scrollToSection('avis')}
-                >
-                  {reviews.length} Avis
-                </button>
+                {avgRating > 0 ? (
+                  <>
+                    <div className="flex gap-0.5">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-4 h-4 ${i < Math.round(avgRating) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
+                        />
+                      ))}
+                    </div>
+                    <span className="font-semibold text-charcoal-900">{avgRating.toFixed(1)}</span>
+                    <span className="text-charcoal-400">·</span>
+                    <button
+                      className="text-charcoal-600 underline underline-offset-2 hover:text-rose-600 text-sm"
+                      onClick={() => scrollToSection('avis')}
+                    >
+                      {reviews.length} Avis
+                    </button>
+                  </>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">
+                    Nouveau sur LeOui.net
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-1.5 text-body-sm text-charcoal-600 mb-1">
                 <MapPin className="w-4 h-4 text-charcoal-400" />
@@ -622,22 +642,30 @@ export default function VendorProfileDetailView({
               <h2 className="font-display text-[1.6rem] leading-tight text-charcoal-900 mb-1">{vendor.name}</h2>
               {vendor.tagline && <p className="text-sm text-charcoal-500 italic mb-2">{vendor.tagline}</p>}
               <div className="flex items-center gap-2 mb-2">
-                <div className="flex gap-0.5">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-4 h-4 ${i < Math.round(avgRating) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
-                    />
-                  ))}
-                </div>
-                <span className="font-semibold text-charcoal-900">{avgRating.toFixed(1)}</span>
-                <span className="text-charcoal-400">·</span>
-                <button
-                  className="text-charcoal-600 underline underline-offset-2 hover:text-rose-600 text-sm"
-                  onClick={() => scrollToSection('avis')}
-                >
-                  {reviews.length} Avis
-                </button>
+                {avgRating > 0 ? (
+                  <>
+                    <div className="flex gap-0.5">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-4 h-4 ${i < Math.round(avgRating) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
+                        />
+                      ))}
+                    </div>
+                    <span className="font-semibold text-charcoal-900">{avgRating.toFixed(1)}</span>
+                    <span className="text-charcoal-400">·</span>
+                    <button
+                      className="text-charcoal-600 underline underline-offset-2 hover:text-rose-600 text-sm"
+                      onClick={() => scrollToSection('avis')}
+                    >
+                      {reviews.length} Avis
+                    </button>
+                  </>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">
+                    Nouveau sur LeOui.net
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-1.5 text-body-sm text-charcoal-600 mb-1">
                 <MapPin className="w-4 h-4 text-charcoal-400" />
@@ -715,11 +743,11 @@ export default function VendorProfileDetailView({
               </div>
             )}
 
-            {vendor.description && (
-              <p className="text-body-lg text-charcoal-700 leading-relaxed mb-6 whitespace-pre-line break-words" style={{ overflowWrap: 'break-word', wordBreak: 'break-word' }}>{vendor.description}</p>
-            )}
+            <p className="text-body-lg text-charcoal-700 leading-relaxed mb-6 whitespace-pre-line break-words" style={{ overflowWrap: 'break-word', wordBreak: 'break-word' }}>
+              {vendor.description || `${vendor.name} est un prestataire de mariage${vendor.category ? ` (${vendor.category.toLowerCase()})` : ''}${vendor.location ? ` basé à ${vendor.location}` : ''}. Contactez-le directement pour découvrir ses prestations, ses disponibilités et obtenir un devis personnalisé pour votre mariage.`}
+            </p>
 
-            {(vendor.experience || vendor.weddingsCompleted) && (
+            {(vendor.experience || Number(vendor.weddingsCompleted) > 0) && (
               <div className="flex flex-wrap gap-4 mb-6">
                 {vendor.experience && (
                   <div className="flex items-center gap-2 px-4 py-2 bg-white border border-charcoal-200 rounded-xl">

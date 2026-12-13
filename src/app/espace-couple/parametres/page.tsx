@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useClientData } from '@/contexts/ClientDataContext';
 import { updateDocument } from '@/lib/db';
-import { User, Lock, LogOut, Save, Camera } from 'lucide-react';
+import { User, Lock, LogOut, Save, Camera, Eye, EyeOff } from 'lucide-react';
 import { uploadFile } from '@/lib/storage';
 import { toast } from 'sonner';
 import { sendEmail } from '@/lib/email';
@@ -23,6 +23,7 @@ export default function ParametresPage() {
   const [partner, setPartner] = useState(client?.partner || '');
   const [phone, setPhone] = useState(client?.phone || '');
   const [currentPassword, setCurrentPassword] = useState('');
+  const [showPwd, setShowPwd] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [changingPwd, setChangingPwd] = useState(false);
@@ -172,8 +173,14 @@ export default function ParametresPage() {
               {[{label:'Actuel',val:currentPassword,set:setCurrentPassword},{label:'Nouveau',val:newPassword,set:setNewPassword},{label:'Confirmer',val:confirmPassword,set:setConfirmPassword}].map(f=>(
                 <div key={f.label}>
                   <label className="block text-sm font-medium text-charcoal-700 mb-1.5">{f.label}</label>
-                  <input type="password" value={f.val} onChange={e=>f.set(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-charcoal-200 rounded-xl text-sm bg-ivory-50 focus:outline-none focus:border-rose-400 transition-all" />
+                  <div className="relative">
+                    <input type={showPwd ? 'text' : 'password'} value={f.val} onChange={e=>f.set(e.target.value)}
+                      className="w-full px-4 py-2.5 pr-10 border border-charcoal-200 rounded-xl text-sm bg-ivory-50 focus:outline-none focus:border-rose-400 transition-all" />
+                    <button type="button" onClick={()=>setShowPwd(s=>!s)} aria-label={showPwd ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-400 hover:text-charcoal-600 transition-colors">
+                      {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
               ))}
               <button onClick={handleChangePassword} disabled={changingPwd||!currentPassword||!newPassword||!confirmPassword}

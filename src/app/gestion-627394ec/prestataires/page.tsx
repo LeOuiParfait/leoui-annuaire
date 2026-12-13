@@ -9,7 +9,7 @@ import { renderVendorStatusEmail } from '@/lib/email-template';
 import { toast } from 'sonner';
 import {
   Store, Search, Star, MapPin, ChevronLeft, ChevronRight,
-  ExternalLink, CheckCircle, XCircle, RefreshCw,
+  ExternalLink, CheckCircle, XCircle, RefreshCw, Clock,
 } from 'lucide-react';
 import Link from 'next/link';
 import { btnOutline, btnPrimary, small } from '@/components/admin/buttons';
@@ -179,10 +179,11 @@ export default function AdminPrestatairesPage() {
       <LocationFilterInput filter={where} label="Filtrer par ville, département ou région" />
 
       {/* Stats strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {[
           { label: 'Total', value: vendors.length, color: 'text-charcoal-900' },
-          { label: 'Actifs', value: vendors.filter(v => v.status !== 'inactive').length, color: 'text-green-700' },
+          { label: 'Actifs', value: vendors.filter(v => v.status !== 'inactive' && v.status !== 'pending').length, color: 'text-green-700' },
+          { label: 'En attente', value: vendors.filter(v => v.status === 'pending').length, color: 'text-amber-600' },
           { label: 'Inactifs', value: vendors.filter(v => v.status === 'inactive').length, color: 'text-red-600' },
           { label: 'Catégories', value: categories.length - 1, color: 'text-rose-600' },
         ].map(s => (
@@ -203,7 +204,8 @@ export default function AdminPrestatairesPage() {
         <>
           <div className="bg-white rounded-2xl border border-charcoal-100 overflow-hidden shadow-soft divide-y divide-charcoal-100">
             {paginated.map((vendor, idx) => {
-              const isActive = vendor.status !== 'inactive';
+              const isPending = vendor.status === 'pending';
+              const isActive = !isPending && vendor.status !== 'inactive';
               const cover = vendor.images?.[0];
               const gk = groupKey(vendor);
               const header = groupBy !== 'none' && (idx === 0 || groupKey(paginated[idx - 1]) !== gk);
@@ -231,6 +233,11 @@ export default function AdminPrestatairesPage() {
                       <span className="text-[0.65rem] font-medium px-2 py-0.5 rounded-full bg-champagne-100 text-champagne-700 flex-shrink-0">
                         {vendor.category}
                       </span>
+                      {isPending && (
+                        <span className="text-[0.65rem] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex-shrink-0">
+                          E-mail non vérifié
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-3 mt-0.5 text-xs text-charcoal-400">
                       {vendor.location && (
@@ -256,14 +263,16 @@ export default function AdminPrestatairesPage() {
                   <button
                     onClick={() => toggleStatus(vendor)}
                     disabled={updatingId === vendor.id}
-                    title={isActive ? 'Désactiver' : 'Activer'}
+                    title={isPending ? 'E-mail non vérifié — activer manuellement' : isActive ? 'Désactiver' : 'Activer'}
                     className="flex-shrink-0 p-1.5 rounded-lg hover:bg-stone-100 transition-colors disabled:opacity-50"
                   >
                     {updatingId === vendor.id
                       ? <ChampagneSpinner className="w-4 h-4 text-charcoal-400" />
-                      : isActive
-                        ? <CheckCircle className="w-4 h-4 text-green-500" />
-                        : <XCircle className="w-4 h-4 text-red-400" />
+                      : isPending
+                        ? <Clock className="w-4 h-4 text-amber-500" />
+                        : isActive
+                          ? <CheckCircle className="w-4 h-4 text-green-500" />
+                          : <XCircle className="w-4 h-4 text-red-400" />
                     }
                   </button>
 

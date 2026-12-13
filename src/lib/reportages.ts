@@ -74,3 +74,13 @@ export function reportageHeading(r: { coupleNames?: string; title?: string }, ve
 export function reportageHref(vendor: { id?: string; uid?: string; name?: string; category?: string }, index: number): string {
   return `${vendorCanonicalPath(vendor)}/reportages/${index}`;
 }
+
+/** Date saisie via <input type="date"> (yyyy-mm-dd) → affichage français jj/mm/aaaa ; legacy libre inchangé. */
+export function formatReportageDate(date?: string): string {
+  if (!date) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
+  if (!m) return date;
+  const [y, mo, d] = [+m[1], +m[2], +m[3]];
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return date;
+  return `${m[3]}/${m[2]}/${m[1]}`;
+}

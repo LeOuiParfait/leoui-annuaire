@@ -8,7 +8,7 @@ import CityAutocompleteInput from '@/components/CityAutocompleteInput';
 import { VENDOR_CATEGORY_GROUPS } from '@/lib/vendor-categories';
 import { Camera, MapPin, Save, Plus, X, Eye, ExternalLink, Globe, Star, Clock, Euro, CheckCircle, Instagram, Linkedin, Upload, Loader2, Trash2, ChevronDown, ChevronUp, Video, ArrowUp, ArrowDown, Lock, Play, Image as ImageIcon } from 'lucide-react';
 import { hasActivePlan } from '@/lib/subscription-access';
-import { normalizeReportages, reportageCover } from '@/lib/reportages';
+import { normalizeReportages, reportageCover, formatReportageDate } from '@/lib/reportages';
 import { getDocuments, setDocument, updateDocument } from '@/lib/db';
 import { uploadFile } from '@/lib/storage';
 import { toast } from 'sonner';
@@ -1146,7 +1146,7 @@ export default function MonAnnoncePage() {
                         </span>
                         <div className="absolute bottom-0 p-2">
                           <p className="text-white text-xs font-medium">{r.title}</p>
-                          {r.date && <p className="text-white/70 text-[10px]">{r.date}</p>}
+                          {r.date && <p className="text-white/70 text-[10px]">{formatReportageDate(r.date)}</p>}
                         </div>
                         <button onClick={() => removeReportage(i)}
                           className="absolute top-1.5 right-1.5 w-5 h-5 bg-black/60 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1167,9 +1167,9 @@ export default function MonAnnoncePage() {
                       <input type="text" value={newReport.location} onChange={e => setNewReport(p => ({ ...p, location: e.target.value }))}
                         className="px-3 py-2 border border-charcoal-200 rounded-xl text-sm bg-white focus:outline-none focus:border-rose-400 transition-all"
                         placeholder="Lieu (ex: Ris-Orangis, Essonne)" />
-                      <input type="text" value={newReport.date} onChange={e => setNewReport(p => ({ ...p, date: e.target.value }))}
+                      <input type="date" value={newReport.date} onChange={e => setNewReport(p => ({ ...p, date: e.target.value }))}
                         className="px-3 py-2 border border-charcoal-200 rounded-xl text-sm bg-white focus:outline-none focus:border-rose-400 transition-all"
-                        placeholder="Date (ex: 26/09/2026)" />
+                        title="Date du reportage" />
                     </div>
                     {newReport.images.length > 0 && (
                       <div className="flex flex-wrap gap-2">

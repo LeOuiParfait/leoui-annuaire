@@ -6,6 +6,7 @@ import {
   reportageCover,
   reportagePhotoCount,
   reportageHeading,
+  formatReportageDate,
   reportageHref,
 } from './reportages';
 
@@ -94,5 +95,21 @@ describe('reportages — helpers', () => {
     assert.equal(out[0].title, 'A');
     assert.equal(out[1].title, 'B');
     assert.equal(normalizeReportages('nope' as any).length, 0);
+  });
+});
+
+describe('formatReportageDate', () => {
+  test('12. formate une date ISO yyyy-mm-dd en jj/mm/aaaa', () => {
+    assert.equal(formatReportageDate('2026-09-26'), '26/09/2026');
+    assert.equal(formatReportageDate('2024-06-01'), '01/06/2024');
+  });
+  test('13. laisse passer les dates legacy / libres', () => {
+    assert.equal(formatReportageDate('Juin 2024'), 'Juin 2024');
+    assert.equal(formatReportageDate('26/09/2026'), '26/09/2026');
+    assert.equal(formatReportageDate(''), '');
+    assert.equal(formatReportageDate(undefined), '');
+  });
+  test('14. rejette les ISO invalides (mois 13)', () => {
+    assert.equal(formatReportageDate('2026-13-40'), '2026-13-40');
   });
 });

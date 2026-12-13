@@ -7,6 +7,7 @@ import Footer from '@/components/Footer';
 import { vendorHref, vendorCategorySlug } from '@/lib/vendor-slug';
 import { LISTING_BASE } from '@/lib/vendor-slugs';
 import { ChevronLeft, ChevronRight, X, Image as ImageIcon } from 'lucide-react';
+import { formatReportageDate } from '@/lib/reportages';
 import type { ReportageData } from '@/lib/reportages';
 
 type VendorLite = {
@@ -73,7 +74,7 @@ export default function ReportageDetailClient({ vendor, reportage, heading }: { 
                 <p className="font-serif text-xl text-charcoal-900">{reportage.coupleNames || reportage.title}</p>
                 <p className="text-sm text-charcoal-500 mt-1.5">Reportage publié par {vendor.name}</p>
                 {reportage.location && <p className="text-sm text-charcoal-500">{reportage.location}</p>}
-                {reportage.date && <p className="text-sm text-charcoal-500">{reportage.date}</p>}
+                {reportage.date && <p className="text-sm text-charcoal-500">{formatReportageDate(reportage.date)}</p>}
               </div>
             </div>
           )}

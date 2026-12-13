@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import VendorCard from '@/components/VendorCard';
 import { vendorHref } from '@/lib/vendor-slug';
-import { normalizeReportages, reportageCover, reportagePhotoCount, reportageHeading, reportageHref } from '@/lib/reportages';
+import { normalizeReportages, reportageCover, reportagePhotoCount, reportageHeading, reportageHref, formatReportageDate } from '@/lib/reportages';
 import SimilarVendorsCarousel from '@/components/SimilarVendorsCarousel';
 import { toast } from 'sonner';
 import { incrementDocumentFields, addDocument, getDocument } from '@/lib/db';
@@ -214,6 +214,7 @@ export default function VendorProfileDetailView({
   const [showReviewConfirmation, setShowReviewConfirmation] = useState(false);
   const [expandedReview, setExpandedReview] = useState<any | null>(null);
   const reviewsScrollRef = useRef<HTMLDivElement>(null);
+  const reportagesRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const [clientPhotos, setClientPhotos] = useState<Record<string, string>>({});
@@ -978,22 +979,50 @@ export default function VendorProfileDetailView({
 
         {reportages.length > 0 && (
           <section id="vsec-reportages" data-vsec className="scroll-mt-32 sm:scroll-mt-44">
-          <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Reportages</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="font-serif text-2xl text-charcoal-900">Reportages</h2>
+            {reportages.length > 2 && (
+              <div className="hidden sm:flex items-center gap-2">
+                <button onClick={() => reportagesRef.current?.scrollBy({ left: -(reportagesRef.current.clientWidth / 2 + 20), behavior: 'smooth' })}
+                  className="w-9 h-9 rounded-full border border-charcoal-200 flex items-center justify-center hover:border-rose-400 hover:text-rose-600 transition-colors" aria-label="Reportages précédents">
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button onClick={() => reportagesRef.current?.scrollBy({ left: reportagesRef.current.clientWidth / 2 + 20, behavior: 'smooth' })}
+                  className="w-9 h-9 rounded-full border border-charcoal-200 flex items-center justify-center hover:border-rose-400 hover:text-rose-600 transition-colors" aria-label="Reportages suivants">
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
+          <div ref={reportagesRef} className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {reportages.map((r, i) => (
-              <Link key={i} href={reportageHref(vendor, i)} className="group relative rounded-2xl overflow-hidden block h-48 sm:h-60 bg-charcoal-100">
-                <img
-                  src={reportageCover(r)}
-                  alt={r.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                <span className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 bg-black/60 backdrop-blur-sm text-white text-xs font-medium rounded-full">
-                  <ImageIcon className="w-3.5 h-3.5" /> {reportagePhotoCount(r)} photo{reportagePhotoCount(r) > 1 ? 's' : ''}
-                </span>
-                <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5">
-                  {r.date && <p className="text-xs text-white/70 mb-1">{r.date}</p>}
-                  <h3 className="font-serif text-white text-sm sm:text-base leading-snug">{reportageHeading(r, vendor.name)}</h3>
+              <Link key={i} href={reportageHref(vendor, i)}
+                className="group snap-start shrink-0 w-full sm:w-[calc(50%-0.625rem)] bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:border-rose-200 transition-all">
+                <div className="relative h-52 sm:h-60 bg-charcoal-100 overflow-hidden">
+                  <img
+                    src={reportageCover(r)}
+                    alt={r.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                  <span className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 bg-white/90 backdrop-blur-sm text-charcoal-800 text-xs font-medium rounded-full shadow-sm">
+                    <ImageIcon className="w-3.5 h-3.5 text-rose-500" /> {reportagePhotoCount(r)} photo{reportagePhotoCount(r) > 1 ? 's' : ''}
+                  </span>
+                </div>
+                <div className="p-5 sm:p-6">
+                  {r.date && (
+                    <p className="text-[11px] uppercase tracking-[0.18em] text-rose-500 font-medium mb-2">{formatReportageDate(r.date)}</p>
+                  )}
+                  <h3 className="font-serif text-lg sm:text-xl text-charcoal-900 leading-snug group-hover:text-rose-700 transition-colors">{reportageHeading(r, vendor.name)}</h3>
+                  {r.location && (
+                    <p className="flex items-center gap-1.5 text-xs text-charcoal-400 mt-2 italic">
+                      <MapPin className="w-3 h-3 shrink-0" /> {r.location}
+                    </p>
+                  )}
+                  <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
+                    <span className="text-xs text-charcoal-400 italic">Voir le reportage</span>
+                    <ChevronRight className="w-4 h-4 text-rose-400 group-hover:translate-x-1 transition-transform" />
+                  </div>
                 </div>
               </Link>
             ))}

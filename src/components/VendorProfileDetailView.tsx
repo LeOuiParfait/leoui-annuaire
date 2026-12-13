@@ -9,6 +9,7 @@ import { vendorHref } from '@/lib/vendor-slug';
 import SimilarVendorsCarousel from '@/components/SimilarVendorsCarousel';
 import { toast } from 'sonner';
 import { incrementDocumentFields, addDocument, getDocument } from '@/lib/db';
+import { hasActivePlan } from '@/lib/subscription-access';
 import {
   Star,
   MapPin,
@@ -177,7 +178,7 @@ export default function VendorProfileDetailView({
 
 
   const photos: string[] = vendor.images || [];
-  const videos: string[] = vendor.videos || [];
+  const videos: string[] = hasActivePlan(vendor) ? (vendor.videos || []) : [];
   const faqs: { q: string; a: string }[] = vendor.faqs || [];
   const team: { name: string; role: string; bio: string; photo: string }[] = vendor.team || [];
   const reportages: { title: string; date: string; imageUrl: string; videoUrl?: string }[] = vendor.reportages || [];
@@ -1174,17 +1175,46 @@ export default function VendorProfileDetailView({
             )}
 
 
-            {/* Videos Section */}
+            {/* Videos Section — style "Rencontre" : vidéo + panneau de présentation */}
             {videos.length > 0 && (
               <div className="mt-6">
                 <h3 className="text-sm font-medium text-charcoal-700 mb-3 flex items-center gap-2">
                   <Video className="w-4 h-4 text-rose-600" />
                   Vidéos de présentation
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {videos.map((video, i) => (
-                    <VideoCard key={video} src={video} poster={photos[0]} label={`Lire la vidéo ${i + 1}`} />
-                  ))}
+                <div className="grid grid-cols-1 md:grid-cols-[1.3fr_1fr] gap-5 items-center bg-[#fbf8f5] border border-charcoal-100 rounded-2xl p-4 sm:p-5">
+                  <div className="space-y-3">
+                    {videos.map((video, i) => (
+                      <VideoCard key={video} src={video} poster={photos[0]} label={`Lire la vidéo ${i + 1}`} />
+                    ))}
+                  </div>
+                  <div>
+                    <h2 className="font-serif text-2xl text-charcoal-900 mb-1.5">Rencontrez {vendor.name}</h2>
+                    <p className="text-sm text-charcoal-500 mb-3">Découvrez leur manière de travailler avant de leur écrire.</p>
+                    {(vendor.tags?.length > 0 || !!vendor.responseTime) && (
+                      <ul className="space-y-1.5 mb-4">
+                        {(vendor.tags || []).slice(0, 3).map((tag: string) => (
+                          <li key={tag} className="flex items-center gap-2 text-sm text-charcoal-700">
+                            <Check className="w-4 h-4 text-rose-600 shrink-0" />
+                            {tag}
+                          </li>
+                        ))}
+                        {!!vendor.responseTime && (
+                          <li className="flex items-center gap-2 text-sm text-charcoal-700">
+                            <Check className="w-4 h-4 text-rose-600 shrink-0" />
+                            Réponse en {vendor.responseTime}
+                          </li>
+                        )}
+                      </ul>
+                    )}
+                    <button
+                      type="button"
+                      onClick={openContact}
+                      className="bg-rose-600 hover:bg-rose-700 text-white font-medium py-3 px-5 rounded-xl transition-colors text-sm"
+                    >
+                      Parler de notre mariage
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

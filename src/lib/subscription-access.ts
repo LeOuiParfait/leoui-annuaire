@@ -51,6 +51,14 @@ export function entitlementsFromTier(tier: SubscriptionTier): SubscriptionEntitl
   };
 }
 
+/** Une formule est active si le pro a un tier payant ET un statut actif
+ *  (abonnement Stripe/PayPal, essai offert ou formule offerte). */
+export function hasActivePlan(vendor: any): boolean {
+  const tier = vendor?.subscriptionTier || 'free';
+  const status = vendor?.subscriptionStatus || 'inactive';
+  return tier !== 'free' && status === 'active';
+}
+
 export function getStripeSubscriptionPeriod(sub: Stripe.Subscription): {
   periodStart: string | null;
   periodEnd: string | null;

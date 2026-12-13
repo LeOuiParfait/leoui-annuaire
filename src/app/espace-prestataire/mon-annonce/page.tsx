@@ -6,7 +6,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import PrestataireDashboardLayout from '../PrestataireDashboardLayout';
 import CityAutocompleteInput from '@/components/CityAutocompleteInput';
 import { VENDOR_CATEGORY_GROUPS } from '@/lib/vendor-categories';
-import { Camera, MapPin, Save, Plus, X, Eye, ExternalLink, Globe, Star, Clock, Euro, CheckCircle, Instagram, Linkedin, Upload, Loader2, Trash2, ChevronDown, ChevronUp, Video, ArrowUp, ArrowDown } from 'lucide-react';
+import { Camera, MapPin, Save, Plus, X, Eye, ExternalLink, Globe, Star, Clock, Euro, CheckCircle, Instagram, Linkedin, Upload, Loader2, Trash2, ChevronDown, ChevronUp, Video, ArrowUp, ArrowDown, Lock } from 'lucide-react';
+import { hasActivePlan } from '@/lib/subscription-access';
 import { getDocuments, setDocument, updateDocument } from '@/lib/db';
 import { uploadFile } from '@/lib/storage';
 import { toast } from 'sonner';
@@ -104,6 +105,7 @@ export default function MonAnnoncePage() {
   const [saving, setSaving] = useState(false);
   const [announcementId, setAnnouncementId] = useState<string | null>(null);
   const [reviewStats, setReviewStats] = useState<{ rating: number; reviewCount: number }>({ rating: 0, reviewCount: 0 });
+  const [planActive, setPlanActive] = useState(false);
   const [form, setForm] = useState({
     name: '',
     tagline: '',
@@ -186,6 +188,7 @@ export default function MonAnnoncePage() {
             reportages: d.reportages || [],
           });
           setReviewStats({ rating: Number(d.rating) || 0, reviewCount: Number(d.reviewCount) || 0 });
+          setPlanActive(hasActivePlan(d));
         } else {
           setForm(prev => ({ ...prev, name: user.displayName || '' }));
         }
@@ -640,10 +643,45 @@ export default function MonAnnoncePage() {
             {/* Vidéos */}
             <div className="bg-white rounded-2xl shadow-sm p-6">
               <button onClick={() => toggleSection('videos')} className="w-full flex items-center justify-between mb-1">
-                <h2 className="text-xs font-semibold text-charcoal-500 uppercase tracking-wider">Vidéos de présentation</h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-xs font-semibold text-charcoal-500 uppercase tracking-wider">Vidéos de présentation</h2>
+                  {!planActive && <span className="px-2 py-0.5 bg-rose-100 text-rose-600 text-[10px] font-medium rounded-full">Formules</span>}
+                </div>
                 {sections.videos ? <ChevronUp className="w-4 h-4 text-charcoal-400" /> : <ChevronDown className="w-4 h-4 text-charcoal-400" />}
               </button>
-              {sections.videos && (
+              {sections.videos && !planActive && (
+                <div className="rounded-xl border border-charcoal-200 bg-stone-50/80 p-5 mt-3">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0">
+                      <Lock className="w-4 h-4 text-rose-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-charcoal-900">Fonctionnalité réservée aux formules</p>
+                      <p className="text-[13px] text-charcoal-600 leading-relaxed mt-1.5">
+                        <strong className="text-charcoal-800">Une photo raconte, une vidéo émeut.</strong>{' '}
+                        Les couples ne choisissent pas seulement un prestataire : ils choisissent une personne à qui
+                        confier le plus beau jour de leur vie. Trente secondes de vidéo — votre visage, votre voix,
+                        votre façon de travailler — créent cette confiance que vingt photos ne suffisent pas à installer.
+                      </p>
+                      <p className="text-[13px] text-charcoal-600 leading-relaxed mt-2">
+                        Les prestataires qui se présentent en vidéo se démarquent dans les résultats : les couples
+                        s'arrêtent, regardent, se projettent — et contactent plus facilement, souvent déjà convaincus.
+                      </p>
+                      <Link href="/espace-prestataire/abonnement"
+                        className="mt-3.5 inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl transition-colors">
+                        Découvrir les formules
+                      </Link>
+                      <p className="text-[11px] text-charcoal-400 mt-2">Disponible dès la formule Essentiel — essai offert possible.</p>
+                      {form.videos.length > 0 && (
+                        <p className="text-xs text-amber-700 mt-3 pt-3 border-t border-charcoal-100">
+                          {form.videos.length} vidéo{form.videos.length > 1 ? 's' : ''} en ligne — masquée{form.videos.length > 1 ? 's' : ''} publiquement tant qu'aucune formule n'est active.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+              {sections.videos && planActive && (
                 <>
                   <p className="text-xs text-charcoal-400 mb-4">Ajoutez jusqu'à {MAX_VIDEOS} vidéos de maximum {MAX_VIDEO_SIZE_MB}MB pour présenter votre travail.</p>
                   

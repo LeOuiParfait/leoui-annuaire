@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import VendorCard from '@/components/VendorCard';
 import { vendorHref } from '@/lib/vendor-slug';
+import { normalizeReportages, reportageCover, reportagePhotoCount, reportageHeading, reportageHref } from '@/lib/reportages';
 import SimilarVendorsCarousel from '@/components/SimilarVendorsCarousel';
 import { toast } from 'sonner';
 import { incrementDocumentFields, addDocument, getDocument } from '@/lib/db';
@@ -229,7 +230,7 @@ export default function VendorProfileDetailView({
   const portfolioVideos: string[] = hasActivePlan(vendor) ? (vendor.portfolioVideos || []) : [];
   const faqs: { q: string; a: string }[] = vendor.faqs || [];
   const team: { name: string; role: string; bio: string; photo: string }[] = vendor.team || [];
-  const reportages: { title: string; date: string; imageUrl: string; videoUrl?: string }[] = vendor.reportages || [];
+  const reportages = normalizeReportages(vendor.reportages);
   const packages: { name: string; price: string; items: string[]; popular?: boolean }[] = vendor.packages || [];
   const avgRating = reviews.length > 0
     ? (reviews.reduce((s, r) => s + (r.rating || 5), 0) / reviews.length)
@@ -980,34 +981,21 @@ export default function VendorProfileDetailView({
           <h2 className="font-serif text-2xl text-charcoal-900 mb-5">Reportages</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
             {reportages.map((r, i) => (
-              <article key={i} className="group relative rounded-2xl overflow-hidden cursor-pointer bg-rose-600">
-                {r.videoUrl ? (
-                  <div className="relative">
-                    <video
-                      src={r.videoUrl}
-                      poster={r.imageUrl || undefined}
-                      controls
-                      playsInline
-                      preload="metadata"
-                      className="w-full h-48 sm:h-60 object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-                  </div>
-                ) : (
-                  <div className="h-48 sm:h-60">
-                    <img
-                      src={r.imageUrl}
-                      alt={r.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                  </div>
-                )}
-                <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5 pointer-events-none">
+              <Link key={i} href={reportageHref(vendor, i)} className="group relative rounded-2xl overflow-hidden block h-48 sm:h-60 bg-charcoal-100">
+                <img
+                  src={reportageCover(r)}
+                  alt={r.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                <span className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 bg-black/60 backdrop-blur-sm text-white text-xs font-medium rounded-full">
+                  <ImageIcon className="w-3.5 h-3.5" /> {reportagePhotoCount(r)} photo{reportagePhotoCount(r) > 1 ? 's' : ''}
+                </span>
+                <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5">
                   {r.date && <p className="text-xs text-white/70 mb-1">{r.date}</p>}
-                  <h3 className="font-serif text-white text-sm sm:text-base leading-snug">{r.title}</h3>
+                  <h3 className="font-serif text-white text-sm sm:text-base leading-snug">{reportageHeading(r, vendor.name)}</h3>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
           </section>

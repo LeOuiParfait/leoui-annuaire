@@ -273,18 +273,22 @@ export function VendorProfileForm({ draft, onSave }: { draft: ProfileDraft; onSa
           <div className="grid sm:grid-cols-2 gap-5">
             {d.reportages.map((r, i) => (
               <figure key={i}>
-                {r.videoUrl ? <VideoPlayer url={r.videoUrl} /> : r.imageUrl ? <img src={r.imageUrl} alt="" className="w-full aspect-video object-cover bg-stone-100" /> : <div className="aspect-video bg-stone-100" />}
-                <figcaption className="text-sm text-charcoal-800 mt-2">{r.title}{r.date && <span className="text-charcoal-400"> · {r.date}</span>}</figcaption>
+                {r.videoUrl ? <VideoPlayer url={r.videoUrl} /> : (r.images?.[0] || r.imageUrl) ? <img src={r.images?.[0] || r.imageUrl} alt="" className="w-full aspect-video object-cover bg-stone-100" /> : <div className="aspect-video bg-stone-100" />}
+                <figcaption className="text-sm text-charcoal-800 mt-2">{r.title}{r.date && <span className="text-charcoal-400"> · {r.date}</span>}{(r.images?.length ?? 0) > 1 && <span className="text-charcoal-400"> · {r.images.length} photos</span>}</figcaption>
               </figure>
             ))}
           </div>
         ) : <Empty>Aucun reportage.</Empty>)}
         edit={(l, set) => (
-          <Repeater<Reportage> items={l.reportages} onChange={(reportages) => set({ reportages })} addLabel="Ajouter un reportage" blank={{ title: '', date: '', imageUrl: '', videoUrl: '' }}
+          <Repeater<Reportage> items={l.reportages} onChange={(reportages) => set({ reportages })} addLabel="Ajouter un reportage" blank={{ title: '', coupleNames: '', location: '', date: '', images: [], imageUrl: '', videoUrl: '' }}
             render={(r, s) => (<>
               <Field label="Titre"><input value={r.title} onChange={(e) => s({ title: e.target.value })} className={input} /></Field>
+              <Field label="Mariés"><input value={r.coupleNames} onChange={(e) => s({ coupleNames: e.target.value })} className={input} placeholder="Patricia & Ousman" /></Field>
+              <Field label="Lieu"><input value={r.location} onChange={(e) => s({ location: e.target.value })} className={input} /></Field>
               <Field label="Date"><input value={r.date} onChange={(e) => s({ date: e.target.value })} className={input} /></Field>
-              <Field label="Image (adresse https://)"><input value={r.imageUrl} onChange={(e) => s({ imageUrl: e.target.value })} className={input} /></Field>
+              <Field label="Images (une adresse https:// par ligne)">
+                <textarea value={(r.images || []).join('\n')} onChange={(e) => s({ images: e.target.value.split('\n').map((x) => x.trim()).filter(Boolean), imageUrl: e.target.value.split('\n').map((x) => x.trim()).filter(Boolean)[0] || '' })} className={input} rows={4} />
+              </Field>
               <Field label="Vidéo (adresse https://)"><input value={r.videoUrl} onChange={(e) => s({ videoUrl: e.target.value })} className={input} /></Field>
             </>)} />
         )} />

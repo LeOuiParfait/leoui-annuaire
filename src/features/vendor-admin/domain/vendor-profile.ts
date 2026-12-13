@@ -6,7 +6,7 @@ export class VendorProfileError extends ValidationError {}
 export interface Faq { q: string; a: string }
 export interface TeamMember { name: string; role: string; bio: string; photo: string }
 export interface Package { name: string; price: string; items: string[]; popular: boolean }
-export interface Reportage { title: string; date: string; imageUrl: string; videoUrl: string }
+export interface Reportage { title: string; coupleNames: string; location: string; date: string; images: string[]; imageUrl: string; videoUrl: string }
 
 export interface VendorProfile {
   name: string;
@@ -106,10 +106,16 @@ export function sanitizeVendorPatch(body: unknown): Partial<VendorProfile> {
     name: str(x?.name ?? '', 'nom de formule', 120), price: str(x?.price ?? '', 'prix', 60),
     items: list(x?.items ?? [], 'prestations', (i) => str(i, 'prestation', 200)).filter(Boolean), popular: Boolean(x?.popular),
   })).filter((p) => p.name);
-  if (b.reportages !== undefined) out.reportages = list<Reportage>(b.reportages, 'reportages', (x) => ({
-    title: str(x?.title ?? '', 'titre', 200), date: str(x?.date ?? '', 'date', 40),
-    imageUrl: urlOrEmpty(x?.imageUrl ?? '', 'image'), videoUrl: urlOrEmpty(x?.videoUrl ?? '', 'vidéo'),
-  })).filter((r) => r.title);
+  if (b.reportages !== undefined) out.reportages = list<Reportage>(b.reportages, 'reportages', (x) => {
+    const images = list(x?.images ?? [], 'images', (i) => urlOrEmpty(i, 'image')).filter(Boolean);
+    const legacyCover = urlOrEmpty(x?.imageUrl ?? '', 'image');
+    if (!images.length && legacyCover) images.push(legacyCover);
+    return {
+      title: str(x?.title ?? '', 'titre', 200), coupleNames: str(x?.coupleNames ?? '', 'couple', 200),
+      location: str(x?.location ?? '', 'lieu', 200), date: str(x?.date ?? '', 'date', 40),
+      images, imageUrl: images[0] || legacyCover, videoUrl: urlOrEmpty(x?.videoUrl ?? '', 'vidéo'),
+    };
+  }).filter((r) => r.title);
 
   if (!Object.keys(out).length) throw new VendorProfileError('Aucune modification à enregistrer');
   return out as Partial<VendorProfile>;

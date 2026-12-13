@@ -498,6 +498,19 @@ videos: string[]            // vidéo de présentation (1 max, URL Cloudinary)
 videoPoster: string|null    // couverture custom de la vidéo de présentation (URL Cloudinary)
 portfolioVideos: string[]   // vidéos de réalisations, ordre = ordre d'affichage (drag-drop dans Mon annonce)
 ```
+
+Reportages de mariage : `vendors/{id}.reportages: Reportage[]`
+```
+title: string               // titre libre (requis)
+coupleNames: string         // ex. "Patricia & Ousman" → titre public « Mariage X & Y de <vendeur> »
+location: string            // lieu du mariage
+date: string                // affichage libre (ex. "26/09/2026")
+images: string[]            // galerie du reportage, images[0] = couverture (ordre = ordre d'affichage)
+imageUrl: string            // legacy, synchronisé avec images[0]
+videoUrl: string            // legacy uniquement (les nouveaux reportages sont des images)
+```
+Normalisation/URLs : `src/lib/reportages.ts` (`normalizeReportage`, `reportageHref`).
+Page détail publique : `/prestataires-mariage/<cat>/<nom>--<id4>/reportages/<index>` (galerie + lightbox).
 Classement manuel : `vendors/{id}.adminRanks: { "<categorie-slug|tous>__<lieu-slug|partout>": rang }` (ex. `photo-mariage__paris: 1`).
 Écrit uniquement via `PUT/DELETE /api/admin/vendors/ranking` (Admin SDK). Clé = `rankScopeKey()` (`src/lib/vendor-ranking.ts`) ; la liste publique place les prestataires classés avant les autres (tri « Pertinence »).
 

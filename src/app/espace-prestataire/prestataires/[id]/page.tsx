@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { vendorParamToId } from '@/lib/vendor-slug';
 import { resolveVendorDocId } from '@/lib/vendor-resolve';
+import { normalizeReportages, reportageCover, reportageHref } from '@/lib/reportages';
 
 interface VendorProfile {
   id: string;
@@ -191,18 +192,21 @@ export default function VendorProfileInPrestatairePage({ params }: { params: { i
                 ))}
                 {activeTab === 'reportages' && (
                   <div className="grid sm:grid-cols-2 gap-3">
-                    {vendor.reportages?.map((r, i) => (
-                      <div key={i} className="rounded-xl overflow-hidden bg-stone-100">
-                        {r.videoUrl ? (
-                          <video src={r.videoUrl} poster={r.imageUrl} controls playsInline className="w-full h-44 object-cover" />
-                        ) : r.imageUrl ? (
-                          <img src={r.imageUrl} alt={r.title} className="w-full h-44 object-cover" />
+                    {normalizeReportages(vendor.reportages).map((r, i) => (
+                      <a key={i} href={reportageHref(vendor, i)} className="rounded-xl overflow-hidden bg-stone-100 block group">
+                        {reportageCover(r) ? (
+                          <div className="relative">
+                            <img src={reportageCover(r)} alt={r.title} className="w-full h-44 object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+                            <span className="absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 bg-black/60 text-white text-[10px] font-medium rounded-full">
+                              <ImageIcon className="w-3 h-3" /> {r.images.length || 1}
+                            </span>
+                          </div>
                         ) : null}
                         <div className="p-3">
                           <p className="text-sm font-medium text-charcoal-900">{r.title}</p>
                           <p className="text-xs text-charcoal-400 mt-0.5">{r.date}</p>
                         </div>
-                      </div>
+                      </a>
                     ))}
                   </div>
                 )}

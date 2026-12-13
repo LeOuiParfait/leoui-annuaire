@@ -8,6 +8,7 @@ import CityAutocompleteInput from '@/components/CityAutocompleteInput';
 import { VENDOR_CATEGORY_GROUPS } from '@/lib/vendor-categories';
 import { Camera, MapPin, Save, Plus, X, Eye, ExternalLink, Globe, Star, Clock, Euro, CheckCircle, Instagram, Linkedin, Upload, Loader2, Trash2, ChevronDown, ChevronUp, Video, ArrowUp, ArrowDown, Lock, Play, Image as ImageIcon } from 'lucide-react';
 import { hasActivePlan } from '@/lib/subscription-access';
+import { normalizeReportages, reportageCover } from '@/lib/reportages';
 import { getDocuments, setDocument, updateDocument } from '@/lib/db';
 import { uploadFile } from '@/lib/storage';
 import { toast } from 'sonner';
@@ -16,7 +17,7 @@ import Link from 'next/link';
 type Faq = { q: string; a: string };
 type TeamMember = { name: string; role: string; bio: string; photo: string };
 type Package = { name: string; price: string; items: string[]; popular: boolean };
-type Reportage = { title: string; date: string; imageUrl: string; videoUrl?: string };
+type Reportage = { title: string; coupleNames: string; location: string; date: string; images: string[]; imageUrl: string; videoUrl?: string };
 
 function RingProgress({ value, max, label, sub, color = '#E11D48' }: { value: number; max: number; label: string; sub: string; color?: string }) {
   const r = 26;
@@ -153,9 +154,8 @@ export default function MonAnnoncePage() {
   const [newPkg, setNewPkg] = useState<Package>({ name: '', price: '', items: [], popular: false });
   const [newPkgItem, setNewPkgItem] = useState('');
   // Reportages
-  const [newReport, setNewReport] = useState<Reportage>({ title: '', date: '', imageUrl: '', videoUrl: '' });
+  const [newReport, setNewReport] = useState<Reportage>({ title: '', coupleNames: '', location: '', date: '', images: [], imageUrl: '' });
   const [uploadingReportImg, setUploadingReportImg] = useState(false);
-  const [uploadingReportVideo, setUploadingReportVideo] = useState(false);
   // Section expand
   const [sections, setSections] = useState({ photos: true, videos: false, portfolioVideos: false, tags: false, links: false, faqs: false, team: false, packages: false, reportages: false });
   const toggleSection = (s: keyof typeof sections) => setSections(p => ({ ...p, [s]: !p[s] }));
@@ -195,7 +195,7 @@ export default function MonAnnoncePage() {
             faqs: d.faqs || [],
             team: d.team || [],
             packages: d.packages || [],
-            reportages: d.reportages || [],
+            reportages: normalizeReportages(d.reportages),
           });
           setReviewStats({ rating: Number(d.rating) || 0, reviewCount: Number(d.reviewCount) || 0 });
           setPlanActive(hasActivePlan(d));
@@ -416,17 +416,31 @@ export default function MonAnnoncePage() {
     }
   };
 
-  const handleReportImgUpload = async (file: File) => {
+  const handleReportImgUpload = async (files: FileList | null) => {
+    const list = files ? Array.from(files) : [];
+    if (!list.length) return;
     setUploadingReportImg(true);
     try {
-      const url = await uploadFile(file, 'vendors/reportages');
-      setNewReport(p => ({ ...p, imageUrl: url }));
+      const urls: string[] = [];
+      for (const file of list) {
+        urls.push(await uploadFile(file, 'vendors/reportages'));
+      }
+      setNewReport(p => ({ ...p, images: [...p.images, ...urls] }));
     } catch {
       toast.error('Erreur upload image');
     } finally {
       setUploadingReportImg(false);
     }
   };
+
+  const toggleReportImage = (url: string) =>
+    setNewReport(p => ({
+      ...p,
+      images: p.images.includes(url) ? p.images.filter(x => x !== url) : [...p.images, url],
+    }));
+
+  const removeReportImage = (url: string) =>
+    setNewReport(p => ({ ...p, images: p.images.filter(x => x !== url) }));
 
   const addFaq = () => {
     if (newFaq.q.trim() && newFaq.a.trim()) {
@@ -467,9 +481,9 @@ export default function MonAnnoncePage() {
   const removePackage = (i: number) => setForm(p => ({ ...p, packages: p.packages.filter((_, idx) => idx !== i) }));
 
   const addReportage = () => {
-    if (newReport.title.trim()) {
-      setForm(p => ({ ...p, reportages: [...p.reportages, { ...newReport }] }));
-      setNewReport({ title: '', date: '', imageUrl: '', videoUrl: '' });
+    if (newReport.title.trim() && newReport.images.length) {
+      setForm(p => ({ ...p, reportages: [...p.reportages, { ...newReport, imageUrl: newReport.images[0] }] }));
+      setNewReport({ title: '', coupleNames: '', location: '', date: '', images: [], imageUrl: '' });
     }
   };
   const removeReportage = (i: number) => setForm(p => ({ ...p, reportages: p.reportages.filter((_, idx) => idx !== i) }));
@@ -1119,21 +1133,17 @@ export default function MonAnnoncePage() {
               </button>
               {sections.reportages && (
                 <>
-                  <p className="text-xs text-charcoal-400 mb-4 mt-1">Vos plus belles références de mariage.</p>
+                  <p className="text-xs text-charcoal-400 mb-4 mt-1">Vos plus beaux mariages racontés en images. Chaque reportage ouvre une page dédiée sur votre fiche publique.</p>
                   <div className="grid grid-cols-2 gap-3 mb-4">
                     {form.reportages.map((r, i) => (
                       <div key={i} className="relative group rounded-xl overflow-hidden h-28 bg-stone-100">
-                        {r.videoUrl ? (
-                          <video src={r.videoUrl} poster={r.imageUrl || undefined} className="w-full h-full object-cover" />
-                        ) : r.imageUrl ? (
-                          <img src={r.imageUrl} alt={r.title} className="w-full h-full object-cover" />
+                        {reportageCover(r) ? (
+                          <img src={reportageCover(r)} alt={r.title} className="w-full h-full object-cover" />
                         ) : null}
-                        {r.videoUrl && (
-                          <div className="absolute top-1.5 left-1.5 w-5 h-5 bg-black/60 text-white rounded-full flex items-center justify-center">
-                            <span className="text-[8px]">▶</span>
-                          </div>
-                        )}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                        <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-black/60 text-white text-[10px] rounded-md flex items-center gap-1">
+                          <ImageIcon className="w-3 h-3" /> {r.images.length || (r.imageUrl ? 1 : 0)}
+                        </span>
                         <div className="absolute bottom-0 p-2">
                           <p className="text-white text-xs font-medium">{r.title}</p>
                           {r.date && <p className="text-white/70 text-[10px]">{r.date}</p>}
@@ -1151,40 +1161,60 @@ export default function MonAnnoncePage() {
                       <input type="text" value={newReport.title} onChange={e => setNewReport(p => ({ ...p, title: e.target.value }))}
                         className="px-3 py-2 border border-charcoal-200 rounded-xl text-sm bg-white focus:outline-none focus:border-rose-400 transition-all"
                         placeholder="Titre du reportage" />
+                      <input type="text" value={newReport.coupleNames} onChange={e => setNewReport(p => ({ ...p, coupleNames: e.target.value }))}
+                        className="px-3 py-2 border border-charcoal-200 rounded-xl text-sm bg-white focus:outline-none focus:border-rose-400 transition-all"
+                        placeholder="Mariés (ex: Patricia & Ousman)" />
+                      <input type="text" value={newReport.location} onChange={e => setNewReport(p => ({ ...p, location: e.target.value }))}
+                        className="px-3 py-2 border border-charcoal-200 rounded-xl text-sm bg-white focus:outline-none focus:border-rose-400 transition-all"
+                        placeholder="Lieu (ex: Ris-Orangis, Essonne)" />
                       <input type="text" value={newReport.date} onChange={e => setNewReport(p => ({ ...p, date: e.target.value }))}
                         className="px-3 py-2 border border-charcoal-200 rounded-xl text-sm bg-white focus:outline-none focus:border-rose-400 transition-all"
-                        placeholder="Date (ex: Juin 2024)" />
+                        placeholder="Date (ex: 26/09/2026)" />
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {newReport.imageUrl && <img src={newReport.imageUrl} alt="" className="w-12 h-8 rounded-lg object-cover" />}
-                      <label className="flex items-center gap-1.5 px-3 py-2 border border-charcoal-200 rounded-xl text-sm text-charcoal-600 bg-white cursor-pointer hover:border-rose-300 transition-colors">
-                        {uploadingReportImg ? <ChampagneSpinner className="w-3.5 h-3.5 text-rose-400" /> : <Upload className="w-3.5 h-3.5" />}
-                        Image
-                        <input type="file" accept="image/*" className="hidden" onChange={e => e.target.files?.[0] && handleReportImgUpload(e.target.files[0])} />
-                      </label>
-                      <label className="flex items-center gap-1.5 px-3 py-2 border border-charcoal-200 rounded-xl text-sm text-charcoal-600 bg-white cursor-pointer hover:border-rose-300 transition-colors">
-                        {uploadingReportVideo ? <ChampagneSpinner className="w-3.5 h-3.5 text-rose-400" /> : <Camera className="w-3.5 h-3.5" />}
-                        Vidéo
-                        <input type="file" accept="video/*" className="hidden" onChange={async e => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          setUploadingReportVideo(true);
-                          try {
-                            const url = await uploadFile(file, 'reportages/videos');
-                            setNewReport(p => ({ ...p, videoUrl: url }));
-                            toast.success('Vidéo uploadée');
-                          } catch { toast.error('Erreur upload vidéo'); }
-                          finally { setUploadingReportVideo(false); }
-                        }} />
-                      </label>
-                      {newReport.videoUrl && (
-                        <span className="inline-flex items-center gap-1 text-xs text-green-700 font-medium">
-                          <CheckCircle className="w-3.5 h-3.5" /> Vidéo prête
-                        </span>
-                      )}
-                      <button onClick={addReportage} disabled={!newReport.title.trim()}
-                        className="flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-sm rounded-xl transition-colors ml-auto">
-                        <Plus className="w-3.5 h-3.5" /> Ajouter
+                    {newReport.images.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {newReport.images.map((url, i) => (
+                          <div key={url + i} className="relative group w-16 h-16 rounded-lg overflow-hidden bg-stone-200">
+                            <img src={url} alt="" className="w-full h-full object-cover" />
+                            {i === 0 && <span className="absolute bottom-0.5 left-0.5 px-1 py-0.5 bg-black/60 text-white text-[8px] rounded">Couverture</span>}
+                            <button onClick={() => removeReportImage(url)}
+                              className="absolute top-0.5 right-0.5 w-4 h-4 bg-black/60 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                              <X className="w-2.5 h-2.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <label className="flex items-center justify-center gap-1.5 px-3 py-2.5 border-2 border-dashed border-charcoal-200 rounded-xl text-sm text-charcoal-500 bg-white cursor-pointer hover:border-rose-300 transition-colors">
+                      {uploadingReportImg ? <ChampagneSpinner className="w-3.5 h-3.5 text-rose-400" /> : <Upload className="w-3.5 h-3.5" />}
+                      Importer des images (sélection multiple)
+                      <input type="file" accept="image/*" multiple className="hidden" onChange={e => { handleReportImgUpload(e.target.files); e.target.value = ''; }} />
+                    </label>
+                    {form.images.length > 0 && (
+                      <div>
+                        <p className="text-[11px] text-charcoal-400 mb-1.5">… ou choisir parmi vos photos de réalisations :</p>
+                        <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto">
+                          {form.images.map((url) => {
+                            const selected = newReport.images.includes(url);
+                            return (
+                              <button key={url} type="button" onClick={() => toggleReportImage(url)}
+                                className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all ${selected ? 'border-rose-500' : 'border-transparent opacity-80 hover:opacity-100'}`}>
+                                <img src={url} alt="" className="w-full h-full object-cover" />
+                                {selected && (
+                                  <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-rose-600 text-white rounded-full flex items-center justify-center">
+                                    <CheckCircle className="w-3 h-3" />
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex justify-end">
+                      <button onClick={addReportage} disabled={!newReport.title.trim() || !newReport.images.length}
+                        className="flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-sm rounded-xl transition-colors">
+                        <Plus className="w-3.5 h-3.5" /> Ajouter ({newReport.images.length} image{newReport.images.length > 1 ? 's' : ''})
                       </button>
                     </div>
                   </div>

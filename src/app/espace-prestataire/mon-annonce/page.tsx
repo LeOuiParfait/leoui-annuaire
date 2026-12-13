@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import PrestataireDashboardLayout from '../PrestataireDashboardLayout';
 import CityAutocompleteInput from '@/components/CityAutocompleteInput';
 import { VENDOR_CATEGORY_GROUPS } from '@/lib/vendor-categories';
-import { Camera, MapPin, Save, Plus, X, Eye, ExternalLink, Globe, Star, Clock, Euro, CheckCircle, Instagram, Linkedin, Upload, Loader2, Trash2, ChevronDown, ChevronUp, Video, ArrowUp, ArrowDown, Lock } from 'lucide-react';
+import { Camera, MapPin, Save, Plus, X, Eye, ExternalLink, Globe, Star, Clock, Euro, CheckCircle, Instagram, Linkedin, Upload, Loader2, Trash2, ChevronDown, ChevronUp, Video, ArrowUp, ArrowDown, Lock, Play, Image as ImageIcon } from 'lucide-react';
 import { hasActivePlan } from '@/lib/subscription-access';
 import { getDocuments, setDocument, updateDocument } from '@/lib/db';
 import { uploadFile } from '@/lib/storage';
@@ -122,6 +122,8 @@ export default function MonAnnoncePage() {
     tags: [] as string[],
     images: [] as string[],
     videos: [] as string[],
+    videoPoster: '',
+    portfolioVideos: [] as string[],
     faqs: [] as Faq[],
     team: [] as TeamMember[],
     packages: [] as Package[],
@@ -133,9 +135,15 @@ export default function MonAnnoncePage() {
   const photoInputRef = useRef<HTMLInputElement>(null);
   // Videos
   const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingPortfolioVideo, setUploadingPortfolioVideo] = useState(false);
   const videoInputRef = useRef<HTMLInputElement>(null);
-  const MAX_VIDEOS = 2;
+  const coverInputRef = useRef<HTMLInputElement>(null);
+  const portfolioVideoInputRef = useRef<HTMLInputElement>(null);
+  const MAX_VIDEOS = 1;
   const MAX_VIDEO_SIZE_MB = 50; // 50MB max
+  const [draggedVideoIndex, setDraggedVideoIndex] = useState<number | null>(null);
+  const [dragOverVideoIndex, setDragOverVideoIndex] = useState<number | null>(null);
   // FAQ
   const [newFaq, setNewFaq] = useState<Faq>({ q: '', a: '' });
   // Team
@@ -149,7 +157,7 @@ export default function MonAnnoncePage() {
   const [uploadingReportImg, setUploadingReportImg] = useState(false);
   const [uploadingReportVideo, setUploadingReportVideo] = useState(false);
   // Section expand
-  const [sections, setSections] = useState({ photos: true, videos: false, tags: false, links: false, faqs: false, team: false, packages: false, reportages: false });
+  const [sections, setSections] = useState({ photos: true, videos: false, portfolioVideos: false, tags: false, links: false, faqs: false, team: false, packages: false, reportages: false });
   const toggleSection = (s: keyof typeof sections) => setSections(p => ({ ...p, [s]: !p[s] }));
 
   // Drag and drop state
@@ -182,6 +190,8 @@ export default function MonAnnoncePage() {
             tags: d.tags || [],
             images: d.images || [],
             videos: d.videos || [],
+            videoPoster: d.videoPoster || '',
+            portfolioVideos: d.portfolioVideos || [],
             faqs: d.faqs || [],
             team: d.team || [],
             packages: d.packages || [],
@@ -253,7 +263,7 @@ export default function MonAnnoncePage() {
     
     // Check max videos
     if (form.videos.length >= MAX_VIDEOS) {
-      toast.error(`Maximum ${MAX_VIDEOS} vidéos autorisées.`);
+      toast.error(`Maximum ${MAX_VIDEOS} vidéo${MAX_VIDEOS > 1 ? 's' : ''} autorisée${MAX_VIDEOS > 1 ? 's' : ''}.`);
       return;
     }
     
@@ -270,6 +280,64 @@ export default function MonAnnoncePage() {
   };
 
   const removeVideo = (url: string) => setForm(p => ({ ...p, videos: p.videos.filter(x => x !== url) }));
+
+  const uploadCover = async (file: File | undefined) => {
+    if (!file) return;
+    setUploadingCover(true);
+    try {
+      const url = await uploadFile(file, 'vendors/video-covers');
+      setForm(p => ({ ...p, videoPoster: url }));
+      toast.success('Couverture mise à jour');
+    } catch {
+      toast.error('Erreur lors de l\'upload de la couverture');
+    } finally {
+      setUploadingCover(false);
+    }
+  };
+
+  const addPortfolioVideo = async (file: File | undefined) => {
+    if (!file) return;
+    const fileSizeMB = file.size / (1024 * 1024);
+    if (fileSizeMB > MAX_VIDEO_SIZE_MB) {
+      toast.error(`La vidéo est trop lourde (${fileSizeMB.toFixed(1)}MB). Maximum ${MAX_VIDEO_SIZE_MB}MB.`);
+      return;
+    }
+    setUploadingPortfolioVideo(true);
+    try {
+      const url = await uploadFile(file, 'vendors/portfolio-videos');
+      setForm(p => ({ ...p, portfolioVideos: [...p.portfolioVideos, url] }));
+      toast.success('Vidéo de réalisation ajoutée');
+    } catch {
+      toast.error('Erreur lors de l\'upload de la vidéo');
+    } finally {
+      setUploadingPortfolioVideo(false);
+    }
+  };
+
+  const removePortfolioVideo = (url: string) => setForm(p => ({ ...p, portfolioVideos: p.portfolioVideos.filter(x => x !== url) }));
+
+  const handleVideoDrop = async (e: React.DragEvent, dropIndex: number) => {
+    e.preventDefault();
+    if (draggedVideoIndex === null || draggedVideoIndex === dropIndex) {
+      setDraggedVideoIndex(null);
+      setDragOverVideoIndex(null);
+      return;
+    }
+    const newVideos = [...form.portfolioVideos];
+    const [dragged] = newVideos.splice(draggedVideoIndex, 1);
+    newVideos.splice(dropIndex, 0, dragged);
+    setForm(p => ({ ...p, portfolioVideos: newVideos }));
+    setDraggedVideoIndex(null);
+    setDragOverVideoIndex(null);
+    if (user && announcementId) {
+      try {
+        await updateDocument('vendors', announcementId, { portfolioVideos: newVideos, updatedAt: new Date().toISOString() });
+        toast.success('Ordre des vidéos mis à jour');
+      } catch {
+        toast.error('Erreur lors de la sauvegarde de l\'ordre');
+      }
+    }
+  };
 
   // Drag and drop handlers
   const handleDragStart = (index: number) => {
@@ -614,28 +682,82 @@ export default function MonAnnoncePage() {
               )}
             </div>
 
-            {/* Tags */}
+            {/* Vidéos de réalisations */}
             <div className="bg-white rounded-2xl shadow-sm p-6">
-              <button onClick={() => toggleSection('tags')} className="w-full flex items-center justify-between mb-1">
-                <h2 className="text-xs font-semibold text-charcoal-500 uppercase tracking-wider">Spécialités & Services</h2>
-                {sections.tags ? <ChevronUp className="w-4 h-4 text-charcoal-400" /> : <ChevronDown className="w-4 h-4 text-charcoal-400" />}
+              <button onClick={() => toggleSection('portfolioVideos')} className="w-full flex items-center justify-between mb-1">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-xs font-semibold text-charcoal-500 uppercase tracking-wider">Vidéos de réalisations</h2>
+                  {!planActive && <span className="px-2 py-0.5 bg-rose-100 text-rose-600 text-[10px] font-medium rounded-full">Formules</span>}
+                </div>
+                {sections.portfolioVideos ? <ChevronUp className="w-4 h-4 text-charcoal-400" /> : <ChevronDown className="w-4 h-4 text-charcoal-400" />}
               </button>
-              {sections.tags && (
+              {sections.portfolioVideos && !planActive && (
+                <div className="rounded-xl border border-charcoal-200 bg-stone-50/80 p-5 mt-3">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0">
+                      <Lock className="w-4 h-4 text-rose-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-charcoal-900">Fonctionnalité réservée aux formules</p>
+                      <p className="text-[13px] text-charcoal-600 leading-relaxed mt-1.5">
+                        <strong className="text-charcoal-800">Montrez vos plus beaux mariages en mouvement.</strong>{' '}
+                        Une vidéo de réalisation, l'entrée de la mariée, la première danse, l'ambiance du dîner,
+                        fait voyager les couples dans vos prestations bien plus loin qu'une photo.
+                      </p>
+                      <p className="text-[13px] text-charcoal-600 leading-relaxed mt-2">
+                        Les prestataires qui exposent leurs réalisations en vidéo rassurent et séduisent :
+                        les couples se projettent et contactent déjà conquis.
+                      </p>
+                      <Link href="/espace-prestataire/abonnement"
+                        className="mt-3.5 inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl transition-colors">
+                        Découvrir les formules
+                      </Link>
+                      <p className="text-[11px] text-charcoal-400 mt-2">Disponible dès la formule Le Oui Essentiel.</p>
+                      {form.portfolioVideos.length > 0 && (
+                        <p className="text-xs text-amber-700 mt-3 pt-3 border-t border-charcoal-100">
+                          {form.portfolioVideos.length} vidéo{form.portfolioVideos.length > 1 ? 's' : ''} en ligne, masquée{form.portfolioVideos.length > 1 ? 's' : ''} publiquement tant qu'aucune formule n'est active.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+              {sections.portfolioVideos && planActive && (
                 <>
-                  <p className="text-xs text-charcoal-400 mb-4">Mots-clés affichés sur votre fiche.</p>
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    {form.tags.map(t => (
-                      <span key={t} className="flex items-center gap-1 px-3 py-1 bg-rose-50 border border-rose-200 text-rose-700 rounded-full text-xs font-medium">
-                        {t}<button onClick={() => removeTag(t)} className="hover:text-rose-900"><X className="w-3 h-3" /></button>
-                      </span>
+                  <p className="text-xs text-charcoal-400 mb-4">Glissez-déposez pour réorganiser. La première vidéo est mise en avant sur votre fiche. Maximum {MAX_VIDEO_SIZE_MB}MB par vidéo.</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+                    {form.portfolioVideos.map((v, i) => (
+                      <div
+                        key={v + i}
+                        draggable
+                        onDragStart={() => setDraggedVideoIndex(i)}
+                        onDragOver={(e) => { e.preventDefault(); setDragOverVideoIndex(i); }}
+                        onDragLeave={() => setDragOverVideoIndex(null)}
+                        onDrop={(e) => handleVideoDrop(e, i)}
+                        className={`relative group aspect-video rounded-xl overflow-hidden bg-charcoal-900 cursor-move border-2 transition-all ${
+                          dragOverVideoIndex === i ? 'border-rose-500 scale-105' : 'border-transparent'
+                        } ${draggedVideoIndex === i ? 'opacity-50' : 'opacity-100'}`}
+                      >
+                        <video src={v} className="w-full h-full object-cover pointer-events-none" preload="metadata" muted playsInline />
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                          <Play className="w-6 h-6 text-white/80 fill-white/80" />
+                        </div>
+                        {i === 0 && <span className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-black/60 text-white text-[10px] rounded-md">En avant</span>}
+                        <div className="absolute top-1 left-1 w-5 h-5 bg-black/60 text-white rounded-full flex items-center justify-center text-[10px] font-medium">
+                          {i + 1}
+                        </div>
+                        <button onClick={() => removePortfolioVideo(v)} className="absolute top-1 right-1 w-5 h-5 bg-black/60 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600" aria-label="Supprimer la vidéo">
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
                     ))}
+                    <button onClick={() => portfolioVideoInputRef.current?.click()} disabled={uploadingPortfolioVideo}
+                      className="aspect-video rounded-xl border-2 border-dashed border-charcoal-200 flex flex-col items-center justify-center hover:border-rose-400 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-50">
+                      {uploadingPortfolioVideo ? <ChampagneSpinner className="w-5 h-5 text-rose-400" /> : <><Video className="w-5 h-5 text-charcoal-300 mb-1" /><span className="text-[10px] text-charcoal-400">Importer</span></>}
+                    </button>
                   </div>
-                  <div className="flex gap-2">
-                    <input type="text" value={newTag} onChange={e => setNewTag(e.target.value)} onKeyDown={e => e.key === 'Enter' && addTag()}
-                      className="flex-1 px-3 py-2 border border-charcoal-200 rounded-xl text-sm bg-stone-50 focus:outline-none focus:border-rose-400 transition-all"
-                      placeholder="Ex: Album photo, Séance engagement…" />
-                    <button onClick={addTag} className="px-4 py-2 bg-rose-600 text-white rounded-xl text-sm hover:bg-rose-700 transition-colors"><Plus className="w-4 h-4" /></button>
-                  </div>
+                  <input ref={portfolioVideoInputRef} type="file" accept="video/*" className="hidden"
+                    onChange={e => { addPortfolioVideo(e.target.files?.[0]); e.target.value = ''; }} />
                 </>
               )}
             </div>
@@ -683,43 +805,75 @@ export default function MonAnnoncePage() {
               )}
               {sections.videos && planActive && (
                 <>
-                  <p className="text-xs text-charcoal-400 mb-4">Ajoutez jusqu'à {MAX_VIDEOS} vidéos de maximum {MAX_VIDEO_SIZE_MB}MB pour présenter votre travail.</p>
-                  
-                  {/* Video list */}
-                  {form.videos.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                      {form.videos.map((video, i) => (
-                        <div key={video} className="relative group rounded-xl overflow-hidden bg-stone-100">
-                          <video src={video} className="w-full aspect-video object-cover" controls preload="metadata" />
-                          <button onClick={() => removeVideo(video)} className="absolute top-2 right-2 w-7 h-7 bg-black/60 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600">
-                            <X className="w-4 h-4" />
-                          </button>
-                          <span className="absolute bottom-2 left-2 px-2 py-1 bg-black/60 text-white text-[10px] rounded-md">Vidéo {i + 1}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <p className="text-xs text-charcoal-400 mb-4">Une vidéo de présentation (max {MAX_VIDEO_SIZE_MB}MB) et sa couverture, affichés en haut de votre fiche.</p>
+                  <input type="file" accept="video/*" ref={videoInputRef} className="hidden"
+                    onChange={e => { const f = e.target.files?.[0]; if (f) addVideo(f); e.target.value = ''; }} />
+                  <input type="file" accept="image/*" ref={coverInputRef} className="hidden"
+                    onChange={e => { uploadCover(e.target.files?.[0]); e.target.value = ''; }} />
 
-                  {/* Upload button */}
-                  {form.videos.length < MAX_VIDEOS && (
-                    <div className="flex gap-3">
-                      <input
-                        type="file"
-                        accept="video/*"
-                        onChange={e => e.target.files?.[0] && addVideo(e.target.files[0])}
-                        ref={videoInputRef}
-                        className="hidden"
-                      />
-                      <button
-                        onClick={() => videoInputRef.current?.click()}
-                        disabled={uploadingVideo}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-rose-600 text-white rounded-xl text-sm hover:bg-rose-700 transition-colors disabled:opacity-50"
-                      >
-                        {uploadingVideo ? <ChampagneSpinner className="w-4 h-4" /> : <Video className="w-4 h-4" />}
-                        {uploadingVideo ? 'Upload...' : `Ajouter une vidéo (${form.videos.length}/${MAX_VIDEOS})`}
+                  {form.videos.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                      <div className="relative group rounded-xl overflow-hidden bg-stone-100">
+                        <video src={form.videos[0]} poster={form.videoPoster || undefined} className="w-full aspect-video object-cover" controls preload="metadata" />
+                        <button onClick={() => removeVideo(form.videos[0])} className="absolute top-2 right-2 w-7 h-7 bg-black/60 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600" aria-label="Supprimer la vidéo">
+                          <X className="w-4 h-4" />
+                        </button>
+                        <span className="absolute bottom-2 left-2 px-2 py-1 bg-black/60 text-white text-[10px] rounded-md">Vidéo de présentation</span>
+                      </div>
+                      <div className="relative group rounded-xl overflow-hidden bg-stone-100 border-2 border-dashed border-charcoal-200">
+                        {form.videoPoster ? (
+                          <img src={form.videoPoster} alt="Couverture de la vidéo" className="w-full aspect-video object-cover" />
+                        ) : (
+                          <div className="w-full aspect-video flex flex-col items-center justify-center text-charcoal-400">
+                            <ImageIcon className="w-6 h-6 mb-1" />
+                            <span className="text-[11px]">Aucune couverture</span>
+                          </div>
+                        )}
+                        <button onClick={() => coverInputRef.current?.click()} disabled={uploadingCover}
+                          className="absolute inset-x-3 bottom-3 py-2 bg-black/60 hover:bg-rose-600 text-white text-xs font-medium rounded-lg transition-colors flex items-center justify-center gap-1.5">
+                          {uploadingCover ? <ChampagneSpinner className="w-3.5 h-3.5" /> : <Camera className="w-3.5 h-3.5" />}
+                          {form.videoPoster ? 'Changer la couverture' : 'Ajouter une couverture'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                      <button onClick={() => videoInputRef.current?.click()} disabled={uploadingVideo}
+                        className="aspect-video rounded-xl border-2 border-dashed border-charcoal-200 flex flex-col items-center justify-center hover:border-rose-400 hover:bg-rose-50 transition-colors disabled:opacity-50">
+                        {uploadingVideo ? <ChampagneSpinner className="w-6 h-6 text-rose-400" /> : <><Video className="w-6 h-6 text-charcoal-300 mb-1.5" /><span className="text-xs text-charcoal-400">Importer la vidéo de présentation</span></>}
                       </button>
+                      <div className="aspect-video rounded-xl border-2 border-dashed border-charcoal-100 flex flex-col items-center justify-center text-charcoal-300">
+                        <ImageIcon className="w-6 h-6 mb-1.5" />
+                        <span className="text-xs">La couverture se règle après l'import</span>
+                      </div>
                     </div>
                   )}
+                </>
+              )}
+            </div>
+
+            {/* Tags */}
+            <div className="bg-white rounded-2xl shadow-sm p-6">
+              <button onClick={() => toggleSection('tags')} className="w-full flex items-center justify-between mb-1">
+                <h2 className="text-xs font-semibold text-charcoal-500 uppercase tracking-wider">Spécialités & Services</h2>
+                {sections.tags ? <ChevronUp className="w-4 h-4 text-charcoal-400" /> : <ChevronDown className="w-4 h-4 text-charcoal-400" />}
+              </button>
+              {sections.tags && (
+                <>
+                  <p className="text-xs text-charcoal-400 mb-4">Mots-clés affichés sur votre fiche.</p>
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {form.tags.map(t => (
+                      <span key={t} className="flex items-center gap-1 px-3 py-1 bg-rose-50 border border-rose-200 text-rose-700 rounded-full text-xs font-medium">
+                        {t}<button onClick={() => removeTag(t)} className="hover:text-rose-900"><X className="w-3 h-3" /></button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <input type="text" value={newTag} onChange={e => setNewTag(e.target.value)} onKeyDown={e => e.key === 'Enter' && addTag()}
+                      className="flex-1 px-3 py-2 border border-charcoal-200 rounded-xl text-sm bg-stone-50 focus:outline-none focus:border-rose-400 transition-all"
+                      placeholder="Ex: Album photo, Séance engagement…" />
+                    <button onClick={addTag} className="px-4 py-2 bg-rose-600 text-white rounded-xl text-sm hover:bg-rose-700 transition-colors"><Plus className="w-4 h-4" /></button>
+                  </div>
                 </>
               )}
             </div>

@@ -46,9 +46,12 @@ type ContactForm = {
   message: string;
 };
 
-function VideoCard({ src, poster, label }: { src: string; poster?: string; label: string }) {
+function VideoCard({ src, poster, label, vendorName, onContact }: { src: string; poster?: string; label: string; vendorName?: string; onContact?: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [buffering, setBuffering] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [ended, setEnded] = useState(false);
   return (
     <div className="relative rounded-2xl overflow-hidden bg-charcoal-900 group">
       <video
@@ -59,6 +62,14 @@ function VideoCard({ src, poster, label }: { src: string; poster?: string; label
         preload="metadata"
         poster={poster}
         playsInline
+        onTimeUpdate={(e) => {
+          const v = e.currentTarget;
+          if (v.duration > 0) setProgress((v.currentTime / v.duration) * 100);
+        }}
+        onWaiting={() => setBuffering(true)}
+        onPlaying={() => setBuffering(false)}
+        onCanPlay={() => setBuffering(false)}
+        onEnded={() => { setEnded(true); setBuffering(false); }}
       />
       {!playing && (
         <button
@@ -74,6 +85,40 @@ function VideoCard({ src, poster, label }: { src: string; poster?: string; label
             <Play className="w-6 h-6 text-white fill-white ml-0.5" />
           </span>
         </button>
+      )}
+      {playing && buffering && !ended && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-charcoal-900/40 pointer-events-none">
+          <span className="w-8 h-8 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+          <span className="text-white text-xs">Chargement…</span>
+        </div>
+      )}
+      {playing && !ended && (
+        <div className="absolute bottom-0 left-0 h-1 bg-rose-600 z-10 pointer-events-none" style={{ width: `${progress}%` }} />
+      )}
+      {ended && (
+        <div className="absolute inset-0 bg-charcoal-900/90 flex flex-col items-center justify-center gap-1.5 text-center p-4">
+          <h3 className="font-serif text-xl text-white">Vous aimez leur style ?</h3>
+          <p className="text-sm text-charcoal-200 mb-1">Demandez si votre date est libre.</p>
+          <button
+            type="button"
+            onClick={onContact}
+            className="bg-rose-600 hover:bg-rose-700 text-white font-medium py-2.5 px-5 rounded-xl transition-colors text-sm"
+          >
+            Contacter{vendorName ? ` ${vendorName}` : ''}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (videoRef.current) videoRef.current.currentTime = 0;
+              setEnded(false);
+              setProgress(0);
+              videoRef.current?.play();
+            }}
+            className="text-white underline text-xs mt-1"
+          >
+            Revoir
+          </button>
+        </div>
       )}
     </div>
   );
@@ -173,12 +218,15 @@ export default function VendorProfileDetailView({
   const [clientPhotos, setClientPhotos] = useState<Record<string, string>>({});
   const [showGallery, setShowGallery] = useState(false);
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
+  const [showVideoGallery, setShowVideoGallery] = useState(false);
+  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [showStickyButton, setShowStickyButton] = useState(false);
   const contactButtonRef = useRef<HTMLDivElement>(null);
 
 
   const photos: string[] = vendor.images || [];
   const videos: string[] = hasActivePlan(vendor) ? (vendor.videos || []) : [];
+  const portfolioVideos: string[] = hasActivePlan(vendor) ? (vendor.portfolioVideos || []) : [];
   const faqs: { q: string; a: string }[] = vendor.faqs || [];
   const team: { name: string; role: string; bio: string; photo: string }[] = vendor.team || [];
   const reportages: { title: string; date: string; imageUrl: string; videoUrl?: string }[] = vendor.reportages || [];
@@ -1112,8 +1160,18 @@ export default function VendorProfileDetailView({
             <>
             <div className="sm:hidden w-full">
               <div className="grid grid-cols-2 gap-1">
-                <div className="col-span-2 aspect-[16/10] overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
+                <div className="col-span-2 aspect-[16/10] overflow-hidden cursor-pointer relative" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
                   <img src={photos[0]} alt="Photo principale" className="w-full h-full object-cover" />
+                  <div className="absolute bottom-2 left-2 flex gap-1.5" onClick={(e) => e.stopPropagation()}>
+                    <button onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }} className="flex items-center gap-1.5 px-2.5 py-1.5 bg-black/60 backdrop-blur-sm text-white text-xs font-medium rounded-full">
+                      <ImageIcon className="w-3.5 h-3.5" /> {photos.length} photo{photos.length > 1 ? 's' : ''}
+                    </button>
+                    {videos.length + portfolioVideos.length > 0 && (
+                      <button onClick={() => { setCurrentVideoIndex(0); setShowVideoGallery(true); }} className="flex items-center gap-1.5 px-2.5 py-1.5 bg-black/60 backdrop-blur-sm text-white text-xs font-medium rounded-full">
+                        <Video className="w-3.5 h-3.5" /> {videos.length + portfolioVideos.length} vidéo{videos.length + portfolioVideos.length > 1 ? 's' : ''}
+                      </button>
+                    )}
+                  </div>
                 </div>
                 {photos.slice(1, 3).map((p, i) => (
                   <div key={i} className="aspect-square overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(i + 1); setShowGallery(true); }}>
@@ -1126,8 +1184,18 @@ export default function VendorProfileDetailView({
             <div className="hidden sm:block w-full">
               <div className="grid grid-cols-12 grid-rows-2 gap-1 h-[420px] sm:h-[460px] lg:h-[520px]">
                 {/* Main large image */}
-                <div className="col-span-7 row-span-2 h-full overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
+                <div className="col-span-7 row-span-2 h-full overflow-hidden cursor-pointer relative" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
                   <img src={photos[0]} alt="Photo principale" className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-700" />
+                  <div className="absolute bottom-3 left-3 flex gap-2" onClick={(e) => e.stopPropagation()}>
+                    <button onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }} className="flex items-center gap-1.5 px-3 py-2 bg-black/60 backdrop-blur-sm hover:bg-black/75 text-white text-xs font-medium rounded-full transition-colors">
+                      <ImageIcon className="w-3.5 h-3.5" /> {photos.length} photo{photos.length > 1 ? 's' : ''}
+                    </button>
+                    {videos.length + portfolioVideos.length > 0 && (
+                      <button onClick={() => { setCurrentVideoIndex(0); setShowVideoGallery(true); }} className="flex items-center gap-1.5 px-3 py-2 bg-black/60 backdrop-blur-sm hover:bg-black/75 text-white text-xs font-medium rounded-full transition-colors">
+                        <Video className="w-3.5 h-3.5" /> {videos.length + portfolioVideos.length} vidéo{videos.length + portfolioVideos.length > 1 ? 's' : ''}
+                      </button>
+                    )}
+                  </div>
                 </div>
                 {/* Side images */}
                 <div className="col-span-5 row-span-2 grid grid-rows-2 gap-1 h-full">
@@ -1185,7 +1253,7 @@ export default function VendorProfileDetailView({
                 <div className="grid grid-cols-1 md:grid-cols-[1.3fr_1fr] gap-5 items-center bg-[#fbf8f5] border border-charcoal-100 rounded-2xl p-4 sm:p-5">
                   <div className="space-y-3">
                     {videos.map((video, i) => (
-                      <VideoCard key={video} src={video} poster={photos[0]} label={`Lire la vidéo ${i + 1}`} />
+                      <VideoCard key={video} src={video} poster={vendor.videoPoster || photos[0]} label={`Lire la vidéo ${i + 1}`} vendorName={vendor.name} onContact={openContact} />
                     ))}
                   </div>
                   <div>
@@ -1215,6 +1283,23 @@ export default function VendorProfileDetailView({
                       Parler de notre mariage
                     </button>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {/* Portfolio Videos — lisibles directement */}
+            {portfolioVideos.length > 0 && (
+              <div className="mt-6">
+                <h3 className="text-sm font-medium text-charcoal-700 mb-3 flex items-center gap-2">
+                  <Video className="w-4 h-4 text-rose-600" />
+                  Vidéos de réalisations
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {portfolioVideos.map((video, i) => (
+                    <div key={video + i} className="rounded-xl overflow-hidden bg-charcoal-900 aspect-video">
+                      <video src={video} controls preload="metadata" playsInline className="w-full h-full object-cover" />
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -1702,6 +1787,82 @@ export default function VendorProfileDetailView({
           </div>
         </div>
       )}
+
+      {/* Video Gallery Lightbox */}
+      {showVideoGallery && videos.length + portfolioVideos.length > 0 && (() => {
+        const allVideos = [...videos, ...portfolioVideos];
+        const idx = Math.min(currentVideoIndex, allVideos.length - 1);
+        return (
+          <div className="fixed inset-0 z-[100] bg-black/95 flex flex-col" onClick={() => setShowVideoGallery(false)}>
+            <div className="flex items-center justify-between p-4 text-white">
+              <span className="text-sm font-medium">{idx + 1} / {allVideos.length}</span>
+              <button onClick={() => setShowVideoGallery(false)} className="w-10 h-10 flex items-center justify-center hover:bg-white/10 transition-colors">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="flex-1 min-h-0 relative flex items-center justify-center p-4" onClick={(e) => e.stopPropagation()}>
+              <video
+                key={allVideos[idx]}
+                src={allVideos[idx]}
+                controls
+                autoPlay
+                playsInline
+                className="w-auto h-auto max-w-full max-h-[80vh] object-contain"
+              />
+              {allVideos.length > 1 && (
+                <>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setCurrentVideoIndex(i => i > 0 ? i - 1 : allVideos.length - 1); }}
+                    className="absolute left-0 top-0 h-full w-1/3 opacity-0 hover:opacity-100 focus:outline-none"
+                    aria-label="Vidéo précédente"
+                  >
+                    <ChevronLeft className="w-10 h-10 text-white/70 absolute left-4 top-1/2 -translate-y-1/2" />
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setCurrentVideoIndex(i => i < allVideos.length - 1 ? i + 1 : 0); }}
+                    className="absolute right-0 top-0 h-full w-1/3 opacity-0 hover:opacity-100 focus:outline-none"
+                    aria-label="Vidéo suivante"
+                  >
+                    <ChevronRight className="w-10 h-10 text-white/70 absolute right-4 top-1/2 -translate-y-1/2" />
+                  </button>
+                </>
+              )}
+            </div>
+            <div className="flex items-center justify-center gap-4 p-4">
+              <button
+                onClick={(e) => { e.stopPropagation(); setCurrentVideoIndex(i => i > 0 ? i - 1 : allVideos.length - 1); }}
+                className="w-12 h-12 flex items-center justify-center text-white hover:bg-white/10 transition-colors disabled:opacity-30"
+                disabled={allVideos.length <= 1}
+              >
+                <ChevronLeft className="w-8 h-8" />
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); setCurrentVideoIndex(i => i < allVideos.length - 1 ? i + 1 : 0); }}
+                className="w-12 h-12 flex items-center justify-center text-white hover:bg-white/10 transition-colors disabled:opacity-30"
+                disabled={allVideos.length <= 1}
+              >
+                <ChevronRight className="w-8 h-8" />
+              </button>
+            </div>
+            <div className="p-4 pt-0 overflow-x-auto" onClick={(e) => e.stopPropagation()}>
+              <div className="flex gap-2 justify-center">
+                {allVideos.map((video, vIdx) => (
+                  <button
+                    key={vIdx}
+                    onClick={() => setCurrentVideoIndex(vIdx)}
+                    className={`w-16 h-16 flex-shrink-0 overflow-hidden border-2 bg-charcoal-900 relative transition-all ${
+                      vIdx === idx ? 'border-rose-500' : 'border-transparent opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    <video src={video} className="w-full h-full object-cover pointer-events-none" preload="metadata" muted playsInline />
+                    <Play className="w-5 h-5 text-white/90 fill-white/90 absolute inset-0 m-auto" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </>
   );
 }

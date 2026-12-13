@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import PrestataireDashboardLayout from '../PrestataireDashboardLayout';
-import { updatePassword, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
+import { updatePassword, EmailAuthProvider, reauthenticateWithCredential, updateProfile } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { getDocument, updateDocument } from '@/lib/db';
 import { toast } from 'sonner';
 import { sendEmail } from '@/lib/email';
 import { renderPasswordChangedEmail } from '@/lib/email-template';
@@ -16,6 +17,45 @@ export default function ParametresPage() {
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
   const [showPwd, setShowPwd] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  useEffect(() => {
+    if (!user?.uid || profileLoaded) return;
+    getDocument('profiles', user.uid).then(doc => {
+      if (doc?.phone) setPhone(String(doc.phone));
+      if (doc?.name) setDisplayName(String(doc.name));
+      setProfileLoaded(true);
+    }).catch(() => setProfileLoaded(true));
+    setDisplayName(prev => prev || user.displayName || '');
+  }, [user?.uid, user?.displayName, profileLoaded]);
+
+  const handleProfileSave = async () => {
+    if (!user?.uid || !auth.currentUser) return;
+    const cleanedPhone = phone.trim();
+    const cleanedName = displayName.trim();
+    if (cleanedPhone && !/^\+?[0-9\s().-]{6,20}$/.test(cleanedPhone)) {
+      toast.error('Numéro de téléphone invalide');
+      return;
+    }
+    setSavingProfile(true);
+    try {
+      await updateDocument('profiles', user.uid, {
+        phone: cleanedPhone || null,
+        name: cleanedName || null,
+      });
+      if (cleanedName && cleanedName !== auth.currentUser.displayName) {
+        await updateProfile(auth.currentUser, { displayName: cleanedName });
+      }
+      toast.success('Profil enregistré');
+    } catch {
+      toast.error('Erreur lors de l\'enregistrement');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const handlePasswordChange = async () => {
     if (!auth.currentUser || !user?.email) return;
@@ -83,20 +123,30 @@ export default function ParametresPage() {
               <label className="block text-sm font-medium text-charcoal-700 mb-1.5">Nom affiché</label>
               <input
                 type="text"
-                defaultValue={user?.displayName || ''}
+                value={displayName}
+                onChange={e => setDisplayName(e.target.value)}
                 className="w-full px-4 py-2.5 border border-charcoal-200 rounded-xl text-sm bg-ivory-50 focus:outline-none focus:border-rose-400 transition-all"
                 placeholder="Nom de votre entreprise"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-charcoal-700 mb-1.5">Type de prestataire</label>
+              <label className="block text-sm font-medium text-charcoal-700 mb-1.5">Téléphone</label>
               <input
-                type="text"
-                value={user?.vendorType || 'Prestataire'}
-                readOnly
-                className="w-full px-4 py-2.5 border border-charcoal-200 rounded-xl text-sm bg-charcoal-50 text-charcoal-500 cursor-not-allowed"
+                type="tel"
+                value={phone}
+                onChange={e => setPhone(e.target.value)}
+                className="w-full px-4 py-2.5 border border-charcoal-200 rounded-xl text-sm bg-ivory-50 focus:outline-none focus:border-rose-400 transition-all"
+                placeholder="+33 6 12 34 56 78"
               />
             </div>
+            <button
+              onClick={handleProfileSave}
+              disabled={savingProfile || !profileLoaded}
+              className="flex items-center gap-2 px-5 py-2.5 bg-rose-600 text-white rounded-xl text-sm font-semibold hover:bg-rose-700 disabled:opacity-50 transition-all"
+            >
+              <Save className="w-4 h-4" />
+              {savingProfile ? 'Enregistrement…' : 'Enregistrer'}
+            </button>
             <div className="pt-2 border-t border-charcoal-100">
               <p className="text-xs text-charcoal-400">
                 Pour modifier les informations de votre annonce publique (photos, description, tarifs), rendez-vous dans{' '}

@@ -42,7 +42,7 @@
 | Collection | Rôle |
 |---|---|
 | `users` | uid, email, role (`client`/`planner`/`vendor`/`admin`), created_at |
-| `profiles` | uid, name, partner, phone, address, role |
+| `profiles` | uid, name, partner, phone (téléphone d'inscription, éditable par le pro dans Paramètres), address, role |
 | `clients` | données couple/client |
 | `events` | mariage (client_id, event_date, couple_names, venue…) |
 | `guests` | invités (event_id, first_name, last_name, rsvp, side, table, menu, menu_other, plus_one, has_children, children_count, notes) |
@@ -490,6 +490,13 @@ subscriptionProvider: 'stripe'|'paypal'|'admin_trial'|'admin_gift'|null   // 'ad
 subscriptionTrialEnd: ISO|null            // fin d'un essai offert
 subscriptionTrialReminderSent: bool       // rappel J-3 déjà envoyé
 subscriptionGraceUntil: ISO|null          // prolongation PayPal côté site uniquement
+```
+
+Champs médias sur `vendors/{id}` (fonctionnalités « vidéo », affichées seulement si formule active — `hasActivePlan`) :
+```
+videos: string[]            // vidéo de présentation (1 max, URL Cloudinary)
+videoPoster: string|null    // couverture custom de la vidéo de présentation (URL Cloudinary)
+portfolioVideos: string[]   // vidéos de réalisations, ordre = ordre d'affichage (drag-drop dans Mon annonce)
 ```
 Classement manuel : `vendors/{id}.adminRanks: { "<categorie-slug|tous>__<lieu-slug|partout>": rang }` (ex. `photo-mariage__paris: 1`).
 Écrit uniquement via `PUT/DELETE /api/admin/vendors/ranking` (Admin SDK). Clé = `rankScopeKey()` (`src/lib/vendor-ranking.ts`) ; la liste publique place les prestataires classés avant les autres (tri « Pertinence »).

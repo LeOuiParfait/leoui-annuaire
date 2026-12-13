@@ -9,7 +9,7 @@ export class InMemoryVendorRepository implements VendorAdminRepository {
     return { conversations: 3, couples: 2, reviews: 1, reviewsPublished: 1, averageRating: 5, contracts: 2, contractsSigned: 1, plannedEvents: 0 };
   }
   async getAccount(uid: string): Promise<VendorAccount | null> {
-    return { uid, email: 'v@x.fr', emailVerified: true, disabled: false, createdAt: null, lastSignInAt: null };
+    return { uid, email: 'v@x.fr', phone: '+33612345678', emailVerified: true, disabled: false, createdAt: null, lastSignInAt: null };
   }
   async listRecentReviews(): Promise<VendorReviewSummary[]> { return []; }
   async updateVendor(id: string, patch: Partial<VendorProfile> & { updatedAt: string }) {

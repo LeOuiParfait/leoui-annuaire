@@ -14,6 +14,7 @@ export interface VendorStats {
 export interface VendorAccount {
   uid: string;
   email: string;
+  phone: string | null;
   emailVerified: boolean;
   disabled: boolean;
   createdAt: string | null;

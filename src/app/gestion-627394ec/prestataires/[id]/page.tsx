@@ -212,6 +212,7 @@ export default function AdminVendorDetailPage() {
             <dl className="divide-y divide-stone-100 text-sm">
               {[
                 ['E-mail de connexion', account.email],
+                ['Téléphone', account.phone || '—'],
                 ['E-mail vérifié', account.emailVerified ? 'Oui' : 'Non'],
                 ['Compte', account.disabled ? 'Bloqué' : 'Actif'],
                 ['Inscrit le', fmtDateTime(account.createdAt)],

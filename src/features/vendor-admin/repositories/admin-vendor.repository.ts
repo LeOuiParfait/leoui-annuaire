@@ -57,9 +57,13 @@ export class AdminVendorRepository implements VendorAdminRepository {
 
   async getAccount(uid: string): Promise<VendorAccount | null> {
     try {
-      const u = await adminAuth.getUser(uid);
+      const [u, profileSnap] = await Promise.all([
+        adminAuth.getUser(uid),
+        adminDb.collection('profiles').doc(uid).get(),
+      ]);
+      const phone = profileSnap.exists ? (profileSnap.get('phone') as string | undefined) : undefined;
       return {
-        uid: u.uid, email: u.email || '', emailVerified: u.emailVerified, disabled: u.disabled,
+        uid: u.uid, email: u.email || '', phone: phone || null, emailVerified: u.emailVerified, disabled: u.disabled,
         createdAt: iso(u.metadata.creationTime), lastSignInAt: iso(u.metadata.lastSignInTime),
       };
     } catch {

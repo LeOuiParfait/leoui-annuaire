@@ -320,8 +320,14 @@ export default function AbonnementPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10 items-stretch">
           {PAID_PLANS.map((plan) => {
             const isCurrent = currentTier === plan.id && isActive;
+            const isFeatured = plan.id === 'pro';
             return (
-              <div key={plan.id} className={`relative bg-white rounded-2xl border border-charcoal-100 shadow-soft flex flex-col overflow-hidden border-t-4 ${plan.accentClass.replace(/^border-/, 'border-t-')}`}>
+              <div key={plan.id} className={`relative bg-white rounded-2xl border border-charcoal-100 shadow-soft flex flex-col overflow-hidden border-t-4 ${plan.accentClass.replace(/^border-/, 'border-t-')} ${isFeatured ? 'ring-2 ring-rose-500 shadow-lg shadow-rose-600/15 md:-translate-y-1.5 z-10' : ''}`}>
+                {isFeatured && (
+                  <div className="bg-gradient-to-r from-rose-600 via-rose-500 to-rose-600 text-white text-[11px] font-semibold tracking-[0.14em] text-center py-1.5 uppercase">
+                    Le plus choisi
+                  </div>
+                )}
                 <div className="p-6 pb-5 bg-stone-50 border-b border-charcoal-100">
                   <div className="flex items-start justify-between gap-3">
                     <div>

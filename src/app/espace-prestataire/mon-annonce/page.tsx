@@ -671,7 +671,7 @@ export default function MonAnnoncePage() {
                         className="mt-3.5 inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl transition-colors">
                         Découvrir les formules
                       </Link>
-                      <p className="text-[11px] text-charcoal-400 mt-2">Disponible dès la formule Essentiel, essai offert possible.</p>
+                      <p className="text-[11px] text-charcoal-400 mt-2">Disponible dès la formule Le Oui Essentiel.</p>
                       {form.videos.length > 0 && (
                         <p className="text-xs text-amber-700 mt-3 pt-3 border-t border-charcoal-100">
                           {form.videos.length} vidéo{form.videos.length > 1 ? 's' : ''} en ligne, masquée{form.videos.length > 1 ? 's' : ''} publiquement tant qu'aucune formule n'est active.

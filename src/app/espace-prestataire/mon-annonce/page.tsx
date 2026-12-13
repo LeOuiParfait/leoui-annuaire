@@ -37,7 +37,7 @@ function RingProgress({ value, max, label, sub, color = '#E11D48' }: { value: nu
   );
 }
 
-function AnnuairePreview({ form }: { form: { name: string; tagline?: string; category: string; location: string; description: string; startingPrice: string; responseTime: string; tags: string[]; images: string[] } }) {
+function AnnuairePreview({ form, rating = 0, reviewCount = 0 }: { form: { name: string; tagline?: string; category: string; location: string; description: string; startingPrice: string; responseTime: string; tags: string[]; images: string[] }; rating?: number; reviewCount?: number }) {
   const mainImage = form.images[0];
   return (
     <div className="bg-white rounded-2xl border border-stone-100 overflow-hidden">
@@ -57,8 +57,16 @@ function AnnuairePreview({ form }: { form: { name: string; tagline?: string; cat
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-1.5">
           <h3 className="font-serif text-charcoal-900 text-base leading-tight">{form.name || 'Nom de votre entreprise'}</h3>
-          <div className="flex items-center gap-0.5 text-xs text-champagne-600 flex-shrink-0">
-            <Star className="w-3 h-3 fill-champagne-500 text-champagne-500" /><span className="font-medium ml-0.5">5.0</span>
+          <div className="flex items-center gap-0.5 text-xs flex-shrink-0">
+            {rating > 0 ? (
+              <>
+                <Star className="w-3 h-3 fill-champagne-500 text-champagne-500" />
+                <span className="font-medium ml-0.5 text-champagne-600">{rating.toFixed(1)}</span>
+                {reviewCount > 0 && <span className="text-charcoal-400 ml-0.5">({reviewCount})</span>}
+              </>
+            ) : (
+              <span className="text-[10px] text-charcoal-400 italic">Nouveau</span>
+            )}
           </div>
         </div>
         {form.location && (
@@ -95,6 +103,7 @@ export default function MonAnnoncePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [announcementId, setAnnouncementId] = useState<string | null>(null);
+  const [reviewStats, setReviewStats] = useState<{ rating: number; reviewCount: number }>({ rating: 0, reviewCount: 0 });
   const [form, setForm] = useState({
     name: '',
     tagline: '',
@@ -176,6 +185,7 @@ export default function MonAnnoncePage() {
             packages: d.packages || [],
             reportages: d.reportages || [],
           });
+          setReviewStats({ rating: Number(d.rating) || 0, reviewCount: Number(d.reviewCount) || 0 });
         } else {
           setForm(prev => ({ ...prev, name: user.displayName || '' }));
         }
@@ -997,7 +1007,7 @@ export default function MonAnnoncePage() {
                   </Link>
                 )}
               </div>
-              <AnnuairePreview form={form} />
+              <AnnuairePreview form={form} rating={reviewStats.rating} reviewCount={reviewStats.reviewCount} />
             </div>
 
             {/* Completion checklist */}

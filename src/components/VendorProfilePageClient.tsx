@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 
 export default function VendorProfilePageClient({ routeParam }: { routeParam: string }) {
   const id = routeParam;
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [vendor, setVendor] = useState<any>(null);
@@ -29,11 +29,11 @@ export default function VendorProfilePageClient({ routeParam }: { routeParam: st
   const [hasReservedInCategory, setHasReservedInCategory] = useState(false);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id || authLoading) return;
     const load = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api/public/vendors/${encodeURIComponent(id)}`);
+        const res = await fetch(`/api/public/vendors/${encodeURIComponent(id)}${user?.uid ? `?viewer=${encodeURIComponent(user.uid)}` : ''}`);
         const json = await res.json();
         if (!res.ok || !json?.ok) throw new Error(json?.error || 'Failed');
 
@@ -61,7 +61,7 @@ export default function VendorProfilePageClient({ routeParam }: { routeParam: st
       }
     };
     load();
-  }, [id]);
+  }, [id, authLoading]);
 
   useEffect(() => {
     if (!user?.uid) return;

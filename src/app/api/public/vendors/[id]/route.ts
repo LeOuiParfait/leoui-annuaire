@@ -2,9 +2,10 @@ import { NextResponse } from 'next/server';
 import { admin, adminDb } from '@/lib/firebase-admin';
 import { resolveVendorSnap } from '@/lib/vendor-profile-seo';
 
-export async function GET(_: Request, ctx: { params: { id: string } }) {
+export async function GET(req: Request, ctx: { params: { id: string } }) {
   try {
     const param = ctx?.params?.id;
+    const viewer = new URL(req.url).searchParams.get('viewer') || '';
     if (!param) return NextResponse.json({ ok: false, error: 'Missing id' }, { status: 400 });
 
     const vendorSnap = await resolveVendorSnap(param);
@@ -41,13 +42,16 @@ export async function GET(_: Request, ctx: { params: { id: string } }) {
         });
     }
 
-    await adminDb.collection('vendors').doc(vendorId).set(
-      {
-        viewCount: admin.firestore.FieldValue.increment(1),
-        lastViewedAt: new Date().toISOString(),
-      },
-      { merge: true }
-    );
+    const isOwnProfile = !!viewer && (viewer === vendorId || viewer === (vendorData as any)?.uid);
+    if (!isOwnProfile) {
+      await adminDb.collection('vendors').doc(vendorId).set(
+        {
+          viewCount: admin.firestore.FieldValue.increment(1),
+          lastViewedAt: new Date().toISOString(),
+        },
+        { merge: true }
+      );
+    }
 
     const reviews = reviewsSnap.docs
       .map((d) => ({ ...d.data(), id: d.id }))

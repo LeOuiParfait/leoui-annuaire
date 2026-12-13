@@ -84,8 +84,11 @@ export default function ClientVendorProfilePage({ params }: { params: { id: stri
               .map(v => ({ ...v, imageUrl: resolveImage(v) }))
           );
         }
-        incrementDocumentFields('vendors', vendorId, { viewCount: 1 }).catch(() => {});
-        updateDocument('vendors', vendorId, { lastViewedAt: new Date().toISOString() }).catch(() => {});
+        const isOwnProfile = !!user?.uid && (user.uid === vendorId || user.uid === (vendorData as any).uid);
+        if (!isOwnProfile) {
+          incrementDocumentFields('vendors', vendorId, { viewCount: 1 }).catch(() => {});
+          updateDocument('vendors', vendorId, { lastViewedAt: new Date().toISOString() }).catch(() => {});
+        }
         if (client?.id) {
           const [collabs, existingReviews] = await Promise.all([
             getDocuments('collaborations', [

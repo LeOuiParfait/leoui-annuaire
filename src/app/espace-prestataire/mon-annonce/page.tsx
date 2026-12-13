@@ -295,20 +295,29 @@ export default function MonAnnoncePage() {
     }
   };
 
-  const addPortfolioVideo = async (file: File | undefined) => {
-    if (!file) return;
-    const fileSizeMB = file.size / (1024 * 1024);
-    if (fileSizeMB > MAX_VIDEO_SIZE_MB) {
-      toast.error(`La vidéo est trop lourde (${fileSizeMB.toFixed(1)}MB). Maximum ${MAX_VIDEO_SIZE_MB}MB.`);
-      return;
+  const addPortfolioVideos = async (files: FileList | File[] | null | undefined) => {
+    const list = files ? Array.from(files) : [];
+    if (!list.length) return;
+    const valid: File[] = [];
+    for (const file of list) {
+      const fileSizeMB = file.size / (1024 * 1024);
+      if (fileSizeMB > MAX_VIDEO_SIZE_MB) {
+        toast.error(`« ${file.name} » est trop lourde (${fileSizeMB.toFixed(1)}MB). Maximum ${MAX_VIDEO_SIZE_MB}MB.`);
+      } else {
+        valid.push(file);
+      }
     }
+    if (!valid.length) return;
     setUploadingPortfolioVideo(true);
     try {
-      const url = await uploadFile(file, 'vendors/portfolio-videos');
-      setForm(p => ({ ...p, portfolioVideos: [...p.portfolioVideos, url] }));
-      toast.success('Vidéo de réalisation ajoutée');
+      const urls: string[] = [];
+      for (const file of valid) {
+        urls.push(await uploadFile(file, 'vendors/portfolio-videos'));
+      }
+      setForm(p => ({ ...p, portfolioVideos: [...p.portfolioVideos, ...urls] }));
+      toast.success(`${urls.length} vidéo${urls.length > 1 ? 's' : ''} de réalisation ajoutée${urls.length > 1 ? 's' : ''}`);
     } catch {
-      toast.error('Erreur lors de l\'upload de la vidéo');
+      toast.error('Erreur lors de l\'upload des vidéos');
     } finally {
       setUploadingPortfolioVideo(false);
     }
@@ -756,8 +765,8 @@ export default function MonAnnoncePage() {
                       {uploadingPortfolioVideo ? <ChampagneSpinner className="w-5 h-5 text-rose-400" /> : <><Video className="w-5 h-5 text-charcoal-300 mb-1" /><span className="text-[10px] text-charcoal-400">Importer</span></>}
                     </button>
                   </div>
-                  <input ref={portfolioVideoInputRef} type="file" accept="video/*" className="hidden"
-                    onChange={e => { addPortfolioVideo(e.target.files?.[0]); e.target.value = ''; }} />
+                  <input ref={portfolioVideoInputRef} type="file" accept="video/*" multiple className="hidden"
+                    onChange={e => { addPortfolioVideos(e.target.files); e.target.value = ''; }} />
                 </>
               )}
             </div>

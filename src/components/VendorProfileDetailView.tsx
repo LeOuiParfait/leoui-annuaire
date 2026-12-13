@@ -1287,23 +1287,6 @@ export default function VendorProfileDetailView({
               </div>
             )}
 
-            {/* Portfolio Videos — lisibles directement */}
-            {portfolioVideos.length > 0 && (
-              <div className="mt-6">
-                <h3 className="text-sm font-medium text-charcoal-700 mb-3 flex items-center gap-2">
-                  <Video className="w-4 h-4 text-rose-600" />
-                  Vidéos de réalisations
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {portfolioVideos.map((video, i) => (
-                    <div key={video + i} className="rounded-xl overflow-hidden bg-charcoal-900 aspect-video">
-                      <video src={video} controls preload="metadata" playsInline className="w-full h-full object-cover" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Mobile Vendor Info Section - appears after videos */}
             <div className="lg:hidden mt-6 pb-4 border-b border-charcoal-200">
               <h2 className="font-display text-[1.6rem] leading-tight text-charcoal-900 mb-1">{vendor.name}</h2>

@@ -660,21 +660,21 @@ export default function MonAnnoncePage() {
                       <p className="text-[13px] text-charcoal-600 leading-relaxed mt-1.5">
                         <strong className="text-charcoal-800">Une photo raconte, une vidéo émeut.</strong>{' '}
                         Les couples ne choisissent pas seulement un prestataire : ils choisissent une personne à qui
-                        confier le plus beau jour de leur vie. Trente secondes de vidéo — votre visage, votre voix,
-                        votre façon de travailler — créent cette confiance que vingt photos ne suffisent pas à installer.
+                        confier le plus beau jour de leur vie. Trente secondes de vidéo, votre visage, votre voix,
+                        votre façon de travailler, créent cette confiance que vingt photos ne suffisent pas à installer.
                       </p>
                       <p className="text-[13px] text-charcoal-600 leading-relaxed mt-2">
                         Les prestataires qui se présentent en vidéo se démarquent dans les résultats : les couples
-                        s'arrêtent, regardent, se projettent — et contactent plus facilement, souvent déjà convaincus.
+                        s'arrêtent, regardent, se projettent, et contactent plus facilement, souvent déjà convaincus.
                       </p>
                       <Link href="/espace-prestataire/abonnement"
                         className="mt-3.5 inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl transition-colors">
                         Découvrir les formules
                       </Link>
-                      <p className="text-[11px] text-charcoal-400 mt-2">Disponible dès la formule Essentiel — essai offert possible.</p>
+                      <p className="text-[11px] text-charcoal-400 mt-2">Disponible dès la formule Essentiel, essai offert possible.</p>
                       {form.videos.length > 0 && (
                         <p className="text-xs text-amber-700 mt-3 pt-3 border-t border-charcoal-100">
-                          {form.videos.length} vidéo{form.videos.length > 1 ? 's' : ''} en ligne — masquée{form.videos.length > 1 ? 's' : ''} publiquement tant qu'aucune formule n'est active.
+                          {form.videos.length} vidéo{form.videos.length > 1 ? 's' : ''} en ligne, masquée{form.videos.length > 1 ? 's' : ''} publiquement tant qu'aucune formule n'est active.
                         </p>
                       )}
                     </div>

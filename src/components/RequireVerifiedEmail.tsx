@@ -5,7 +5,8 @@ import { auth } from '@/lib/firebase';
 import { requestVerificationEmail, markEmailVerified } from '@/lib/email';
 import { useAuth } from '@/contexts/AuthContext';
 import PageLoader from '@/components/loaders/PageLoader';
-import { Mail, RefreshCw, LogOut } from 'lucide-react';
+import Link from 'next/link';
+import { Mail, RefreshCw, LogOut, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function RequireVerifiedEmail({ children }: { children: React.ReactNode }) {
@@ -64,49 +65,105 @@ export default function RequireVerifiedEmail({ children }: { children: React.Rea
   const email = auth.currentUser?.email || '';
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-16 bg-stone-50">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-charcoal-100 shadow-soft p-8 text-center">
-        <div className="w-14 h-14 rounded-full bg-rose-50 flex items-center justify-center mx-auto mb-5">
-          <Mail className="w-7 h-7 text-rose-600" />
+    <div className="min-h-screen flex bg-white">
+
+      {/* LEFT - editorial photo panel */}
+      <div className="hidden lg:block lg:w-[48%] relative overflow-hidden flex-shrink-0">
+        <img
+          src="https://images.pexels.com/photos/32795181/pexels-photo-32795181.jpeg"
+          alt="Mariage"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 overlay-full" />
+        <div className="absolute inset-0 flex flex-col justify-between p-12">
+          <Link href="/" className="flex items-center gap-2.5 w-fit">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages%20blanc.png" alt="LeOui.net" className="h-8 w-auto" />
+          </Link>
+          <div>
+            <div className="flex items-center gap-3 mb-6">
+              <span className="h-px w-8 bg-champagne-400/60" />
+              <span className="label-xs text-white/40 tracking-[0.14em]">Dernière étape</span>
+            </div>
+            <blockquote
+              className="font-serif text-white leading-snug"
+              style={{ fontSize: 'clamp(1.25rem, 2.2vw, 1.625rem)', fontWeight: 300, fontStyle: 'italic', maxWidth: '28ch' }}
+            >
+              « Votre espace prestataire n'attend plus que vous. »
+            </blockquote>
+          </div>
         </div>
-        <h1 className="font-serif text-2xl text-charcoal-900 mb-3">Vérifiez votre adresse e-mail</h1>
-        <p className="text-sm text-charcoal-500 leading-relaxed mb-2">
-          Un e-mail de confirmation a été envoyé à{' '}
-          <span className="font-semibold text-charcoal-700">{email}</span>.
-        </p>
-        <p className="text-sm text-charcoal-500 leading-relaxed mb-8">
-          Cliquez le lien qu'il contient pour activer votre espace prestataire. L'accès est bloqué
-          tant que l'adresse n'est pas confirmée.
-        </p>
+      </div>
 
-        <button
-          type="button"
-          onClick={recheck}
-          disabled={checking}
-          className="w-full flex items-center justify-center gap-2 h-11 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl transition-colors disabled:opacity-60 mb-3"
-        >
-          {checking ? <RefreshCw className="w-4 h-4 animate-spin" /> : null}
-          J'ai confirmé mon adresse
-        </button>
-        <button
-          type="button"
-          onClick={resend}
-          disabled={sending}
-          className="w-full h-11 border border-charcoal-200 hover:border-rose-600 text-charcoal-700 hover:text-rose-700 text-sm font-medium rounded-xl transition-colors disabled:opacity-60 mb-6"
-        >
-          {sending ? 'Envoi…' : "Renvoyer l'e-mail de vérification"}
-        </button>
+      {/* RIGHT - content panel */}
+      <div className="flex-1 flex flex-col lg:justify-center px-6 sm:px-10 lg:px-14 py-10 bg-white overflow-y-auto">
+        {/* Mobile photo banner */}
+        <div className="lg:hidden relative -mx-6 sm:-mx-10 -mt-10 mb-8 h-44 overflow-hidden">
+          <img
+            src="https://images.pexels.com/photos/32795181/pexels-photo-32795181.jpeg"
+            alt="Mariage"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 overlay-full" />
+          <Link href="/" className="absolute bottom-4 left-5 flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo%20leoui.net%20annuaire%20de%20mariages%20organisation%20de%20mariage%20prestataires%20de%20mariages%20blanc.png" alt="LeOui.net" className="h-7 w-auto" />
+          </Link>
+        </div>
 
-        <p className="text-xs text-charcoal-400 mb-4">
-          Pas de mail ? Regardez dans vos spams / courrier indésirable.
-        </p>
-        <button
-          type="button"
-          onClick={() => signOut()}
-          className="inline-flex items-center gap-1.5 text-xs text-charcoal-400 hover:text-charcoal-600 transition-colors"
-        >
-          <LogOut className="w-3.5 h-3.5" /> Se déconnecter
-        </button>
+        <div className="max-w-md w-full mx-auto">
+          <div className="w-12 h-12 flex items-center justify-center bg-rose-50 mb-6">
+            <Mail className="w-6 h-6 text-rose-600" />
+          </div>
+          <h1 className="font-display text-[2rem] leading-tight text-charcoal-900 mb-2">
+            Vérifiez votre adresse e-mail
+          </h1>
+          <p className="text-charcoal-500 text-sm leading-relaxed mb-1.5">
+            Un e-mail de confirmation a été envoyé à{' '}
+            <span className="font-semibold text-charcoal-700">{email}</span>.
+          </p>
+          <p className="text-charcoal-500 text-sm leading-relaxed mb-7">
+            Cliquez le lien qu'il contient pour activer votre espace prestataire. L'accès est bloqué
+            tant que l'adresse n'est pas confirmée.
+          </p>
+
+          <button
+            type="button"
+            onClick={recheck}
+            disabled={checking}
+            className="w-full bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-semibold py-3.5 transition-colors flex items-center justify-center gap-2"
+          >
+            {checking ? <RefreshCw className="w-4 h-4 animate-spin" /> : (<>J'ai confirmé mon adresse <ArrowRight className="w-4 h-4" /></>)}
+          </button>
+
+          <div className="flex items-center gap-3 my-5">
+            <div className="flex-1 h-px bg-charcoal-100" />
+            <span className="text-xs text-charcoal-400 uppercase tracking-wider">ou</span>
+            <div className="flex-1 h-px bg-charcoal-100" />
+          </div>
+
+          <button
+            type="button"
+            onClick={resend}
+            disabled={sending}
+            className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-charcoal-200 hover:bg-charcoal-50 transition-colors text-sm font-medium text-charcoal-700 disabled:opacity-60"
+          >
+            {sending ? 'Envoi…' : "Renvoyer l'e-mail de vérification"}
+          </button>
+
+          <p className="text-center text-xs text-charcoal-400 mt-6">
+            Pas de mail ? Regardez dans vos spams / courrier indésirable.
+          </p>
+          <p className="text-center mt-3">
+            <button
+              type="button"
+              onClick={() => signOut()}
+              className="inline-flex items-center gap-1.5 text-xs text-charcoal-400 hover:text-charcoal-600 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" /> Se déconnecter
+            </button>
+          </p>
+        </div>
       </div>
     </div>
   );

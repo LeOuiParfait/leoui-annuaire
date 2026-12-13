@@ -532,17 +532,22 @@ export function renderPasswordResetEmail(opts: { name: string; link: string }) {
   });
 }
 
-export function renderVerifyEmailEmail(opts: { name: string; link: string }) {
+export function renderVerifyEmailEmail(opts: { name: string; link: string; role?: string }) {
+  const isVendor = opts.role === 'vendor' || opts.role === 'planner';
   return renderEmailTemplate({
     kicker: 'Bienvenue',
     title: 'Confirmez votre adresse e-mail',
-    preheader: 'Une dernière étape pour activer votre compte',
+    preheader: isVendor
+      ? 'Indispensable pour activer votre espace et rendre votre fiche visible'
+      : 'Une dernière étape pour sécuriser votre compte',
     hero: 'couple',
     bodyHtml:
       p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
-      p('Bienvenue sur LeOui.net ! Confirmez votre adresse e-mail en cliquant sur le bouton ci-dessous. Cela sécurise votre compte et nous permet de vous joindre pour vos prestataires et vos commandes.') +
-      `<p style="margin:16px 0 0;font-size:13.5px;color:${BRAND.muted};line-height:1.5;">Si vous n’avez pas créé de compte, ignorez cet e-mail.</p>`,
-    ctaLabel: 'Vérifier mon adresse e-mail',
+      (isVendor
+        ? p('Votre compte prestataire vient d’être créé. <strong>Cliquez sur le bouton ci-dessous pour confirmer votre adresse e-mail</strong> : c’est indispensable pour accéder à votre espace et pour que votre fiche apparaisse dans l’annuaire.')
+        : p('Votre compte vient d’être créé. <strong>Cliquez sur le bouton ci-dessous pour confirmer que cette adresse e-mail est bien la vôtre</strong> : cela sécurise votre compte et vous garantit de recevoir les réponses de vos prestataires.')) +
+      `<p style="margin:16px 0 0;font-size:13.5px;color:${BRAND.muted};line-height:1.5;">Vous n’avez pas créé de compte ? Ignorez simplement cet e-mail.</p>`,
+    ctaLabel: 'Confirmer mon adresse e-mail',
     ctaUrl: opts.link,
     footerNote: 'Vous recevez cet e-mail suite à la création de votre compte LeOui.net.',
   });

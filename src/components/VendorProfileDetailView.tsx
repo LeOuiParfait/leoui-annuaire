@@ -101,6 +101,8 @@ export type VendorProfileDetailViewProps = {
   hasReservedInCategory?: boolean;
   weddingDate?: string;
   onContactSimilar?: (vendors: any[], message: string) => Promise<void>;
+  /** 'full' : chips + sections en pleine largeur (fiche publique). 'column' : dans la colonne gauche (espaces internes). */
+  sectionsLayout?: 'full' | 'column';
 };
 
 export default function VendorProfileDetailView({
@@ -126,6 +128,7 @@ export default function VendorProfileDetailView({
   hasReservedInCategory = false,
   weddingDate,
   onContactSimilar,
+  sectionsLayout = 'full',
 }: VendorProfileDetailViewProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -485,228 +488,8 @@ export default function VendorProfileDetailView({
     }
   };
 
-  return (
+  const profileSections = (
     <>
-      {/* Breadcrumb */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-2">
-        <div className="flex flex-wrap items-center gap-1.5 text-body-sm text-charcoal-500">
-          <Link href={homeHref} className="hover:text-rose-600 transition-colors">Accueil</Link>
-          <span>/</span>
-          <Link href={vendorsIndexHref} className="hover:text-rose-600 transition-colors">Prestataires</Link>
-          <span>/</span>
-          {vendor.category && <Link href={vendorsIndexHref} className="hover:text-rose-600 transition-colors">{vendor.category}</Link>}
-          {vendor.category && <span>/</span>}
-          <span className="text-charcoal-800 font-medium">{vendor.name}</span>
-        </div>
-      </div>
-
-      {/* Main layout: photo grid (left) + sticky sidebar (right) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
-          {/* LEFT COLUMN */}
-          <div className="flex-1 min-w-0 w-full overflow-x-hidden">
-            {/* Photo Gallery - elegant masonry style */}
-            {photos.length > 0 ? (
-            <>
-            <div className="sm:hidden w-full">
-              <div className="grid grid-cols-2 gap-1">
-                <div className="col-span-2 aspect-[16/10] overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
-                  <img src={photos[0]} alt="Photo principale" className="w-full h-full object-cover" />
-                </div>
-                {photos.slice(1, 3).map((p, i) => (
-                  <div key={i} className="aspect-square overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(i + 1); setShowGallery(true); }}>
-                    <img src={p} alt={`Photo ${i + 2}`} className="w-full h-full object-cover" />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="hidden sm:block w-full">
-              <div className="grid grid-cols-12 grid-rows-2 gap-1 h-[420px] sm:h-[460px] lg:h-[520px]">
-                {/* Main large image */}
-                <div className="col-span-7 row-span-2 h-full overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
-                  <img src={photos[0]} alt="Photo principale" className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-700" />
-                </div>
-                {/* Side images */}
-                <div className="col-span-5 row-span-2 grid grid-rows-2 gap-1 h-full">
-                  <div className="overflow-hidden relative h-full cursor-pointer" onClick={() => { setCurrentPhotoIndex(1); setShowGallery(true); }}>
-                    <img src={photos[1] || photos[0]} alt="Photo 2" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                    <button
-                      onClick={() => onFavoriteToggle ? onFavoriteToggle() : setInternalFavorite((f) => !f)}
-                      className="absolute top-3 right-3 w-9 h-9 bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-colors z-10"
-                    >
-                      <Heart className={`w-4 h-4 ${isFavorite ? 'text-rose-600 fill-rose-600' : 'text-ivory-700'}`} />
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1 h-full">
-                    <div className="overflow-hidden h-full cursor-pointer" onClick={() => { setCurrentPhotoIndex(2); setShowGallery(true); }}>
-                      <img src={photos[2] || photos[0]} alt="Photo 3" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                    </div>
-                    <div className="overflow-hidden relative cursor-pointer h-full" onClick={() => { setCurrentPhotoIndex(3); setShowGallery(true); }}>
-                      <img src={photos[3] || photos[0]} alt="Photo 4" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                      <div className="absolute inset-0 bg-ivory-900/60 flex items-center justify-center">
-                        <span className="flex items-center gap-1.5 text-white text-sm font-medium">
-                          <ImageIcon className="w-4 h-4" /> +{Math.max(0, photos.length - 4)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            </>
-            ) : (
-            <div className="relative w-full aspect-[16/10] sm:aspect-auto sm:h-[460px] lg:h-[520px] rounded-2xl bg-gradient-to-br from-ivory-100 via-rose-50/60 to-champagne-50 border border-charcoal-100 flex flex-col items-center justify-center text-center px-6">
-              <div className="w-14 h-14 rounded-full bg-white/70 flex items-center justify-center mb-4">
-                <ImageIcon className="w-6 h-6 text-charcoal-400" />
-              </div>
-              <p className="font-serif text-xl text-charcoal-800">{vendor.name}</p>
-              <p className="text-sm text-charcoal-400 mt-1.5">Photos bientôt disponibles</p>
-              <button
-                onClick={() => onFavoriteToggle ? onFavoriteToggle() : setInternalFavorite((f) => !f)}
-                className="absolute top-3 right-3 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-colors z-10"
-                aria-label="Ajouter aux favoris"
-              >
-                <Heart className={`w-4 h-4 ${isFavorite ? 'text-rose-600 fill-rose-600' : 'text-ivory-700'}`} />
-              </button>
-            </div>
-            )}
-
-
-            {/* Videos Section */}
-            {videos.length > 0 && (
-              <div className="mt-6">
-                <h3 className="text-sm font-medium text-charcoal-700 mb-3 flex items-center gap-2">
-                  <Video className="w-4 h-4 text-rose-600" />
-                  Vidéos de présentation
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {videos.map((video, i) => (
-                    <VideoCard key={video} src={video} poster={photos[0]} label={`Lire la vidéo ${i + 1}`} />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Mobile Vendor Info Section - appears after videos */}
-            <div className="lg:hidden mt-6 pb-4 border-b border-charcoal-200">
-              <h2 className="font-display text-[1.6rem] leading-tight text-charcoal-900 mb-1">{vendor.name}</h2>
-              {vendor.tagline && <p className="text-sm text-charcoal-500 italic mb-2">{vendor.tagline}</p>}
-              <div className="flex items-center gap-2 mb-2">
-                {avgRating > 0 ? (
-                  <>
-                    <div className="flex gap-0.5">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-4 h-4 ${i < Math.round(avgRating) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
-                        />
-                      ))}
-                    </div>
-                    <span className="font-semibold text-charcoal-900">{avgRating.toFixed(1)}</span>
-                    <span className="text-charcoal-400">·</span>
-                    <button
-                      className="text-charcoal-600 underline underline-offset-2 hover:text-rose-600 text-sm"
-                      onClick={() => scrollToSection('avis')}
-                    >
-                      {reviews.length} Avis
-                    </button>
-                  </>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">
-                    Nouveau sur LeOui.net
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5 text-body-sm text-charcoal-600 mb-1">
-                <MapPin className="w-4 h-4 text-charcoal-400" />
-                <span>{vendor.location}</span>
-              </div>
-              {vendor.category && (
-                <div className="flex items-center gap-1.5 text-body-sm text-charcoal-500 mb-3">
-                  <Tag className="w-4 h-4 text-charcoal-400" />
-                  <span>{vendor.category}</span>
-                </div>
-              )}
-
-              <div ref={contactButtonRef} className="mt-4">
-                {renderContactCard()}
-              </div>
-            </div>
-
-          </div>
-
-          {/* RIGHT STICKY SIDEBAR - Desktop only */}
-          <div className="hidden lg:block w-full lg:w-[310px] flex-shrink-0 order-last lg:order-last">
-            <div className="sticky top-24">
-              <h2 className="font-display text-[1.6rem] leading-tight text-charcoal-900 mb-1">{vendor.name}</h2>
-              {vendor.tagline && <p className="text-sm text-charcoal-500 italic mb-2">{vendor.tagline}</p>}
-              <div className="flex items-center gap-2 mb-2">
-                {avgRating > 0 ? (
-                  <>
-                    <div className="flex gap-0.5">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-4 h-4 ${i < Math.round(avgRating) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
-                        />
-                      ))}
-                    </div>
-                    <span className="font-semibold text-charcoal-900">{avgRating.toFixed(1)}</span>
-                    <span className="text-charcoal-400">·</span>
-                    <button
-                      className="text-charcoal-600 underline underline-offset-2 hover:text-rose-600 text-sm"
-                      onClick={() => scrollToSection('avis')}
-                    >
-                      {reviews.length} Avis
-                    </button>
-                  </>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">
-                    Nouveau sur LeOui.net
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5 text-body-sm text-charcoal-600 mb-1">
-                <MapPin className="w-4 h-4 text-charcoal-400" />
-                <span>{vendor.location}</span>
-              </div>
-              {vendor.category && (
-                <div className="flex items-center gap-1.5 text-body-sm text-charcoal-500 mb-2">
-                  <Tag className="w-4 h-4 text-charcoal-400" />
-                  <span>{vendor.category}</span>
-                </div>
-              )}
-              {renderContactCard()}
-
-              <button
-                onClick={handleShare}
-                className="flex items-center gap-2 text-body-sm text-charcoal-500 hover:text-charcoal-800 mt-5 transition-colors"
-              >
-                {copied ? <Check className="w-4 h-4 text-green-600" /> : <Share2 className="w-4 h-4" />}
-                {copied ? 'Lien copié !' : 'Partager ce prestataire'}
-              </button>
-
-              <div className={`fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-white border-t border-rose-200 px-4 py-3 flex gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] transition-transform duration-300 ${showStickyButton ? 'translate-y-0' : 'translate-y-full'}`}>
-                <button
-                  onClick={openContact}
-                  className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-medium py-3.5 transition-colors text-sm tracking-wide"
-                >
-                  Contacter ce prestataire
-                </button>
-                {vendor.phone ? (
-                  <a
-                    href={`tel:${vendor.phone}`}
-                    className="px-5 py-3.5 bg-white border-2 border-rose-600 text-rose-600 hover:bg-rose-50 transition-colors flex-shrink-0 font-medium text-sm flex items-center gap-2"
-                  >
-                    <Phone className="w-4 h-4" />
-                    Appeler
-                  </a>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </div>
       {/* Tabs */}
       <div className="mt-10 relative z-10">
         <div
@@ -1300,6 +1083,233 @@ export default function VendorProfileDetailView({
           </div>
         </section>
       </div>
+    </>
+  );
+
+  return (
+    <>
+      {/* Breadcrumb */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-2">
+        <div className="flex flex-wrap items-center gap-1.5 text-body-sm text-charcoal-500">
+          <Link href={homeHref} className="hover:text-rose-600 transition-colors">Accueil</Link>
+          <span>/</span>
+          <Link href={vendorsIndexHref} className="hover:text-rose-600 transition-colors">Prestataires</Link>
+          <span>/</span>
+          {vendor.category && <Link href={vendorsIndexHref} className="hover:text-rose-600 transition-colors">{vendor.category}</Link>}
+          {vendor.category && <span>/</span>}
+          <span className="text-charcoal-800 font-medium">{vendor.name}</span>
+        </div>
+      </div>
+
+      {/* Main layout: photo grid (left) + sticky sidebar (right) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          {/* LEFT COLUMN */}
+          <div className="flex-1 min-w-0 w-full overflow-x-hidden">
+            {/* Photo Gallery - elegant masonry style */}
+            {photos.length > 0 ? (
+            <>
+            <div className="sm:hidden w-full">
+              <div className="grid grid-cols-2 gap-1">
+                <div className="col-span-2 aspect-[16/10] overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
+                  <img src={photos[0]} alt="Photo principale" className="w-full h-full object-cover" />
+                </div>
+                {photos.slice(1, 3).map((p, i) => (
+                  <div key={i} className="aspect-square overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(i + 1); setShowGallery(true); }}>
+                    <img src={p} alt={`Photo ${i + 2}`} className="w-full h-full object-cover" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="hidden sm:block w-full">
+              <div className="grid grid-cols-12 grid-rows-2 gap-1 h-[420px] sm:h-[460px] lg:h-[520px]">
+                {/* Main large image */}
+                <div className="col-span-7 row-span-2 h-full overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
+                  <img src={photos[0]} alt="Photo principale" className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-700" />
+                </div>
+                {/* Side images */}
+                <div className="col-span-5 row-span-2 grid grid-rows-2 gap-1 h-full">
+                  <div className="overflow-hidden relative h-full cursor-pointer" onClick={() => { setCurrentPhotoIndex(1); setShowGallery(true); }}>
+                    <img src={photos[1] || photos[0]} alt="Photo 2" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                    <button
+                      onClick={() => onFavoriteToggle ? onFavoriteToggle() : setInternalFavorite((f) => !f)}
+                      className="absolute top-3 right-3 w-9 h-9 bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-colors z-10"
+                    >
+                      <Heart className={`w-4 h-4 ${isFavorite ? 'text-rose-600 fill-rose-600' : 'text-ivory-700'}`} />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1 h-full">
+                    <div className="overflow-hidden h-full cursor-pointer" onClick={() => { setCurrentPhotoIndex(2); setShowGallery(true); }}>
+                      <img src={photos[2] || photos[0]} alt="Photo 3" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                    </div>
+                    <div className="overflow-hidden relative cursor-pointer h-full" onClick={() => { setCurrentPhotoIndex(3); setShowGallery(true); }}>
+                      <img src={photos[3] || photos[0]} alt="Photo 4" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                      <div className="absolute inset-0 bg-ivory-900/60 flex items-center justify-center">
+                        <span className="flex items-center gap-1.5 text-white text-sm font-medium">
+                          <ImageIcon className="w-4 h-4" /> +{Math.max(0, photos.length - 4)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            </>
+            ) : (
+            <div className="relative w-full aspect-[16/10] sm:aspect-auto sm:h-[460px] lg:h-[520px] rounded-2xl bg-gradient-to-br from-ivory-100 via-rose-50/60 to-champagne-50 border border-charcoal-100 flex flex-col items-center justify-center text-center px-6">
+              <div className="w-14 h-14 rounded-full bg-white/70 flex items-center justify-center mb-4">
+                <ImageIcon className="w-6 h-6 text-charcoal-400" />
+              </div>
+              <p className="font-serif text-xl text-charcoal-800">{vendor.name}</p>
+              <p className="text-sm text-charcoal-400 mt-1.5">Photos bientôt disponibles</p>
+              <button
+                onClick={() => onFavoriteToggle ? onFavoriteToggle() : setInternalFavorite((f) => !f)}
+                className="absolute top-3 right-3 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-colors z-10"
+                aria-label="Ajouter aux favoris"
+              >
+                <Heart className={`w-4 h-4 ${isFavorite ? 'text-rose-600 fill-rose-600' : 'text-ivory-700'}`} />
+              </button>
+            </div>
+            )}
+
+
+            {/* Videos Section */}
+            {videos.length > 0 && (
+              <div className="mt-6">
+                <h3 className="text-sm font-medium text-charcoal-700 mb-3 flex items-center gap-2">
+                  <Video className="w-4 h-4 text-rose-600" />
+                  Vidéos de présentation
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {videos.map((video, i) => (
+                    <VideoCard key={video} src={video} poster={photos[0]} label={`Lire la vidéo ${i + 1}`} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Mobile Vendor Info Section - appears after videos */}
+            <div className="lg:hidden mt-6 pb-4 border-b border-charcoal-200">
+              <h2 className="font-display text-[1.6rem] leading-tight text-charcoal-900 mb-1">{vendor.name}</h2>
+              {vendor.tagline && <p className="text-sm text-charcoal-500 italic mb-2">{vendor.tagline}</p>}
+              <div className="flex items-center gap-2 mb-2">
+                {avgRating > 0 ? (
+                  <>
+                    <div className="flex gap-0.5">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-4 h-4 ${i < Math.round(avgRating) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
+                        />
+                      ))}
+                    </div>
+                    <span className="font-semibold text-charcoal-900">{avgRating.toFixed(1)}</span>
+                    <span className="text-charcoal-400">·</span>
+                    <button
+                      className="text-charcoal-600 underline underline-offset-2 hover:text-rose-600 text-sm"
+                      onClick={() => scrollToSection('avis')}
+                    >
+                      {reviews.length} Avis
+                    </button>
+                  </>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">
+                    Nouveau sur LeOui.net
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 text-body-sm text-charcoal-600 mb-1">
+                <MapPin className="w-4 h-4 text-charcoal-400" />
+                <span>{vendor.location}</span>
+              </div>
+              {vendor.category && (
+                <div className="flex items-center gap-1.5 text-body-sm text-charcoal-500 mb-3">
+                  <Tag className="w-4 h-4 text-charcoal-400" />
+                  <span>{vendor.category}</span>
+                </div>
+              )}
+
+              <div ref={contactButtonRef} className="mt-4">
+                {renderContactCard()}
+              </div>
+            </div>
+
+            {sectionsLayout === 'column' ? profileSections : null}
+          </div>
+
+          {/* RIGHT STICKY SIDEBAR - Desktop only */}
+          <div className="hidden lg:block w-full lg:w-[310px] flex-shrink-0 order-last lg:order-last">
+            <div className="sticky top-24">
+              <h2 className="font-display text-[1.6rem] leading-tight text-charcoal-900 mb-1">{vendor.name}</h2>
+              {vendor.tagline && <p className="text-sm text-charcoal-500 italic mb-2">{vendor.tagline}</p>}
+              <div className="flex items-center gap-2 mb-2">
+                {avgRating > 0 ? (
+                  <>
+                    <div className="flex gap-0.5">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-4 h-4 ${i < Math.round(avgRating) ? 'text-amber-400 fill-amber-400' : 'text-charcoal-200'}`}
+                        />
+                      ))}
+                    </div>
+                    <span className="font-semibold text-charcoal-900">{avgRating.toFixed(1)}</span>
+                    <span className="text-charcoal-400">·</span>
+                    <button
+                      className="text-charcoal-600 underline underline-offset-2 hover:text-rose-600 text-sm"
+                      onClick={() => scrollToSection('avis')}
+                    >
+                      {reviews.length} Avis
+                    </button>
+                  </>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-full">
+                    Nouveau sur LeOui.net
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 text-body-sm text-charcoal-600 mb-1">
+                <MapPin className="w-4 h-4 text-charcoal-400" />
+                <span>{vendor.location}</span>
+              </div>
+              {vendor.category && (
+                <div className="flex items-center gap-1.5 text-body-sm text-charcoal-500 mb-2">
+                  <Tag className="w-4 h-4 text-charcoal-400" />
+                  <span>{vendor.category}</span>
+                </div>
+              )}
+              {renderContactCard()}
+
+              <button
+                onClick={handleShare}
+                className="flex items-center gap-2 text-body-sm text-charcoal-500 hover:text-charcoal-800 mt-5 transition-colors"
+              >
+                {copied ? <Check className="w-4 h-4 text-green-600" /> : <Share2 className="w-4 h-4" />}
+                {copied ? 'Lien copié !' : 'Partager ce prestataire'}
+              </button>
+
+              <div className={`fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-white border-t border-rose-200 px-4 py-3 flex gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] transition-transform duration-300 ${showStickyButton ? 'translate-y-0' : 'translate-y-full'}`}>
+                <button
+                  onClick={openContact}
+                  className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-medium py-3.5 transition-colors text-sm tracking-wide"
+                >
+                  Contacter ce prestataire
+                </button>
+                {vendor.phone ? (
+                  <a
+                    href={`tel:${vendor.phone}`}
+                    className="px-5 py-3.5 bg-white border-2 border-rose-600 text-rose-600 hover:bg-rose-50 transition-colors flex-shrink-0 font-medium text-sm flex items-center gap-2"
+                  >
+                    <Phone className="w-4 h-4" />
+                    Appeler
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </div>
+{sectionsLayout !== 'column' ? profileSections : null}
 
       </div>
 

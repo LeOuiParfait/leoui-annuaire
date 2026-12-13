@@ -286,6 +286,7 @@ export default function VendorProfilePageClient({ routeParam }: { routeParam: st
         isReserved={isReserved}
         hasReservedInCategory={hasReservedInCategory}
         weddingDate={weddingDate}
+        sectionsLayout="column"
       />
       <Footer />
     </div>

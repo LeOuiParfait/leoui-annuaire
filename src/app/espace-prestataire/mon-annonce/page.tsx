@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import PrestataireDashboardLayout from '../PrestataireDashboardLayout';
 import CityAutocompleteInput from '@/components/CityAutocompleteInput';
 import { VENDOR_CATEGORY_GROUPS } from '@/lib/vendor-categories';
-import { Camera, MapPin, Save, Plus, X, Eye, ExternalLink, Globe, Star, Clock, Euro, CheckCircle, Instagram, Linkedin, Upload, Loader2, Trash2, ChevronDown, ChevronUp, Video } from 'lucide-react';
+import { Camera, MapPin, Save, Plus, X, Eye, ExternalLink, Globe, Star, Clock, Euro, CheckCircle, Instagram, Linkedin, Upload, Loader2, Trash2, ChevronDown, ChevronUp, Video, ArrowUp, ArrowDown } from 'lucide-react';
 import { getDocuments, setDocument, updateDocument } from '@/lib/db';
 import { uploadFile } from '@/lib/storage';
 import { toast } from 'sonner';
@@ -345,6 +345,13 @@ export default function MonAnnoncePage() {
     }
   };
   const removeFaq = (i: number) => setForm(p => ({ ...p, faqs: p.faqs.filter((_, idx) => idx !== i) }));
+  const moveFaq = (i: number, dir: -1 | 1) => setForm(p => {
+    const j = i + dir;
+    if (j < 0 || j >= p.faqs.length) return p;
+    const faqs = [...p.faqs];
+    [faqs[i], faqs[j]] = [faqs[j], faqs[i]];
+    return { ...p, faqs };
+  });
 
   const addTeamMember = () => {
     if (newMember.name.trim()) {
@@ -728,7 +735,17 @@ export default function MonAnnoncePage() {
                             <p className="text-sm font-medium text-charcoal-800 mb-1">{faq.q}</p>
                             <p className="text-xs text-charcoal-500">{faq.a}</p>
                           </div>
-                          <button onClick={() => removeFaq(i)} className="text-charcoal-300 hover:text-red-500 flex-shrink-0"><Trash2 className="w-4 h-4" /></button>
+                          <div className="flex items-center gap-1 flex-shrink-0">
+                            <button onClick={() => moveFaq(i, -1)} disabled={i === 0} title="Monter"
+                              className="p-1 text-charcoal-300 hover:text-charcoal-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                              <ArrowUp className="w-4 h-4" />
+                            </button>
+                            <button onClick={() => moveFaq(i, 1)} disabled={i === form.faqs.length - 1} title="Descendre"
+                              className="p-1 text-charcoal-300 hover:text-charcoal-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                              <ArrowDown className="w-4 h-4" />
+                            </button>
+                            <button onClick={() => removeFaq(i)} title="Supprimer" className="text-charcoal-300 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                          </div>
                         </div>
                       </div>
                     ))}

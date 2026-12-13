@@ -25,10 +25,13 @@ export async function POST(req: NextRequest) {
     if (code) {
       const link = `${SITE_URL}/reset-password?mode=verifyEmail&oobCode=${encodeURIComponent(code)}`;
       const name = (decoded.name as string) || email.split('@')[0].replace(/[._-]+/g, ' ').trim() || 'Membre';
+      const role = (decoded.role as string) || 'client';
       await sendEmailServer({
         to: email,
-        subject: 'Confirmez votre adresse e-mail LeOui.net',
-        html: renderVerifyEmailEmail({ name, link }),
+        subject: role === 'vendor' || role === 'planner'
+          ? 'Activez votre espace prestataire — confirmez votre e-mail'
+          : 'Confirmez votre adresse e-mail LeOui.net',
+        html: renderVerifyEmailEmail({ name, link, role }),
       });
     }
     return NextResponse.json({ ok: true });

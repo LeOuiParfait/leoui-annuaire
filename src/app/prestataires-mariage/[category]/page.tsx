@@ -10,6 +10,8 @@ import { CATEGORY_SLUGS, LISTING_BASE, categoryFromSlug } from '@/lib/vendor-slu
 import { vendorCanonicalPath } from '@/lib/vendor-slug';
 import { categoryMatchValues } from '@/lib/vendor-categories';
 
+export const revalidate = 3600;
+
 export async function generateMetadata({ params }: { params: { category: string } }): Promise<Metadata> {
   const category = categoryFromSlug(params.category);
   if (!category) return { title: 'Page introuvable', robots: { index: false, follow: false } };
@@ -19,7 +21,7 @@ export async function generateMetadata({ params }: { params: { category: string 
     description: `Comparez ${vendors.length > 1 ? `${vendors.length} prestataires` : 'les prestataires'} ${category.toLowerCase()} partout en France : avis réels, photos, tarifs et devis gratuit sur LeOui.net.`,
     path: `${LISTING_BASE}/${params.category}`,
   });
-  return vendors.length === 0 ? { ...base, robots: { index: false, follow: true } } : base;
+  return base;
 }
 
 export default async function CategoryPage({ params }: { params: { category: string } }) {

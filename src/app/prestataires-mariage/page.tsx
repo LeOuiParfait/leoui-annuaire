@@ -6,6 +6,8 @@ import { loadPublicVendors } from '@/lib/public-vendors';
 import { CATEGORY_SLUGS, LISTING_BASE } from '@/lib/vendor-slugs';
 import { VENDOR_CATEGORY_GROUPS } from '@/lib/vendor-categories';
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = pageMeta({
   title: 'Prestataires de mariage en France',
   description:

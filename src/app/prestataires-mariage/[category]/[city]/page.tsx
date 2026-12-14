@@ -12,6 +12,8 @@ import { isVendorSegment, vendorCanonicalPath } from '@/lib/vendor-slug';
 import { VENDOR_GONE, loadPublicVendor, vendorLd, vendorMetaInput } from '@/lib/vendor-profile-seo';
 import { categoryMatchValues } from '@/lib/vendor-categories';
 
+export const revalidate = 3600;
+
 async function resolve(categorySlug: string, citySlug: string) {
   const category = categoryFromSlug(categorySlug);
   if (!category) return null;

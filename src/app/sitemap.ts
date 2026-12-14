@@ -46,7 +46,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const landingVendors = await loadLandingVendors();
   const landing = CATEGORY_SLUGS.flatMap((c) => {
     const inCat = vendorsForCategory(landingVendors, c.name);
-    if (!inCat.length) return [];
     return [
       { url: `${SITE_URL}/prestataires-mariage/${c.slug}`, lastModified: now, changeFrequency: 'weekly' as const, priority: 0.8 },
       ...citiesOf(inCat).map((city) => ({

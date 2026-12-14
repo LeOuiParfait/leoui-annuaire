@@ -1,7 +1,7 @@
 'use client';
 
 import PageLoader from '@/components/loaders/PageLoader';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
@@ -9,8 +9,9 @@ import Footer from '@/components/Footer';
 import { Avatar } from '@/components/market/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePresenceHeartbeat, useUnreadCount } from '@/lib/market/client/realtime';
+import { marketApi } from '@/lib/market/client/api';
 import {
-  LayoutDashboard, ShoppingBag, Wallet, Tag, Scale, Settings, Plus, Loader2, Mail, type LucideIcon,
+  LayoutDashboard, ShoppingBag, Wallet, Tag, Scale, Settings, Plus, Mail, type LucideIcon,
 } from 'lucide-react';
 
 interface NavItem {
@@ -47,12 +48,24 @@ export default function MarketSpaceLayout({ children }: { children: React.ReactN
   const router = useRouter();
   const unread = useUnreadCount(user?.uid);
   usePresenceHeartbeat(!!user);
+  const [connectOnboarded, setConnectOnboarded] = useState<boolean | null>(null);
+
+  const fetchConnectStatus = useCallback(async () => {
+    try {
+      const data = await marketApi<{ onboarded: boolean }>('/api/market/connect/onboarding');
+      setConnectOnboarded(data.onboarded);
+    } catch {}
+  }, []);
 
   useEffect(() => {
     if (!loading && !user) {
       router.replace(`/occasions-mariage/connexion?next=${encodeURIComponent(pathname || '/app/market')}`);
     }
   }, [loading, user, pathname, router]);
+
+  useEffect(() => {
+    if (user) fetchConnectStatus();
+  }, [user, fetchConnectStatus]);
 
   const isActive = (item: NavItem) =>
     item.exact ? pathname === item.href : pathname === item.href || pathname?.startsWith(`${item.href}/`);
@@ -71,93 +84,82 @@ export default function MarketSpaceLayout({ children }: { children: React.ReactN
 
   const displayName = user.displayName || 'Mon compte';
 
+  const navLink = (item: NavItem, mobile = false) => (
+    <Link
+      key={item.href}
+      href={item.href}
+      className={`flex items-center gap-3 px-3 py-[9px] rounded-lg text-sm transition-colors ${
+        mobile ? 'w-auto whitespace-nowrap flex-none' : 'w-full'
+      } ${
+        isActive(item)
+          ? 'bg-[#fff1f3] text-[#e11d48] font-bold'
+          : 'text-[#6b5d55] hover:bg-[#f7f3f0]'
+      }`}
+    >
+      <item.icon className="w-[18px] h-[18px] flex-none" />
+      <span className="flex-1">{item.label}</span>
+      {item.href === '/app/market/messages' && unread > 0 && (
+        <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-[#e11d48] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
+          {unread > 99 ? '99+' : unread}
+        </span>
+      )}
+      {item.href === '/app/market/mes-ventes' && connectOnboarded === false && (
+        <span className="ml-auto w-2 h-2 rounded-full bg-[#f59e0b]" aria-label="Configuration requise" />
+      )}
+    </Link>
+  );
+
   return (
-    <div className="min-h-screen bg-ivory-50 flex flex-col">
+    <div className="min-h-screen bg-[#fcfbf9] flex flex-col">
       <Header />
 
-      <div className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
-        <aside className="lg:sticky lg:top-32 space-y-5">
-          {/* Identité - éditorial pur : caps label + nom serif + avatar discret */}
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-charcoal-400 font-semibold mb-3">
-              Espace Market
-            </p>
-            <div className="flex items-center gap-3 pb-5 border-b border-charcoal-200">
-              <Avatar name={displayName} photoUrl={user.photoURL} size={40} />
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-[272px_minmax(0,1fr)] items-start">
+        <aside className="bg-white border-[#e6ddd6] border-b lg:border-b-0 lg:border-r lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto px-[18px] py-2 lg:py-[26px]">
+          {/* Identité */}
+          <div className="hidden lg:block">
+            <p className="text-[11.5px] font-bold tracking-[0.12em] uppercase text-[#a39287]">Espace Market</p>
+            <div className="flex items-center gap-3 pt-3 pb-[18px] border-b border-[#e6ddd6]">
+              <Avatar name={displayName} photoUrl={user.photoURL} size={44} />
               <div className="min-w-0">
-                <p className="font-serif text-xl text-charcoal-950 leading-none truncate">{displayName}</p>
-                {user.email && (
-                  <p className="text-xs text-charcoal-400 truncate mt-1">{user.email}</p>
-                )}
+                <p className="font-serif text-xl leading-[1.2] truncate">{displayName}</p>
+                {user.email && <p className="text-xs text-[#7d6e64] truncate">{user.email}</p>}
               </div>
             </div>
           </div>
 
-          {/* CTA - bouton rose franc, angles droits, caps espacé (anti-pilule) */}
+          {/* CTA */}
           <Link
             href="/occasions-mariage/deposer-une-annonce"
-            className="group flex items-center justify-center gap-2 w-full py-3 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors"
+            className="hidden lg:flex items-center justify-center gap-[9px] w-full my-[18px] mb-1.5 px-[22px] py-[14px] rounded-md bg-[#e11d48] hover:bg-[#be123c] text-white text-[12.5px] font-bold tracking-[0.08em] uppercase whitespace-nowrap transition-colors"
           >
-            <Plus className="w-4 h-4 flex-shrink-0" /> Déposer une annonce
+            <Plus className="w-[18px] h-[18px] flex-none" /> Déposer une annonce
           </Link>
 
           {/* Desktop */}
-          <nav className="hidden lg:block space-y-5 pt-2">
+          <nav className="hidden lg:block">
             {NAV_GROUPS.map((group) => (
               <div key={group.title}>
-                <p className="label-xs text-charcoal-400 mb-2">{group.title}</p>
-                {group.items.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`flex items-center gap-3 py-2 pl-3 -ml-px border-l-2 text-sm transition-colors ${
-                      isActive(item)
-                        ? 'border-rose-600 text-charcoal-900 font-semibold'
-                        : 'border-charcoal-200 text-charcoal-500 hover:border-charcoal-500 hover:text-charcoal-900'
-                    }`}
-                  >
-                    <item.icon className={`w-4 h-4 ${isActive(item) ? 'text-rose-600' : 'text-charcoal-400'}`} />
-                    <span className="flex-1">{item.label}</span>
-                    {item.href === '/app/market/messages' && unread > 0 && (
-                      <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
-                        {unread > 99 ? '99+' : unread}
-                      </span>
-                    )}
-                  </Link>
-                ))}
+                <p className="text-[11.5px] font-bold tracking-[0.12em] uppercase text-[#a39287] mt-[18px] mb-1.5 mx-2.5">
+                  {group.title}
+                </p>
+                {group.items.map((item) => navLink(item))}
               </div>
             ))}
             <Link
               href="/occasions-mariage/annonces"
-              className="block pt-4 border-t border-charcoal-200 label-xs text-charcoal-500 hover:text-rose-600 transition-colors"
+              className="block w-full mt-[22px] pt-4 px-2.5 border-t border-[#e6ddd6] text-[11.5px] font-bold tracking-[0.08em] uppercase text-[#7d6e64] hover:text-[#e11d48] transition-colors"
             >
               ← Retour à la marketplace
             </Link>
           </nav>
 
-          {/* Mobile : grille, jamais de scroll horizontal */}
-          <nav className="lg:hidden grid grid-cols-2 gap-px bg-charcoal-200 border border-charcoal-200">
-            {NAV_GROUPS.flatMap((g) => g.items).map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-2 px-3 py-3 text-xs font-semibold bg-white transition-colors ${
-                  isActive(item) ? 'text-rose-600' : 'text-charcoal-600'
-                }`}
-              >
-                <item.icon className="w-4 h-4 flex-shrink-0" />
-                <span className="truncate flex-1">{item.label}</span>
-                {item.href === '/app/market/messages' && unread > 0 && (
-                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
-                    {unread > 99 ? '99+' : unread}
-                  </span>
-                )}
-              </Link>
-            ))}
+          {/* Mobile : barre horizontale scrollable */}
+          <nav className="lg:hidden flex gap-1 overflow-x-auto">
+            {NAV_GROUPS.flatMap((g) => g.items).map((item) => navLink(item, true))}
           </nav>
         </aside>
 
-        <main className="min-w-0">{children}</main>
+        <main className="min-w-0 w-full max-w-[1180px] px-4 sm:px-6 lg:px-12 py-[30px] pb-14">{children}</main>
       </div>
 
       <Footer />

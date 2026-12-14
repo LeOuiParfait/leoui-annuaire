@@ -3,8 +3,8 @@
 import PageLoader from '@/components/loaders/PageLoader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Loader2 } from 'lucide-react';
-import { Avatar, Leader, SectionTitle, primaryBtn } from '@/components/market/ui';
+import { Tag, Wallet, ShoppingBag, Lock, Truck, KeyRound, Package, Scale, ArrowRight, type LucideIcon } from 'lucide-react';
+import { Avatar, Leader } from '@/components/market/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { auth } from '@/lib/firebase';
 import { MarketListing, MarketOrder, MarketSellerProfile } from '@/lib/market/types';
@@ -20,8 +20,22 @@ interface Todo {
   text: string;
   href: string;
   cta: string;
+  icon: LucideIcon;
+  strong?: boolean;
 }
 
+const overCls = 'text-[#e11d48] text-[11.5px] font-bold tracking-[0.12em] uppercase';
+const sectionTitle = (eyebrow: string, title: string, aside?: React.ReactNode) => (
+  <div className="flex items-end justify-between gap-4 pb-2 mb-1 mt-10 border-b border-[#1c1815]">
+    <div>
+      <p className={overCls}>{eyebrow}</p>
+      <h2 className="font-serif text-[28px] leading-[1.15]">{title}</h2>
+    </div>
+    {aside}
+  </div>
+);
+
+// Tableau de bord de l'espace Market (CDC §1.1) — style maquette : filets encre, serif, rose LeOui.
 export default function MarketOverviewPage() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -79,6 +93,8 @@ export default function MarketOverviewPage() {
         text: 'Le paiement est bloqué : renseignez le numéro de suivi.',
         href: '/app/market/mes-ventes',
         cta: 'Expédier',
+        icon: Truck,
+        strong: true,
       })
     );
     stats.toHandOver.forEach((o) =>
@@ -88,6 +104,7 @@ export default function MarketOverviewPage() {
         text: 'Convenez d’un rendez-vous et vérifiez le code de remise.',
         href: '/app/market/mes-ventes',
         cta: 'Voir la vente',
+        icon: KeyRound,
       })
     );
     purchases
@@ -99,6 +116,8 @@ export default function MarketOverviewPage() {
           text: 'Dès réception, confirmez pour libérer le paiement.',
           href: '/app/market/mes-commandes',
           cta: 'Confirmer',
+          icon: Package,
+          strong: true,
         })
       );
     if (stats.disputed > 0) {
@@ -108,6 +127,7 @@ export default function MarketOverviewPage() {
         text: 'Consultez les messages et répondez si nécessaire.',
         href: '/app/market/litiges',
         cta: 'Ouvrir',
+        icon: Scale,
       });
     }
     return list;
@@ -121,123 +141,138 @@ export default function MarketOverviewPage() {
     );
   }
 
-  const firstName = (user?.displayName || user?.email?.split('@')[0] || '').split(' ')[0];
+  const displayName = user?.displayName || user?.email?.split('@')[0] || '';
   const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  const figures = [
-    { label: 'Annonces en ligne', value: String(stats.active), href: '/app/market/mes-annonces', hot: false },
-    { label: 'Ventes à traiter', value: String(stats.toProcess), href: '/app/market/mes-ventes', hot: stats.toProcess > 0 },
-    { label: 'Achats en cours', value: String(stats.buying), href: '/app/market/mes-commandes', hot: false },
-    { label: 'En séquestre', value: `${eur(stats.escrow)} €`, href: '/app/market/mes-ventes', hot: false },
+  const figures: { label: string; value: string; href: string; icon: LucideIcon; hot?: boolean }[] = [
+    { label: 'Annonces en ligne', value: String(stats.active), href: '/app/market/mes-annonces', icon: Tag },
+    { label: 'Ventes à traiter', value: String(stats.toProcess), href: '/app/market/mes-ventes', icon: Wallet, hot: stats.toProcess > 0 },
+    { label: 'Achats en cours', value: String(stats.buying), href: '/app/market/mes-commandes', icon: ShoppingBag },
+    { label: 'En séquestre', value: `${eur(stats.escrow)} €`, href: '/app/market/mes-ventes', icon: Lock },
   ];
 
   return (
-    <div className="space-y-10">
-      <header className="grid grid-cols-1 md:grid-cols-[1fr_17rem] gap-6 md:gap-10 items-stretch">
-        <div className="self-center">
-          <p className="label-xs text-rose-600 mb-3 capitalize">{today}</p>
-          <h1 className="font-serif text-charcoal-900 leading-[1.05]" style={{ fontSize: 'clamp(2.25rem, 4vw, 3.25rem)', fontWeight: 400 }}>
-            Bonjour{firstName ? ` ${firstName}` : ''},
+    <div>
+      {/* Hello : date caps rose + titre serif + visuel arrondi */}
+      <header className="grid grid-cols-1 md:grid-cols-[1fr_340px] gap-4 md:gap-6 items-end mb-6">
+        <div className="order-last md:order-first">
+          <p className={`${overCls} capitalize`}>{today}</p>
+          <h1 className="font-serif leading-[1.15] my-1.5" style={{ fontSize: 'clamp(38px, 4.6vw, 56px)' }}>
+            Bonjour{displayName ? `, ${displayName}` : ''}
           </h1>
-          <p className="text-charcoal-500 mt-3">voici où en sont vos achats, vos ventes et vos annonces.</p>
+          <p className="text-[#7d6e64]">Voici où en sont vos achats, vos ventes et vos annonces.</p>
         </div>
-        <div className="order-first md:order-last relative h-36 md:h-auto md:min-h-[12rem] overflow-hidden">
-          <img
-            src="/mariage%20(5).jpg"
-            alt=""
-            className="absolute inset-0 w-full h-full object-cover object-[35%_center]"
-          />
-        </div>
+        <img
+          src="/mariage%20(5).jpg"
+          alt=""
+          className="w-full h-40 md:h-[190px] object-cover object-[50%_30%] rounded-[10px]"
+        />
       </header>
 
+      {/* Bandeau vendeur : fond encre, angles arrondis */}
       {!profile && (
-        <div className="border border-charcoal-900 bg-charcoal-900 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          <div>
-            <p className="font-serif text-2xl leading-snug">Donnez une seconde vie à vos articles</p>
-            <p className="text-sm text-white/70 mt-1.5 max-w-md">
+        <div className="bg-[#1c1815] text-white rounded-[10px] px-[34px] py-[30px] flex items-center justify-between gap-5 flex-wrap">
+          <div className="flex-1 min-w-[280px]">
+            <h2 className="font-serif text-[28px] leading-[1.15]">Donnez une seconde vie à vos articles</h2>
+            <p className="text-[#cfc6c0] mt-1.5">
               Créez votre profil vendeur en une minute : vous êtes payé dès que l’acheteur confirme la réception.
             </p>
           </div>
-          <Link href="/occasions-mariage/deposer-une-annonce" className={`${primaryBtn} whitespace-nowrap`}>
-            Commencer à vendre <ArrowRight className="w-4 h-4" />
+          <Link
+            href="/occasions-mariage/deposer-une-annonce"
+            className="inline-flex items-center justify-center gap-2 px-[22px] py-[14px] rounded-md bg-[#e11d48] hover:bg-[#be123c] text-white text-[12.5px] font-bold tracking-[0.08em] uppercase whitespace-nowrap transition-colors"
+          >
+            Commencer à vendre <ArrowRight className="w-[18px] h-[18px]" />
           </Link>
         </div>
       )}
 
-      {/* Chiffres clés : tableau à filets, sans cartes */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 bg-white border-t-2 border-t-charcoal-900 border-l border-charcoal-200">
-        {figures.map((f) => (
+      {/* Chiffres clés : tableau à filets, filet supérieur encre, arrondi bas */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 mt-6 bg-white border border-[#e6ddd6] border-t-2 border-t-[#1c1815] rounded-b-[10px]">
+        {figures.map((f, i) => (
           <Link
             key={f.label}
             href={f.href}
-            className="group border-r border-b border-charcoal-200 p-5 sm:p-6 hover:bg-ivory-50/70 transition-colors"
+            className={`px-6 py-[22px] transition-colors hover:bg-[#fdf7f5] border-[#e6ddd6] ${
+              i < figures.length - 1 ? 'lg:border-r' : ''
+            } ${i % 2 === 0 ? 'border-r lg:border-r' : ''} ${i < 2 ? 'border-b lg:border-b-0' : ''}`}
           >
-            <p className="label-xs text-charcoal-500">{f.label}</p>
-            <p className={`font-serif tabular-nums leading-none mt-4 ${f.hot ? 'text-rose-600' : 'text-charcoal-900'}`} style={{ fontSize: 'clamp(1.75rem, 3vw, 2.5rem)' }}>
+            <span className="flex items-center gap-2 text-[11px] font-bold tracking-[0.07em] uppercase text-[#7d6e64]">
+              <f.icon className="w-[15px] h-[15px]" strokeWidth={1.8} />
+              {f.label}
+            </span>
+            <b className={`block font-serif font-medium text-[40px] leading-none mt-2.5 mb-0.5 tabular-nums ${f.hot ? 'text-[#e11d48]' : 'text-[#1c1815]'}`}>
               {f.value}
-            </p>
-            <p className="text-xs text-charcoal-400 mt-3 group-hover:text-rose-600 transition-colors">Voir le détail →</p>
+            </b>
+            <small className="text-[13px] text-[#7d6e64]">Voir le détail →</small>
           </Link>
         ))}
       </div>
 
       {/* À faire */}
-      <section>
-        <SectionTitle eyebrow="Aujourd’hui" title="À faire" />
-        {todos.length === 0 ? (
-          <p className="text-sm text-charcoal-500 py-2">Rien à signaler. Tout est à jour.</p>
-        ) : (
-          <ol className="divide-y divide-charcoal-200 border-b border-charcoal-200">
-            {todos.map((t, i) => (
-              <li key={t.key} className="py-4 flex items-baseline gap-5">
-                <span className="font-serif text-2xl text-charcoal-300 tabular-nums w-8 flex-shrink-0">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-charcoal-900">{t.title}</p>
-                  <p className="text-xs text-charcoal-500 mt-0.5">{t.text}</p>
-                </div>
-                <Link href={t.href} className="label-xs text-rose-600 hover:underline whitespace-nowrap">
-                  {t.cta} →
-                </Link>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+      {sectionTitle('Aujourd’hui', 'À faire')}
+      {todos.length === 0 ? (
+        <p className="text-sm text-[#7d6e64] py-2">Rien à signaler. Tout est à jour.</p>
+      ) : (
+        <ol>
+          {todos.map((t) => (
+            <li key={t.key} className="flex items-center gap-4 py-[14px] border-b border-[#e6ddd6] flex-wrap">
+              <span className="w-[42px] h-[42px] rounded-full bg-[#fff1f3] text-[#e11d48] flex items-center justify-center flex-none">
+                <t.icon className="w-[18px] h-[18px]" strokeWidth={1.8} />
+              </span>
+              <div className="flex-1 min-w-[60%] sm:min-w-0">
+                <p className="font-bold text-[15px]">{t.title}</p>
+                <p className="text-[13px] text-[#7d6e64]">{t.text}</p>
+              </div>
+              <Link
+                href={t.href}
+                className={`inline-flex items-center justify-center gap-2 min-w-[132px] px-[16px] rounded-md text-[12.5px] font-bold tracking-[0.08em] uppercase whitespace-nowrap transition-colors ${
+                  t.strong
+                    ? 'py-[14px] bg-[#e11d48] hover:bg-[#be123c] text-white'
+                    : 'py-[10px] bg-white border border-[#e6ddd6] text-[#1c1815] hover:border-[#1c1815]'
+                }`}
+              >
+                {t.cta}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+      {/* Revenus + profil */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-0 md:gap-11">
         <section>
-          <SectionTitle eyebrow="Vendre" title="Mes revenus" />
-          <div className="space-y-3">
+          {sectionTitle('Vendre', 'Mes revenus')}
+          <div className="space-y-3.5 mt-4">
             <Leader label="En séquestre" value={`${eur(stats.escrow)} €`} />
             <Leader label="Libérés" value={`${eur(stats.paidOut)} €`} />
-            <div className="pt-3 mt-1 border-t border-charcoal-200">
+            <div className="pt-3.5 mt-1 border-t border-[#e6ddd6]">
               <Leader label="Total net" value={`${eur(stats.escrow + stats.paidOut)} €`} strong />
             </div>
           </div>
-          <p className="text-xs text-charcoal-500 mt-5 leading-relaxed">
+          <p className="text-[13px] text-[#7d6e64] mt-3.5">
             Montants nets après commission. Le virement bancaire sera activé avec le prestataire de paiement.
           </p>
         </section>
 
         <section>
-          <SectionTitle
-            eyebrow="Vendre"
-            title="Profil vendeur"
-            aside={
-              <Link href="/app/market/profil" className="label-xs text-charcoal-500 hover:text-rose-600 transition-colors whitespace-nowrap">
-                Modifier →
-              </Link>
-            }
-          />
+          {sectionTitle(
+            'Vendre',
+            'Profil vendeur',
+            <Link
+              href="/app/market/profil"
+              className="text-[11.5px] font-bold tracking-[0.08em] uppercase text-[#7d6e64] hover:text-[#e11d48] transition-colors whitespace-nowrap"
+            >
+              Modifier →
+            </Link>
+          )}
           {profile ? (
-            <div>
+            <div className="mt-4">
               <div className="flex items-center gap-4 mb-5">
                 <Avatar name={profile.display_name} photoUrl={profile.photo_url} size={56} />
                 <div className="min-w-0">
-                  <p className="font-serif text-xl text-charcoal-900 truncate">{profile.display_name}</p>
-                  <p className="text-xs text-charcoal-500 capitalize">
+                  <p className="font-serif text-xl text-[#1c1815] truncate">{profile.display_name}</p>
+                  <p className="text-xs text-[#7d6e64] capitalize">
                     {profile.status}
                     {profile.address?.city ? ` · ${profile.address.city}` : ''}
                   </p>
@@ -250,7 +285,7 @@ export default function MarketOverviewPage() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-charcoal-500 leading-relaxed">
+            <p className="text-[15px] text-[#7d6e64] mt-4 leading-relaxed">
               Votre profil vendeur se crée en quelques secondes, au moment de votre première annonce.
             </p>
           )}

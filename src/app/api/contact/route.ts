@@ -35,6 +35,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (err: any) {
     console.error('[contact]', err);
-    return NextResponse.json({ error: err.message || 'Erreur envoi' }, { status: 500 });
+    return NextResponse.json({ error: "Le message n'a pas pu être envoyé. Réessayez dans un instant." }, { status: 500 });
   }
 }

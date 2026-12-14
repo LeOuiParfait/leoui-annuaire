@@ -27,6 +27,7 @@
 import Stripe from 'stripe';
 import { stripe } from '@/lib/stripe';
 import { MARKET_COMMISSION_RATE } from './utils';
+import { MarketError, TooManyRequestsError } from './errors';
 
 export { MARKET_COMMISSION_RATE };
 export type { Stripe };
@@ -60,37 +61,68 @@ export interface MarketCheckoutParams {
  * En production : createPspAdapter(stripe) = exports nommés.
  * En test : createPspAdapter(fakeStripeClient) = même logique, faux appels.
  */
+/** Traduit une erreur Stripe en MarketError français. Le détail brut (type/code Stripe)
+ *  reste en log serveur — le client ne voit jamais un message anglais du SDK. */
+function toMarketError(e: unknown): MarketError {
+  const err = e as any;
+  const msg = String(err?.message || '');
+  if (/platform profile/i.test(msg)) {
+    return new MarketError(
+      "Le service de paiement n'est pas encore activé. Réessayez plus tard ou contactez le support.",
+      'PSP_PLATFORM_INCOMPLETE',
+      503
+    );
+  }
+  switch (err?.type) {
+    case 'StripeCardError':
+      return new MarketError('Le paiement a été refusé. Essayez un autre moyen de paiement.', 'PAYMENT_DECLINED', 402);
+    case 'StripeRateLimitError':
+      return new TooManyRequestsError();
+    default:
+      return new MarketError('Le service de paiement est momentanément indisponible. Réessayez dans un instant.', 'PSP_UNAVAILABLE', 503);
+  }
+}
+
 export function createPspAdapter(s: Stripe) {
+  /** Enrobe un appel Stripe : log du brut, remonte une erreur métier française. */
+  async function call<T>(fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (e) {
+      console.error('[psp] erreur Stripe:', (e as any)?.type || (e as any)?.code || '', (e as any)?.message || e);
+      throw toMarketError(e);
+    }
+  }
   return {
     /**
      * Crée un compte Express pour le vendeur.
      * (transfers uniquement - la plateforme collecte le paiement)
      */
     async createConnectAccount(email: string): Promise<string> {
-      const account = await s.accounts.create({
+      const account = await call(() => s.accounts.create({
         type: 'express',
         country: 'FR',
         email,
         capabilities: { transfers: { requested: true } },
         metadata: { platform: 'leoui-market' },
-      });
+      }));
       return account.id;
     },
 
     /** Génère le lien d'onboarding hébergé Stripe (KYC vendeur + RIB). */
     async createOnboardingLink(accountId: string): Promise<string> {
-      const link = await s.accountLinks.create({
+      const link = await call(() => s.accountLinks.create({
         account: accountId,
         refresh_url: `${APP_URL}/app/market/mes-ventes?connect=resume`,
         return_url: `${APP_URL}/app/market/mes-ventes?connect=done`,
         type: 'account_onboarding',
-      });
+      }));
       return link.url;
     },
 
     /** État d'un compte Connect : le vendeur peut-il recevoir des virements ? */
     async getAccountStatus(accountId: string): Promise<{ payouts_enabled: boolean; details_submitted: boolean }> {
-      const account = await s.accounts.retrieve(accountId);
+      const account = await call(() => s.accounts.retrieve(accountId));
       return {
         payouts_enabled: Boolean(account.payouts_enabled),
         details_submitted: Boolean(account.details_submitted),
@@ -103,7 +135,7 @@ export function createPspAdapter(s: Stripe) {
      * (metadata values = strings ≤ 500 chars - l'adresse tient en JSON compact.)
      */
     async createCheckoutSession(p: MarketCheckoutParams): Promise<string> {
-      const session = await s.checkout.sessions.create({
+      const session = await call(() => s.checkout.sessions.create({
         mode: 'payment',
         customer_email: p.buyerEmail ?? undefined,
         line_items: [
@@ -137,7 +169,7 @@ export function createPspAdapter(s: Stripe) {
         },
         success_url: `${APP_URL}/app/market/mes-commandes?paid=1`,
         cancel_url: `${APP_URL}/occasions-mariage/achat/${p.listingId}?canceled=1`,
-      });
+      }));
       return session.url!;
     },
 
@@ -151,7 +183,7 @@ export function createPspAdapter(s: Stripe) {
       amountEur: number;
       orderId: string;
     }): Promise<string> {
-      const transfer = await s.transfers.create(
+      const transfer = await call(() => s.transfers.create(
         {
           amount: cents(params.amountEur),
           currency: 'eur',
@@ -160,7 +192,7 @@ export function createPspAdapter(s: Stripe) {
           metadata: { payout_id: params.payoutId, order_id: params.orderId },
         },
         { idempotencyKey: `payout_${params.payoutId}` }
-      );
+      ));
       return transfer.id;
     },
 
@@ -172,13 +204,13 @@ export function createPspAdapter(s: Stripe) {
       paymentIntentId: string;
       orderId: string;
     }): Promise<string> {
-      const refund = await s.refunds.create(
+      const refund = await call(() => s.refunds.create(
         {
           payment_intent: params.paymentIntentId,
           metadata: { order_id: params.orderId, reason: 'dispute_resolved_buyer' },
         },
         { idempotencyKey: `refund_${params.orderId}` }
-      );
+      ));
       return refund.id;
     },
   };

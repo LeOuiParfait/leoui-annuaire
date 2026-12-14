@@ -27,6 +27,11 @@ export function errorResponse(e: unknown): NextResponse {
       { status: e.status }
     );
   }
-  const message = e instanceof Error ? e.message : String(e);
-  return NextResponse.json({ ok: false, error: message }, { status: 500 });
+  // Erreur non métier (SDK externe, bug…) : détail en log serveur uniquement,
+  // le client reçoit un message générique — jamais de message brut d'un tiers.
+  console.error('[api] erreur interne:', e);
+  return NextResponse.json(
+    { ok: false, error: 'Une erreur interne est survenue. Réessayez dans un instant.' },
+    { status: 500 }
+  );
 }

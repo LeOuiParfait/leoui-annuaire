@@ -208,7 +208,7 @@ function MesVentesInner() {
             {/* Visuel - photo vendeuse */}
             <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-full overflow-hidden border border-charcoal-200 self-start sm:self-center">
               <img
-                src="/connect-vendeuse.jpg"
+                src="/connect-vendeuse.jpeg"
                 alt="Vendeuse LeOui Market"
                 className="w-full h-full object-cover"
               />

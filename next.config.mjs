@@ -38,6 +38,7 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/vendors', destination: '/prestataires-mariage', permanent: true },
+      { source: '/vendors/join', destination: '/devenir-prestataire', permanent: true },
       { source: '/espace-client/:path*', destination: '/espace-couple/:path*', permanent: true },
       { source: '/espace-client', destination: '/espace-couple', permanent: true },
       { source: '/market/:path*', destination: '/occasions-mariage/:path*', permanent: true },

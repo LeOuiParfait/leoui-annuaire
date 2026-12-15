@@ -278,7 +278,7 @@ export default function BonPlanPage() {
             Publiez votre offre et captez des couples en pleine recherche de prestataires pour leur mariage.
           </p>
           <Link
-            href="/vendors/join"
+            href="/devenir-prestataire"
             className="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-10 py-4 rounded-full transition-colors text-sm"
           >
             Publier mon bon plan <ArrowRight className="w-4 h-4" />

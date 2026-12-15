@@ -30,7 +30,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     links: [
       { href: '/contact', label: 'Contact' },
       { href: '/about', label: 'Qui sommes-nous' },
-      { href: '/vendors/join', label: 'Devenir prestataire' },
+      { href: '/devenir-prestataire', label: 'Devenir prestataire' },
       { href: '/terms', label: 'Conditions générales' },
       { href: '/privacy', label: 'Protection des données' },
     ],

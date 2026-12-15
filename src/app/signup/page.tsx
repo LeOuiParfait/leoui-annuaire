@@ -432,7 +432,7 @@ export default function SignupPage() {
               <p className="text-xs text-charcoal-500 mt-0.5">Créez votre espace pro gratuitement</p>
             </div>
             <Link
-              href="/vendors/join#register"
+              href="/devenir-prestataire#register"
               className="flex-shrink-0 inline-flex items-center gap-1.5 text-[13px] font-semibold text-rose-600 hover:text-rose-700 group"
             >
               Je m&apos;inscris <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />

@@ -70,7 +70,7 @@ export default function Header() {
             </Link>
             <span className="h-3 w-px bg-white/20" aria-hidden />
             <Link
-              href="/vendors/join"
+              href="/devenir-prestataire"
               className="flex items-center gap-1.5 text-[0.7rem] font-medium tracking-[0.04em] hover:text-rose-200 transition-colors"
               title="Espace prestataire"
               aria-label="Accès entreprise"
@@ -235,7 +235,7 @@ export default function Header() {
                 </Link>
               ))}
               <Link
-                href="/vendors/join"
+                href="/devenir-prestataire"
                 onClick={() => setDrawerOpen(false)}
                 className="block py-3.5 border-b border-charcoal-100 text-[0.9375rem] font-medium text-rose-600 hover:text-rose-700 transition-colors"
                 title="Espace prestataire"

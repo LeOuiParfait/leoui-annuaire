@@ -19,7 +19,7 @@ const STATIC: { path: string; priority: number; changeFrequency: 'daily' | 'week
   { path: '/planifier-votre-mariage/jour-j', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/planifier-votre-mariage/vision', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/planifier-votre-mariage/espace', priority: 0.5, changeFrequency: 'monthly' },
-  { path: '/vendors/join', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/devenir-prestataire', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/about', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/contact', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/privacy', priority: 0.2, changeFrequency: 'monthly' },

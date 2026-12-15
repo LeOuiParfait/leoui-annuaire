@@ -415,7 +415,7 @@ export default function HomePage() {
                 Rejoignez 1 500 professionnels qui développent leur activité via LeOui.net. Visibilité premium, leads qualifiés, espace de gestion dédié.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/vendors/join" className="btn-primary">
+                <Link href="/devenir-prestataire" className="btn-primary">
                   <Store className="w-3.5 h-3.5" /> Créer mon espace pro
                 </Link>
                 <Link href="/login" className="btn-secondary">

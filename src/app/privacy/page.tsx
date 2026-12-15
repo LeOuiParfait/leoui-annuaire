@@ -42,7 +42,7 @@ export default function PrivacyPage() {
             },
             {
               title: '6. Vos droits',
-              text: 'Conformément au RGPD, vous disposez d\'un droit d\'accès, de rectification, de suppression et de portabilité de vos données. Pour exercer ces droits, contactez-nous à privacy@leoui.net.',
+              text: 'Conformément au RGPD, vous disposez d\'un droit d\'accès, de rectification, de suppression et de portabilité de vos données. Pour exercer ces droits, contactez-nous à contact@leoui.net.',
             },
             {
               title: '7. Conservation',
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
             },
             {
               title: '8. Contact',
-              text: 'Pour toute question relative à notre politique de confidentialité, contactez notre délégué à la protection des données à privacy@leoui.net ou par courrier à LeOui.net, 15 rue de la Paix, 75001 Paris.',
+              text: 'Pour toute question relative à notre politique de confidentialité, contactez notre délégué à la protection des données à contact@leoui.net ou par courrier à LeOui.net, 15 rue de la Paix, 75001 Paris.',
             },
           ].map(({ title, text }) => (
             <div key={title}>

@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       await sendEmailServer({
         to: email,
         subject: role === 'vendor' || role === 'planner'
-          ? 'Activez votre espace prestataire — confirmez votre e-mail'
+          ? 'Activez votre espace prestataire : confirmez votre e-mail'
           : 'Confirmez votre adresse e-mail LeOui.net',
         html: renderVerifyEmailEmail({ name, link, role }),
       });

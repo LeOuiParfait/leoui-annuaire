@@ -183,7 +183,10 @@ export default function VendorJoinPage() {
                 mariage
                 <TitleDecoration />
               </span>
-              <span className="block italic text-champagne-300 mt-1">avec LeOui.net</span>
+              <span className="block italic mt-1">
+                <span className="text-white">avec </span>
+                <span className="text-white">Le</span><span className="text-[#e11d48]">Oui</span><span className="text-white">.net</span>
+              </span>
             </h1>
 
             {/* Subtitle */}

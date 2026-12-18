@@ -9,7 +9,7 @@ import { citiesOf, loadLandingVendors, vendorsForCategory } from '@/lib/seo-land
 import { loadPublicVendors } from '@/lib/public-vendors';
 import { LISTING_BASE, categoryFromSlug, slugify } from '@/lib/vendor-slugs';
 import { isVendorSegment, vendorCanonicalPath } from '@/lib/vendor-slug';
-import { VENDOR_GONE, loadPublicVendor, vendorLd, vendorMetaInput } from '@/lib/vendor-profile-seo';
+import { VENDOR_GONE, loadPublicVendor, loadVendorReviewsForSeo, vendorLd, vendorMetaInput } from '@/lib/vendor-profile-seo';
 import { categoryMatchValues } from '@/lib/vendor-categories';
 
 export const revalidate = 3600;
@@ -50,7 +50,7 @@ export default async function CityPage({ params }: { params: { category: string;
     if (!found || found === VENDOR_GONE) notFound();
     const canonical = vendorCanonicalPath(found);
     if (`${LISTING_BASE}/${params.category}/${params.city}` !== canonical) permanentRedirect(canonical);
-    const ld = vendorLd(found, canonical);
+    const ld = vendorLd(found, canonical, await loadVendorReviewsForSeo(found.id));
     return (
       <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />

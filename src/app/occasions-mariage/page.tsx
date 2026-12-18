@@ -115,7 +115,7 @@ export default function MarketHomePage() {
         </section>
 
         {/* ── COMMENT ÇA MARCHE - rangées zigzag ─────────────────── */}
-        <section className="space-y-3">
+        <section id="fonctionnement" className="space-y-3 scroll-mt-24">
           <HowItWorksRow
             eyebrow="Pour les acheteurs"
             title="Trouvez votre article en 3 étapes"

@@ -69,29 +69,103 @@ export function vendorMetaInput(v: any) {
   };
 }
 
-export function vendorLd(v: any, canonicalPath: string) {
-  return {
-    '@context': 'https://schema.org',
+/** Avis publiés d'un prestataire (pour le JSON-LD). Best-effort : [] en cas d'erreur. */
+export const loadVendorReviewsForSeo = cache(async (vendorId: string): Promise<any[]> => {
+  try {
+    const snap = await adminDb.collection('reviews').where('vendor_id', '==', vendorId).get();
+    return snap.docs
+      .map((d) => d.data() as any)
+      .filter((r) => r.status !== 'pending' && Number(r.rating) >= 1 && Number(r.rating) <= 5)
+      .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  } catch {
+    return [];
+  }
+});
+
+const asUrl = (v?: string) => {
+  const t = String(v || '').trim();
+  if (!t) return null;
+  return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+};
+
+export function vendorLd(v: any, canonicalPath: string, reviews: any[] = []) {
+  const url = absoluteUrl(canonicalPath);
+  const count = reviews.length || Number(v.reviewCount) || 0;
+  const avg = reviews.length
+    ? reviews.reduce((sum, r) => sum + Number(r.rating), 0) / reviews.length
+    : Number(v.rating) || 0;
+  const instagram = String(v.instagram || '').replace('@', '').trim();
+  const sameAs = [asUrl(v.website), instagram ? `https://www.instagram.com/${instagram}` : null, asUrl(v.linkedin)].filter(Boolean);
+  const city = v.location ? String(v.location).split(',')[0].trim() : '';
+  const images = Array.isArray(v.images) ? v.images.filter(Boolean) : [];
+
+  const business = {
     '@type': 'LocalBusiness',
-    '@id': absoluteUrl(canonicalPath),
+    '@id': `${url}#business`,
     name: v.name,
-    url: absoluteUrl(canonicalPath),
+    url,
     description: truncate(v.description || '', 300) || undefined,
-    image: Array.isArray(v.images) && v.images.length ? v.images.slice(0, 5) : vendorImage(v),
+    image: images.length ? images.slice(0, 5) : vendorImage(v),
+    ...(sameAs.length ? { sameAs } : {}),
+    ...(v.startingPrice ? { priceRange: `À partir de ${v.startingPrice}` } : {}),
     ...(v.category
       ? { additionalType: v.category, makesOffer: { '@type': 'Offer', itemOffered: { '@type': 'Service', name: v.category } } }
       : {}),
-    ...(v.location ? { address: { '@type': 'PostalAddress', addressLocality: v.location, addressCountry: 'FR' } } : {}),
-    ...(Number(v.reviewCount) > 0 && Number(v.rating) > 0
+    ...(v.location
+      ? {
+          address: { '@type': 'PostalAddress', addressLocality: city || v.location, addressCountry: 'FR' },
+          areaServed: { '@type': 'City', name: city || v.location },
+        }
+      : {}),
+    ...(count > 0 && avg > 0
       ? {
           aggregateRating: {
             '@type': 'AggregateRating',
-            ratingValue: Number(v.rating),
-            reviewCount: Number(v.reviewCount),
+            ratingValue: Math.round(avg * 10) / 10,
+            reviewCount: count,
             bestRating: 5,
             worstRating: 1,
           },
         }
       : {}),
+    ...(reviews.length
+      ? {
+          review: reviews.slice(0, 10).map((r) => ({
+            '@type': 'Review',
+            author: { '@type': 'Person', name: String(r.client_name || 'Client LeOui.net') },
+            reviewRating: { '@type': 'Rating', ratingValue: Number(r.rating), bestRating: 5, worstRating: 1 },
+            ...(r.comment ? { reviewBody: truncate(String(r.comment), 500) } : {}),
+            ...(r.created_at && !isNaN(Date.parse(r.created_at)) ? { datePublished: String(r.created_at).slice(0, 10) } : {}),
+          })),
+        }
+      : {}),
+  };
+
+  const crumbs = [
+    { name: 'Accueil', path: '/' },
+    { name: 'Prestataires de mariage', path: '/prestataires-mariage' },
+    ...(v.category ? [{ name: String(v.category), path: canonicalPath.split('/').slice(0, 3).join('/') }] : []),
+    { name: String(v.name), path: canonicalPath },
+  ];
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      business,
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: `${v.name}, ${v.category || 'prestataire de mariage'}${v.location ? ` à ${v.location}` : ''}`,
+        inLanguage: 'fr-FR',
+        isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: absoluteUrl('/') },
+        about: { '@id': `${url}#business` },
+        primaryImageOfPage: images[0] ? { '@type': 'ImageObject', url: images[0] } : undefined,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: absoluteUrl(c.path) })),
+      },
+    ],
   };
 }

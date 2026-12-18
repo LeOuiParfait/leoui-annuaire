@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { MapPin, Truck, Handshake } from 'lucide-react';
+import { Truck, Handshake } from 'lucide-react';
 import { MarketListing } from '@/lib/market/types';
-import { CONDITION_LABELS } from '@/lib/market/categories';
+import { CONDITION_LABELS, MARKET_CATEGORIES } from '@/lib/market/categories';
 
 const CONDITION_CLS: Record<string, string> = {
   neuf: 'bg-green-50 text-green-700 border-green-200',
@@ -14,6 +14,7 @@ const CONDITION_CLS: Record<string, string> = {
 
 export default function ListingCard({ listing }: { listing: MarketListing }) {
   const img = listing.images?.[0];
+  const categoryLabel = MARKET_CATEGORIES.find((c) => c.slug === listing.category)?.label;
   return (
     <Link
       href={`/occasions-mariage/produit/${listing.slug}`}
@@ -41,20 +42,23 @@ export default function ListingCard({ listing }: { listing: MarketListing }) {
       </div>
 
       <div className="p-4 flex flex-col gap-1.5 flex-1">
-        <h3 className="font-serif text-base text-charcoal-900 group-hover:text-rose-600 transition-colors line-clamp-2 leading-snug">
+        {categoryLabel && (
+          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-rose-600">{categoryLabel}</p>
+        )}
+        <h3 className="font-serif text-lg text-charcoal-900 group-hover:text-rose-600 transition-colors line-clamp-2 leading-snug">
           {listing.title}
         </h3>
-        <p className="text-sm text-charcoal-500 flex items-center gap-1">
-          <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
-          <span className="truncate">{listing.location?.city || 'France'}</span>
+        <p className="text-sm text-charcoal-500 truncate">{listing.location?.city || 'France'}</p>
+        <p className="text-lg font-semibold text-charcoal-900 whitespace-nowrap mt-auto pt-1.5">
+          {listing.price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
         </p>
-        <div className="mt-auto pt-2 flex items-center justify-between">
-          <span className="text-lg font-semibold text-charcoal-900">
-            {listing.price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
-          </span>
-          <span className="flex items-center gap-1.5 text-charcoal-400">
+        <div className="mt-2.5 pt-2.5 border-t border-charcoal-100 flex items-center justify-between gap-3">
+          <span className="flex items-center gap-1.5 text-charcoal-400 flex-shrink-0">
             {listing.delivery?.shipping && <Truck className="w-4 h-4" aria-label="Livraison possible" />}
             {listing.delivery?.pickup && <Handshake className="w-4 h-4" aria-label="Remise en main propre" />}
+          </span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-charcoal-400 group-hover:text-rose-600 transition-colors whitespace-nowrap">
+            Voir l&apos;annonce →
           </span>
         </div>
       </div>

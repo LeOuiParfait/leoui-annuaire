@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import HomeSearchBar from '@/components/HomeSearchBar';
 import HomeFeaturedVendors from '@/components/HomeFeaturedVendors';
 import HomeRegions from '@/components/HomeRegions';
+import HomeMarketSection from '@/components/HomeMarketSection';
 import { ArrowRight, MapPin, Heart, Camera, Utensils, Flower2, Music, Star, TrendingUp, Users, Award, Check, Store, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -395,6 +396,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── LEOUI MARKET ── */}
+      <HomeMarketSection />
 
       {/* ── PRESTATAIRES - minimal CTA ── */}
       <section className="py-24 bg-white border-t border-charcoal-100">

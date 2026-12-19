@@ -24,6 +24,7 @@ export interface VendorProfile {
   email: string;
   phone: string;
   status: 'active' | 'inactive';
+  scoreAdjustment?: number;
   tags: string[];
   images: string[];
   videos: string[];
@@ -83,6 +84,11 @@ export function sanitizeVendorPatch(body: unknown): Partial<VendorProfile> {
   if (b.status !== undefined) {
     if (b.status !== 'active' && b.status !== 'inactive') throw new VendorProfileError('Statut invalide');
     out.status = b.status;
+  }
+  if (b.scoreAdjustment !== undefined) {
+    const n = Number(b.scoreAdjustment);
+    if (!Number.isInteger(n) || n < -10000 || n > 10000) throw new VendorProfileError('Ajustement de score invalide (entier entre -10 000 et 10 000)');
+    out.scoreAdjustment = n;
   }
   if (b.weddingsCompleted !== undefined) {
     const n = Number(b.weddingsCompleted);

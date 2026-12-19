@@ -28,6 +28,9 @@ function toRecord(id: string, x: Record<string, any>): VendorRecord {
     status: x.status === 'inactive' ? 'inactive' : 'active',
     tags: arr<string>('tags'), images: arr<string>('images'), videos: arr<string>('videos'),
     faqs: arr('faqs'), team: arr('team'), packages: arr('packages'), reportages: arr('reportages'),
+    scoreAdjustment: Number(x.scoreAdjustment) || 0,
+    subscriptionTier: s('subscriptionTier') || 'free',
+    reviewCount: Number(x.reviewCount) || 0,
     rating: typeof x.rating === 'number' ? x.rating : null,
     createdAt: iso(x.createdAt), updatedAt: iso(x.updatedAt),
   };

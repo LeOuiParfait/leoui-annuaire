@@ -107,7 +107,8 @@ export function computeVendorScore(vendor: any): number {
   const rating = Number(vendor.rating || 0) * 20;
   const reviews = Math.min(Number(vendor.reviewCount || 0), 100);
   const weddings = Math.min(Number(vendor.weddingsCompleted || 0) * 0.5, 50);
-  return tierWeight + Math.round(rating + reviews + weddings);
+  const adjustment = Number(vendor.scoreAdjustment) || 0; // ajustement manuel de l'équipe (+/-)
+  return tierWeight + Math.round(rating + reviews + weddings) + adjustment;
 }
 
 export function getPlanById(id: SubscriptionTier): PlanConfig | null {

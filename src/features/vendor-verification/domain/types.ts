@@ -55,6 +55,8 @@ export interface VendorVerification {
   validated_at?: string;
   rejected_at?: string;
   deletion_scheduled_at?: string;
+  /** Compte antérieur à la vérification : validé d'office. */
+  grandfathered?: boolean;
   updated_at: string;
 }
 
@@ -75,3 +77,6 @@ export interface VendorContact {
 export class VerificationError extends Error {}
 
 export const DELETION_DELAY_DAYS = 30;
+
+/** Les comptes créés avant cette date sont considérés comme déjà validés (aucun justificatif demandé). */
+export const VERIFICATION_REQUIRED_FROM = process.env.VERIFICATION_REQUIRED_FROM || '2026-12-20T00:00:00.000Z';

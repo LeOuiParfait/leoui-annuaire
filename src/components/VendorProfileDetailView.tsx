@@ -623,11 +623,13 @@ export default function VendorProfileDetailView({
             {packages.length > 0 && (
               <>
                 <h3 className="font-serif text-xl text-ivory-900 mb-6 mt-8 pb-2 border-b border-ivory-200">Formules & Tarifs</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                <div className="flex gap-4 overflow-x-auto pb-4 mb-4 snap-x snap-proximity [-ms-overflow-style:none] [scrollbar-width:thin] [scrollbar-color:#d9cdc4_transparent] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#d9cdc4] [&::-webkit-scrollbar-track]:bg-transparent">
                   {packages.map((pkg, i) => (
                     <div
                       key={i}
-                      className={`relative p-5 ${
+                      className={`relative flex-shrink-0 snap-start w-[280px] sm:w-[300px] ${
+                        packages.length <= 3 ? 'md:flex-1 md:w-auto md:min-w-[280px]' : ''
+                      } p-5 mt-3 ${
                         pkg.popular ? 'bg-white border-2 border-rose-600' : 'bg-ivory-50 border border-ivory-200'
                       }`}
                     >

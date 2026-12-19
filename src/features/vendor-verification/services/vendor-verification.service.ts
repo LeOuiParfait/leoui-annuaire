@@ -1,5 +1,5 @@
 import {
-  COMPANY_FIELDS, DELETION_DELAY_DAYS, FIELD_LABELS, VerificationError,
+  COMPANY_FIELDS, DELETION_DELAY_DAYS, FIELD_LABELS, VERIFICATION_REQUIRED_FROM, VerificationError,
   type CompanyField, type DocKind, type RcProAnswer, type RegistrationType, type ReviewKey,
   type StoredDocument, type VendorVerification, type VerificationListItem, type VerificationStatus,
 } from '../domain/types';
@@ -20,6 +20,16 @@ export class VendorVerificationService {
   async getOrCreate(vendorId: string): Promise<VendorVerification> {
     const existing = await this.deps.repo.get(vendorId);
     if (existing) return existing;
+    // Compte antérieur à la mise en place de la vérification : validé d'office, rien à fournir
+    const created = await this.deps.repo.vendorCreatedAt(vendorId);
+    if (created && created < VERIFICATION_REQUIRED_FROM) {
+      const legacy: VendorVerification = {
+        vendor_id: vendorId, status: 'validated', company: {}, documents: {}, review: {},
+        grandfathered: true, validated_at: this.now().toISOString(), updated_at: this.now().toISOString(),
+      };
+      await this.deps.repo.save(legacy);
+      return legacy;
+    }
     const pre = await this.deps.repo.prefill(vendorId);
     const fresh: VendorVerification = {
       vendor_id: vendorId,

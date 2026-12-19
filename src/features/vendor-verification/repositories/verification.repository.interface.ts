@@ -5,6 +5,8 @@ export interface VerificationRepository {
   save(v: VendorVerification): Promise<void>;
   list(statuses: VerificationStatus[]): Promise<VerificationListItem[]>;
   vendorContact(vendorId: string): Promise<VendorContact>;
+  /** Date de création du compte prestataire (ISO), null si inconnue. */
+  vendorCreatedAt(vendorId: string): Promise<string | null>;
   /** Pré-remplissage à la première ouverture (profil prestataire déjà saisi à l'inscription). */
   prefill(vendorId: string): Promise<Partial<Record<string, string>>>;
   /** Active ou désactive la fiche publique selon le résultat de la vérification. */

@@ -552,9 +552,11 @@ Champs : `status` (`incomplete` → `submitted` → `changes_requested` ⇄ `sub
 
 Les dates d'une location `accepted` sont bloquées (le jour de retour reste libre). Paiement et caution : non gérés à cette étape.
 
-## Cloudinary : plusieurs comptes
+## Cloudinary : compte unique
 
-`NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` / `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` = compte des nouveaux envois. `NEXT_PUBLIC_CLOUDINARY_LEGACY_CLOUDS` (défaut `djdogxq0d`) = anciens comptes dont les URL déjà enregistrées restent valides. `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` : envois privés (justificatifs). Contrôle : `npx tsx scripts/cloudinary-selftest.ts`.
+`NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` / `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` = compte LeOui.net (`buasch6j` / `leoui.net`). La migration de l'ancien compte est faite (`scripts/cloudinary-migrate.ts`, mapping dans `scripts/.cloudinary-migration-map.json`) : plus aucune URL ne pointe vers l'ancien compte. `NEXT_PUBLIC_CLOUDINARY_LEGACY_CLOUDS` (vide) existe au cas où un ancien compte devrait rester lisible. `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` : envois privés (justificatifs). Contrôle : `npx tsx scripts/cloudinary-selftest.ts`. Attention : la livraison des PDF/ZIP doit être autorisée dans Cloudinary (Paramètres → Sécurité), sinon les liens PDF renvoient 401.
+
+`vendors.scoreAdjustment` : ajustement manuel du score de classement (+/−), modifiable dans l'admin (fiche prestataire → Statistiques → « Score de classement »). `vendors.verificationStatus` et `vendor_verifications.grandfathered` : les comptes antérieurs à la vérification sont validés d'office (backfill : `scripts/backfill-verifications.ts`, seuil `VERIFICATION_REQUIRED_FROM`).
 
 ## Onglet « À venir » (Adnane)
 

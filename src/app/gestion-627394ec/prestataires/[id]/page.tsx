@@ -12,6 +12,7 @@ import { DoubleConfirmModal } from '@/components/admin/DoubleConfirmModal';
 import { btnDanger, btnOutline, btnPrimary, btnSuccess } from '@/components/admin/buttons';
 import { VendorProfileForm, type ProfileDraft } from '@/features/vendor-admin/ui/VendorProfileForm';
 import { vendorAdminApi, type VendorDetailResponse } from '@/features/vendor-admin/ui/vendorAdminClient';
+import { computeVendorScore } from '@/lib/subscription-plans';
 
 const TABS = [
   { id: 'profil', label: 'Profil' },
@@ -22,11 +23,39 @@ const TABS = [
 type Tab = (typeof TABS)[number]['id'];
 
 const toDraft = (d: VendorDetailResponse): ProfileDraft => {
-  const { id, uid, rating, createdAt, updatedAt, status, ...profile } = d.vendor;
+  const { id, uid, rating, createdAt, updatedAt, status, scoreAdjustment, subscriptionTier, reviewCount, ...profile } = d.vendor;
   return profile;
 };
 
 const fmtDateTime = (iso: string | null) => (iso ? new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Jamais');
+
+function ScoreCard({ vendor, onSave }: { vendor: VendorDetailResponse['vendor']; onSave: (n: number) => Promise<void> }) {
+  const [adj, setAdj] = useState(String(vendor.scoreAdjustment || 0));
+  const [saving, setSaving] = useState(false);
+  const n = Math.trunc(Number(adj));
+  const valid = Number.isFinite(n) && Math.abs(n) <= 10000;
+  const base = computeVendorScore({ ...vendor, scoreAdjustment: 0 });
+  const bump = (d: number) => setAdj(String((valid ? n : 0) + d));
+  return (
+    <section className="bg-white shadow-sm p-6">
+      <h3 className="font-serif text-lg text-charcoal-900" style={{ fontWeight: 400 }}>Score de classement</h3>
+      <p className="text-sm text-charcoal-500 mt-1">Le score détermine l’ordre « Recommandés » (formule + note + avis + mariages). Ajoutez ou retirez des points pour remonter ou descendre cette fiche.</p>
+      <div className="grid grid-cols-3 gap-px bg-stone-100 mt-4 text-center">
+        {[['Score de base', base], ['Ajustement', valid ? n : '?'], ['Score final', valid ? base + n : '?']].map(([k, v]) => (
+          <div key={String(k)} className="bg-white py-3"><p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-charcoal-400">{k}</p><p className="font-serif text-2xl text-charcoal-900">{v}</p></div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 mt-4">
+        {[-100, -10].map((d) => <button key={d} type="button" onClick={() => bump(d)} className={`${btnOutline} !h-9 !px-3`}>{d}</button>)}
+        <input type="number" step="1" value={adj} onChange={(e) => setAdj(e.target.value)} className="w-28 h-9 px-3 border border-stone-300 text-center text-sm focus:outline-none focus:border-rose-600" aria-label="Ajustement du score" />
+        {[10, 100].map((d) => <button key={d} type="button" onClick={() => bump(d)} className={`${btnOutline} !h-9 !px-3`}>+{d}</button>)}
+        <button type="button" onClick={() => setAdj('0')} className="text-xs text-charcoal-500 hover:text-charcoal-900 underline px-2">Remettre à 0</button>
+        <button type="button" disabled={!valid || saving || n === (vendor.scoreAdjustment || 0)} onClick={async () => { setSaving(true); try { await onSave(n); } finally { setSaving(false); } }} className={`${btnPrimary} !h-9 ml-auto`}>Enregistrer</button>
+      </div>
+      {!valid && <p className="text-xs text-rose-600 mt-2">Entier entre −10 000 et 10 000.</p>}
+    </section>
+  );
+}
 
 export default function AdminVendorDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -162,6 +191,7 @@ export default function AdminVendorDetailPage() {
               </div>
             ))}
           </dl>
+          <ScoreCard vendor={vendor} onSave={async (n) => { await saveSection({ scoreAdjustment: n } as Partial<ProfileDraft>); }} />
           <section className="bg-white shadow-sm">
             <h3 className="px-6 pt-5 pb-3 border-b border-stone-100 font-serif text-lg text-charcoal-900" style={{ fontWeight: 400 }}>Derniers avis</h3>
             {recentReviews.length === 0 ? (

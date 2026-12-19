@@ -10,6 +10,7 @@ const base = (): VendorRecord => ({
   experience: '', weddingsCompleted: 12, startingPrice: '', responseTime: '24h', website: '', instagram: '', linkedin: '',
   email: 'v@x.fr', phone: '', status: 'active', tags: [], images: [], videos: [], faqs: [], team: [], packages: [], reportages: [],
   rating: 4.8, createdAt: null, updatedAt: null,
+  scoreAdjustment: 0, subscriptionTier: 'pro', reviewCount: 3,
 });
 
 const make = () => {

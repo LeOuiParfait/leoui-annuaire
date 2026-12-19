@@ -50,7 +50,8 @@ function ClientDashboardContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, signOut } = useAuth();
   const { client, event } = useClientData();
-  const isFullCanvasRoute = pathname.startsWith('/espace-couple/plan-de-table');
+  const isFullCanvasRoute = pathname.startsWith('/espace-couple/plan-de-table')
+    || pathname.startsWith('/espace-couple/prestataires/');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => isFullCanvasRoute);
   const [unreadNotifCount, setUnreadNotifCount] = useState(0);

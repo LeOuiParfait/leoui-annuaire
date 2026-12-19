@@ -18,6 +18,7 @@ const make = () => {
     save: async (v) => { store.set(v.vendor_id, JSON.parse(JSON.stringify(v))); },
     list: async () => [],
     vendorContact: async () => ({ uid: 'v1', name: 'Atelier', email: 'a@b.fr' }),
+    vendorCreatedAt: async (id) => (id === 'old' ? '2025-01-01T00:00:00.000Z' : '2026-12-25T00:00:00.000Z'),
     prefill: async () => ({ legal_name: 'Atelier', email: 'a@b.fr' }),
     setVendorValidated: async (_id, ok) => { validated = ok; },
     eraseVendor: async (id) => { erased.push(id); },
@@ -51,6 +52,13 @@ describe('VendorVerificationService', () => {
     const v = await svc.getOrCreate('v1');
     assert.equal(v.status, 'incomplete');
     assert.equal(v.company.legal_name, 'Atelier');
+  });
+
+  test('1b. compte antérieur à la vérification : validé d’office, sans justificatif', async () => {
+    const { svc } = make();
+    const v = await svc.getOrCreate('old');
+    assert.equal(v.status, 'validated');
+    assert.equal(v.grandfathered, true);
   });
 
   test('2. impossible de soumettre un dossier incomplet', async () => {

@@ -32,6 +32,10 @@ export interface VendorReviewSummary {
 }
 
 export interface VendorRecord extends VendorProfile {
+  /** Ajustement manuel du score de classement (positif ou négatif), défini par l'équipe. */
+  scoreAdjustment: number;
+  subscriptionTier: string;
+  reviewCount: number;
   id: string;
   uid: string;
   rating: number | null;

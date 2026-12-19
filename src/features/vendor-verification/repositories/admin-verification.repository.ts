@@ -48,6 +48,13 @@ export class AdminVerificationRepository implements VerificationRepository {
     return { uid, name: v.name || 'Prestataire', email };
   }
 
+  async vendorCreatedAt(vendorId: string) {
+    const v = ((await adminDb.collection('vendors').doc(vendorId).get()).data() as any) || {};
+    const c = v.createdAt ?? v.created_at;
+    const d = c?.toDate ? c.toDate() : c ? new Date(c) : null;
+    return d && !isNaN(d.getTime()) ? d.toISOString() : null;
+  }
+
   async prefill(vendorId: string) {
     const v = ((await adminDb.collection('vendors').doc(vendorId).get()).data() as any) || {};
     const p = ((await adminDb.collection('profiles').doc(v.uid || vendorId).get()).data() as any) || {};

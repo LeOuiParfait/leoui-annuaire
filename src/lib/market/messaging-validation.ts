@@ -52,7 +52,8 @@ export function assertMessageAllowed(body: string): void {
  * d'injecter des URLs arbitraires (pixels espions, contenu malveillant).
  * Sans nom de compte configuré, tout est refusé (échec fermé).
  */
-export function parseAttachments(raw: unknown, cloudName: string | undefined): MessageAttachment[] {
+export function parseAttachments(raw: unknown, cloudNames: string | string[] | undefined): MessageAttachment[] {
+  const clouds = (Array.isArray(cloudNames) ? cloudNames : [cloudNames]).filter((c): c is string => !!c);
   if (raw === undefined || raw === null) return [];
   if (!Array.isArray(raw)) throw new ValidationError('Pièces jointes invalides', { attachments: 'Liste attendue' });
   if (raw.length > MAX_ATTACHMENTS) {
@@ -61,7 +62,7 @@ export function parseAttachments(raw: unknown, cloudName: string | undefined): M
 
   return raw.map((item) => {
     const url = typeof item === 'string' ? item : (item as { url?: unknown })?.url;
-    if (typeof url !== 'string' || url.length > 500 || !cloudName) {
+    if (typeof url !== 'string' || url.length > 500 || clouds.length === 0) {
       throw new ValidationError('Photo invalide', { attachments: 'URL refusée' });
     }
     let parsed: URL;
@@ -73,7 +74,7 @@ export function parseAttachments(raw: unknown, cloudName: string | undefined): M
     const ok =
       parsed.protocol === 'https:' &&
       parsed.hostname === 'res.cloudinary.com' &&
-      parsed.pathname.startsWith(`/${cloudName}/image/upload/`);
+      clouds.some((c) => parsed.pathname.startsWith(`/${c}/image/upload/`));
     if (!ok) throw new ValidationError('Photo invalide', { attachments: 'Hébergement non autorisé' });
     return { url: parsed.toString() };
   });

@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   LayoutDashboard, Users, Store, MapPin,
-  Settings, BookOpen, Scale, MessageSquare, LifeBuoy, CreditCard, ListOrdered,
+  Settings, BookOpen, Scale, MessageSquare, MessageSquareQuote, ShieldCheck, LifeBuoy, CreditCard, ListOrdered,
 } from 'lucide-react';
 import DashboardSidebar from '@/components/layout/DashboardSidebar';
 
@@ -15,9 +15,11 @@ const NAV: { href: string; icon: React.ComponentType<{ className?: string }>; la
   { href: '/gestion-627394ec',               icon: LayoutDashboard, label: 'Tableau de bord', exact: true },
   { href: '/gestion-627394ec/clients',       icon: Users,            label: 'Clients' },
   { href: '/gestion-627394ec/prestataires',  icon: Store,            label: 'Prestataires' },
+  { href: '/gestion-627394ec/verifications', icon: ShieldCheck,      label: 'Vérifications' },
   { href: '/gestion-627394ec/classement',   icon: ListOrdered,      label: 'Classement' },
   { href: '/gestion-627394ec/abonnements',  icon: CreditCard,       label: 'Abonnements' },
   { href: '/gestion-627394ec/messages',      icon: MessageSquare,    label: 'Messages' },
+  { href: '/gestion-627394ec/avis',          icon: MessageSquareQuote, label: 'Avis' },
   { href: '/gestion-627394ec/support',       icon: LifeBuoy,         label: 'Support' },
   { href: '/gestion-627394ec/articles',      icon: BookOpen,         label: 'Articles' },
   { href: '/gestion-627394ec/litiges',       icon: Scale,            label: 'Litiges Market' },

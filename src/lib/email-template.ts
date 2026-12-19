@@ -3,6 +3,8 @@
  * compatible clients mails (tables, styles inline, fond de repli si les images sont bloquées).
  */
 
+import { PAID_PLANS } from './subscription-plans';
+
 const BRAND = {
   rose: '#E11D48',
   roseDark: '#BE123C',
@@ -86,6 +88,40 @@ export const checklist = (items: string[]) =>
         `<tr><td width="40" style="padding:9px 0;font-family:Georgia,'Times New Roman',serif;font-size:20px;color:#F4A6B7;vertical-align:top;">${String(n + 1).padStart(2, '0')}</td><td style="padding:9px 0;font-size:14.5px;color:${BRAND.text};line-height:1.6;border-bottom:1px solid ${BRAND.line};">${i}</td></tr>`,
     )
     .join('')}</table>`;
+
+/**
+ * Vitrine de formule pour les e-mails pro : carte brandée (nom, positionnement, avantages réels du catalogue)
+ * + trois gestes pour bien démarrer. Les avantages viennent de PAID_PLANS : une seule source de vérité.
+ */
+export function planShowcase(planName: string, opts: { includeStart?: boolean } = {}): string {
+  const key = String(planName || '').toLowerCase();
+  const plan = PAID_PLANS.find((x) => x.name.toLowerCase() === key || x.id === key || key.includes(x.name.toLowerCase()));
+  if (!plan) return '';
+  const features = plan.features
+    .map(
+      (f) =>
+        `<tr><td width="26" style="padding:7px 0;vertical-align:top;"><span style="display:inline-block;width:18px;height:18px;line-height:18px;border-radius:9px;background:${BRAND.rose};color:#ffffff;font-size:11px;font-weight:700;text-align:center;">&#10003;</span></td><td style="padding:7px 0;font-size:14px;line-height:1.55;color:#F5EDEA;">${esc(f)}</td></tr>`,
+    )
+    .join('');
+  const start = opts.includeStart === false ? '' : `
+    <p style="margin:26px 0 4px;font-size:11px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:${BRAND.rose};">Pour bien démarrer</p>
+    ${checklist([
+      '<strong>Complétez votre fiche</strong> : description, tarifs, zone d’intervention.',
+      '<strong>Ajoutez vos plus belles photos</strong> et vos réalisations : c’est ce qui déclenche les demandes.',
+      '<strong>Répondez vite aux couples</strong> : un modèle de message est prêt dans votre messagerie.',
+    ])}`;
+  return `
+  <table width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 6px;background:${BRAND.wine};">
+    <tr><td style="padding:26px 28px 8px;">
+      <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:#F4A6B7;">${esc(plan.tagline)}</p>
+      <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.2;color:#ffffff;">${esc(plan.name)}</p>
+      <p style="margin:0 0 14px;font-size:13.5px;line-height:1.6;color:#E7D5DA;">${esc(plan.audience)}</p>
+      <div style="height:1px;background:rgba(255,255,255,0.18);font-size:0;line-height:0;margin:0 0 10px;">&nbsp;</div>
+      <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#ffffff;">Vos avantages</p>
+    </td></tr>
+    <tr><td style="padding:0 28px 24px;"><table width="100%" cellpadding="0" cellspacing="0">${features}</table></td></tr>
+  </table>${start}`;
+}
 
 export const stars = (rating: number) =>
   `<div style="margin:0 0 14px;font-size:22px;letter-spacing:4px;color:${BRAND.rose};">${'&#9733;'.repeat(rating)}<span style="color:#E7E5E4;">${'&#9733;'.repeat(Math.max(0, 5 - rating))}</span></div>`;
@@ -266,7 +302,13 @@ export function renderReviewInvitationEmail(opts: { vendorName: string; link: st
 
 /* ── Prestataires ── */
 
-export function renderContactEmail(opts: { vendorName: string; clientName: string; message: string; replyEmail?: string }) {
+export function renderContactEmail(opts: { vendorName: string; clientName: string; message: string; replyEmail?: string; clientEmail?: string; clientPhone?: string }) {
+  const email = opts.clientEmail || opts.replyEmail || '';
+  const phone = opts.clientPhone || '';
+  const phoneHref = phone.replace(/[^\d+]/g, '');
+  const rows: [string, string][] = [['Nom', esc(opts.clientName)]];
+  if (phone) rows.push(['Téléphone', `<a href="tel:${esc(phoneHref)}" style="color:${BRAND.rose};text-decoration:none;font-weight:700;">${esc(phone)}</a>`]);
+  if (email) rows.push(['E-mail', `<a href="mailto:${esc(email)}" style="color:${BRAND.rose};text-decoration:none;font-weight:700;">${esc(email)}</a>`]);
   return renderEmailTemplate({
     hero: 'flowers',
     kicker: 'Nouvelle demande',
@@ -274,9 +316,11 @@ export function renderContactEmail(opts: { vendorName: string; clientName: strin
     preheader: `${opts.clientName} vous a envoyé un message via LeOui.net`,
     bodyHtml:
       p(`Bonjour <strong>${esc(opts.vendorName)}</strong>,`) +
-      p(`Vous avez reçu un nouveau message de <strong>${esc(opts.clientName)}</strong>&nbsp;:`) +
+      p(`Vous avez reçu une nouvelle demande de <strong>${esc(opts.clientName)}</strong>&nbsp;:`) +
       quote(`«&nbsp;${esc(opts.message)}&nbsp;»`) +
-      (opts.replyEmail ? `<p style="margin:0;font-size:13px;color:${BRAND.muted};">Répondre à : <a href="mailto:${esc(opts.replyEmail)}" style="color:${BRAND.rose};text-decoration:none;">${esc(opts.replyEmail)}</a></p>` : '') +
+      (rows.length > 1
+        ? `<p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:${BRAND.rose};">Coordonnées du couple</p>${infoTable(rows)}`
+        : '') +
       `<p style="margin:14px 0 0;font-size:13px;color:${BRAND.muted};">Répondre rapidement augmente nettement vos chances de décrocher la réservation.</p>`,
     ctaLabel: 'Répondre depuis mon espace',
     ctaUrl: appUrl('/espace-prestataire/contacts'),
@@ -347,7 +391,8 @@ export function renderSubscriptionConfirmedEmail(opts: { name: string; planName:
     bodyHtml:
       p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
       p('Merci pour votre confiance. Votre abonnement est activé et vos avantages sont disponibles immédiatement.') +
-      infoTable([['Offre', esc(opts.planName)], ['Paiement', esc(opts.provider)], ['Statut', 'Actif']]),
+      infoTable([['Offre', esc(opts.planName)], ['Paiement', esc(opts.provider)], ['Statut', 'Actif']]) +
+      planShowcase(opts.planName),
     ctaLabel: 'Voir mon abonnement',
     ctaUrl: appUrl('/espace-prestataire/abonnement'),
     footerNote: 'Vous recevez cet e-mail suite à un paiement sur LeOui.net.',
@@ -398,6 +443,7 @@ export function renderTrialGrantedEmail(opts: { name: string; planName: string; 
       p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
       p(`Nous vous offrons <strong>${opts.days} jours</strong> pour découvrir l’offre <strong>${esc(opts.planName)}</strong> sur LeOui.net. Tous les avantages de l’offre sont actifs dès maintenant, sans aucun paiement.`) +
       infoTable([['Offre', esc(opts.planName)], ['Durée', `${opts.days} jours`], ['Fin de l’essai', frDate(opts.endsAt)]]) +
+      planShowcase(opts.planName) +
       p('Vous pouvez souscrire à tout moment depuis votre espace pour continuer sans interruption après cette date.'),
     ctaLabel: 'Découvrir mon espace',
     ctaUrl: appUrl('/espace-prestataire/abonnement'),
@@ -448,6 +494,7 @@ export function renderGiftGrantedEmail(opts: { name: string; planName: string; e
       p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
       p(`Bonne nouvelle : l’équipe LeOui.net vous offre la formule <strong>${esc(opts.planName)}</strong>, sans aucun paiement. Tous ses avantages sont actifs dès maintenant sur votre fiche.`) +
       infoTable(rows) +
+      planShowcase(opts.planName) +
       (opts.endsAt
         ? p('À la fin de la période offerte, vous pourrez souscrire à tout moment depuis votre espace pour conserver ces avantages.')
         : p('Cette formule vous est offerte par LeOui.net. Vous conservez aussi la possibilité de souscrire à tout moment depuis votre espace.')),
@@ -706,5 +753,104 @@ export function renderSupportStaffAlertEmail(opts: { name: string; role: string;
     ctaLabel: 'Répondre depuis l’administration',
     ctaUrl: appUrl('/gestion-627394ec/support'),
     footerNote: 'Notification interne LeOui.net, assistance.',
+  });
+}
+
+/* ── Vérification des professionnels ── */
+
+export function renderVerificationChangesEmail(opts: { name: string; items: { label: string; note?: string }[]; message?: string }) {
+  const rows = opts.items.map((i): [string, string] => [esc(i.label), i.note ? esc(i.note) : 'À corriger']);
+  return renderEmailTemplate({
+    hero: 'pro',
+    kicker: 'Vérification de votre dossier',
+    title: 'Quelques ajustements à faire',
+    preheader: 'Votre dossier est presque validé : il reste quelques éléments à corriger',
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p('Merci d’avoir complété votre dossier. Notre équipe l’a étudié avec attention : la plupart des éléments sont <strong>déjà validés</strong>. Il reste simplement les points ci-dessous à corriger.') +
+      infoTable(rows) +
+      (opts.message ? quote(`«&nbsp;${esc(opts.message)}&nbsp;»`) : '') +
+      p('Rendez-vous dans votre espace : les éléments validés sont verrouillés, vous n’avez à modifier que ce qui est demandé.'),
+    ctaLabel: 'Corriger mon dossier',
+    ctaUrl: appUrl('/espace-prestataire/verification'),
+    footerNote: 'Vous recevez cet e-mail car vous avez déposé un dossier de vérification sur LeOui.net.',
+  });
+}
+
+export function renderVerificationValidatedEmail(opts: { name: string }) {
+  return renderEmailTemplate({
+    hero: 'celebration',
+    kicker: 'Compte activé',
+    title: 'Votre compte professionnel est validé',
+    preheader: 'Bienvenue : toutes les fonctionnalités de votre espace sont débloquées',
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p('Bonne nouvelle : votre dossier a été vérifié et <strong>votre compte est officiellement activé</strong>. Vous avez désormais accès à toutes les fonctionnalités de votre espace professionnel.') +
+      checklist([
+        '<strong>Complétez votre fiche</strong> : description, tarifs, zone d’intervention, photos et réalisations.',
+        '<strong>Soignez vos photos</strong> : c’est ce qui déclenche le plus de demandes de couples.',
+        '<strong>Répondez vite</strong> : une réponse rapide augmente nettement vos chances de réservation.',
+      ]) +
+      p('Une fois votre fiche complétée, elle devient éligible à l’annuaire et visible par les couples.'),
+    ctaLabel: 'Accéder à mon espace',
+    ctaUrl: appUrl('/espace-prestataire'),
+    footerNote: 'Vous recevez cet e-mail car votre dossier de vérification a été validé sur LeOui.net.',
+  });
+}
+
+export function renderVerificationRejectedEmail(opts: { name: string; reason: string; deletionDate: string }) {
+  return renderEmailTemplate({
+    hero: 'veil',
+    kicker: 'Vérification de votre dossier',
+    title: 'Votre dossier n’a pas pu être validé',
+    preheader: 'Nous ne pouvons pas activer votre compte professionnel',
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
+      p('Après étude de votre dossier, nous ne sommes malheureusement pas en mesure d’activer votre compte professionnel&nbsp;:') +
+      quote(`«&nbsp;${esc(opts.reason)}&nbsp;»`) +
+      p(`Conformément à notre politique de confidentialité, votre profil et les informations associées seront <strong>supprimés définitivement le ${frDate(opts.deletionDate)}</strong>. Si vous pensez qu’il s’agit d’une erreur, répondez à cet e-mail ou contactez-nous avant cette date.`),
+    ctaLabel: 'Nous contacter',
+    ctaUrl: appUrl('/contact'),
+    footerNote: 'Vous recevez cet e-mail car vous avez déposé un dossier de vérification sur LeOui.net.',
+  });
+}
+
+/* ── Location Market ── */
+
+export function renderRentalRequestEmail(opts: { ownerName: string; renterName: string; listing: string; start: string; end: string; days: number; price: string; deposit: string; message: string }) {
+  return renderEmailTemplate({
+    kicker: 'LeOui Market · Location',
+    hero: 'market',
+    title: `${esc(opts.renterName)} souhaite louer votre article`,
+    preheader: `Demande de location pour « ${opts.listing} »`,
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.ownerName)}</strong>,`) +
+      p(`<strong>${esc(opts.renterName)}</strong> vous fait une demande de location pour <strong>${esc(opts.listing)}</strong>&nbsp;:`) +
+      infoTable([['Du', esc(opts.start)], ['Au', esc(opts.end)], ['Durée', `${opts.days} jour${opts.days > 1 ? 's' : ''}`], ['Location', esc(opts.price)], ['Caution', esc(opts.deposit)]]) +
+      quote(`«&nbsp;${esc(opts.message)}&nbsp;»`) +
+      p('Acceptez ou refusez la demande depuis votre espace. Les dates d’une location acceptée sont automatiquement bloquées.'),
+    ctaLabel: 'Répondre à la demande',
+    ctaUrl: appUrl('/app/market/mes-locations'),
+    footerNote: 'Vous recevez cet e-mail car votre article est proposé à la location sur LeOui Market.',
+  });
+}
+
+export function renderRentalDecisionEmail(opts: { renterName: string; listing: string; accepted: boolean; start: string; end: string; reason?: string }) {
+  return renderEmailTemplate({
+    kicker: 'LeOui Market · Location',
+    hero: opts.accepted ? 'celebration' : 'veil',
+    title: opts.accepted ? 'Votre demande de location est acceptée' : 'Votre demande de location n’a pas été retenue',
+    preheader: opts.accepted ? `« ${opts.listing} » vous est réservé` : `Réponse du propriétaire pour « ${opts.listing} »`,
+    bodyHtml:
+      p(`Bonjour <strong>${esc(opts.renterName)}</strong>,`) +
+      (opts.accepted
+        ? p(`Bonne nouvelle&nbsp;: le propriétaire a accepté de vous louer <strong>${esc(opts.listing)}</strong> du <strong>${esc(opts.start)}</strong> au <strong>${esc(opts.end)}</strong>.`) +
+          p('Échangez dès maintenant avec lui par la messagerie pour convenir de la remise et du retour de l’article ainsi que de la caution.')
+        : p(`Le propriétaire n’a malheureusement pas pu donner suite à votre demande pour <strong>${esc(opts.listing)}</strong>.`) +
+          (opts.reason ? quote(`«&nbsp;${esc(opts.reason)}&nbsp;»`) : '') +
+          p('D’autres articles sont disponibles à la location sur LeOui Market.')),
+    ctaLabel: opts.accepted ? 'Voir ma location' : 'Parcourir les annonces',
+    ctaUrl: appUrl(opts.accepted ? '/app/market/mes-locations' : '/occasions-mariage/annonces'),
+    footerNote: 'Vous recevez cet e-mail car vous avez fait une demande de location sur LeOui Market.',
   });
 }

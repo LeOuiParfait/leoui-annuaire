@@ -12,6 +12,8 @@ import ListingMap from '@/components/market/ListingMap';
 import ListingGallery from '@/components/market/ListingGallery';
 import { Avatar } from '@/components/market/ui';
 import ContactSeller from '@/components/market/ContactSeller';
+import RentalPanel from '@/components/market/RentalPanel';
+import { listingAllowsRent, listingAllowsSale } from '@/lib/market/rental';
 import { MarketListing } from '@/lib/market/types';
 import { MARKET_CATEGORIES, CONDITION_LABELS } from '@/lib/market/categories';
 import { formatLocation, splitCityLabel } from '@/lib/market/utils';
@@ -232,6 +234,8 @@ export default function ListingDetailPage() {
   const cityOnly = splitCityLabel(listing.location.city).city;
 
   const available = listing.status === 'active' && listing.quantity > 0;
+  const sellable = listingAllowsSale(listing);
+  const rentable = listingAllowsRent(listing) && !!listing.rental && listing.status === 'active';
   const itemsTotal = listing.price * selectedQuantity;
   const shippingCost = deliveryMode === 'shipping' ? (listing.delivery.shipping_cost || 0) : 0;
   const serviceFee = Math.round(itemsTotal * SERVICE_FEE_RATE * 100) / 100;
@@ -313,8 +317,18 @@ export default function ListingDetailPage() {
               {/* Prix */}
               <div className="flex items-end justify-between gap-3 mt-4 pb-4 border-b border-charcoal-100">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="font-serif text-4xl text-charcoal-900 leading-none">{eur(listing.price)} €</span>
-                  {listing.quantity > 1 && <span className="text-xs text-charcoal-400">/ unité</span>}
+                  {sellable ? (
+                    <>
+                      <span className="font-serif text-4xl text-charcoal-900 leading-none">{eur(listing.price)} €</span>
+                      {listing.quantity > 1 && <span className="text-xs text-charcoal-400">/ unité</span>}
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">Location dès</span>
+                      <span className="font-serif text-4xl text-charcoal-900 leading-none">{eur(listing.rental?.price_per_day ?? listing.price)} €</span>
+                      <span className="text-xs text-charcoal-400">/ jour</span>
+                    </>
+                  )}
                 </div>
                 <span className="text-xs text-charcoal-500 pb-0.5">
                   {listing.quantity} disponible{listing.quantity > 1 ? 's' : ''}
@@ -363,6 +377,10 @@ export default function ListingDetailPage() {
                 </div>
               ) : (
                 <>
+                  {rentable && listing.rental && (
+                    <RentalPanel listingId={listing.id} terms={listing.rental} signedIn={!!user} loginUrl={loginUrl} />
+                  )}
+                  {sellable && (<div>
                   {/* Mode de réception : tuiles compactes */}
                   <div className="pt-4">
                     <p className="text-[11px] font-semibold text-charcoal-500 uppercase tracking-wider mb-2">Réception</p>
@@ -473,6 +491,7 @@ export default function ListingDetailPage() {
                       <span>Un problème ? <strong className="text-charcoal-900">Ne confirmez pas</strong> : les fonds restent bloqués.</span>
                     </li>
                   </ul>
+                  </div>)}
                 </>
               )}
 
@@ -655,7 +674,7 @@ export default function ListingDetailPage() {
       </main>
 
       {/* ── CTA STICKY MOBILE ── */}
-      {!isOwner && (
+      {!isOwner && sellable && (
         <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-charcoal-100 px-4 py-3 flex items-center gap-4 lg:hidden shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
           <div className="min-w-0">
             <p className="text-xl font-serif font-semibold text-charcoal-900 leading-none">{eur(grandTotal)} €</p>

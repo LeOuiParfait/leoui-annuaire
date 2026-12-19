@@ -67,7 +67,7 @@ export default function AvisPage() {
         getDocument('vendors', user.uid),
       ]);
       setVendorInfo(vendorDoc);
-      setReviews((data as any[]).map(d => ({
+      setReviews((data as any[]).filter(d => d.status !== 'rejected').map(d => ({
         id: d.id, vendor_id: d.vendor_id, client_id: d.client_id || '', client_name: d.client_name || 'Anonyme',
         client_email: d.client_email || '', client_photo: d.client_photo || '', rating: d.rating || 5, comment: d.comment || '',
         date: d.date || d.created_at || new Date().toISOString(),
@@ -140,19 +140,6 @@ export default function AvisPage() {
       setReplyModal(null);
       load();
     } catch { toast.error('Erreur'); } finally { setReplySaving(false); }
-  };
-
-  const handlePublish = async (r: Review) => {
-    try {
-      await updateDocument('reviews', r.id, { status: 'published' });
-      const vendorReviews = await getDocuments('reviews', [{ field: 'vendor_id', operator: '==', value: r.vendor_id }]);
-      const published = (vendorReviews as any[]).filter((x: any) => x.status === 'published' || x.status === 'verified');
-      const count = published.length;
-      const avg = count > 0 ? Math.round(published.reduce((s: number, x: any) => s + (x.rating || 5), 0) / count * 10) / 10 : 0;
-      await updateDocument('vendors', r.vendor_id, { rating: avg, reviewCount: count });
-      toast.success('Avis publié');
-      load();
-    } catch { toast.error('Erreur'); }
   };
 
   const filtered = reviews.filter(r => filterRating === 0 || r.rating === filterRating);
@@ -261,7 +248,7 @@ export default function AvisPage() {
           </div>
           {reviews.filter(r => r.status === 'pending').length > 0 && (
             <p className="font-serif italic text-charcoal-500 mt-5">
-              {reviews.filter(r => r.status === 'pending').length} avis en attente de publication.
+              {reviews.filter(r => r.status === 'pending').length} avis en cours de validation par l’équipe LeOui.net. Vous serez prévenu à leur publication.
             </p>
           )}
         </div>
@@ -300,8 +287,7 @@ export default function AvisPage() {
                       <StarRow rating={r.rating} />
                       {r.status === 'pending' && (
                         <div className="flex items-center gap-2 ml-auto">
-                          <span className="text-[10px] font-semibold tracking-[0.14em] uppercase text-orange-600">En attente</span>
-                          <button onClick={() => handlePublish(r)} className="text-[10px] font-semibold tracking-[0.14em] uppercase text-rose-600 hover:text-rose-700">Publier</button>
+                          <span className="text-[10px] font-semibold tracking-[0.14em] uppercase text-orange-600">En validation par LeOui.net</span>
                         </div>
                       )}
                     </div>

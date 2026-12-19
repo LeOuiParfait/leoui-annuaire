@@ -121,7 +121,7 @@ function FloatingActions({ label, height, onRotate, onDuplicate, onDelete }: {
 }) {
   const b = 'w-8 h-8 flex items-center justify-center rounded-md text-charcoal-700 hover:bg-stone-100';
   return (
-    <Html position={[0, height, 0]} center zIndexRange={[30, 0]}>
+    <Html position={[0, height, 0]} center zIndexRange={[10, 0]}>
       <div onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}
         className="flex items-center gap-0.5 px-1.5 py-1 bg-white/95 backdrop-blur rounded-lg shadow-lg border border-stone-200 whitespace-nowrap">
         <span className="text-[11px] font-semibold text-charcoal-800 px-1.5 max-w-[120px] truncate">{label}</span>
@@ -181,7 +181,7 @@ function TableGroup({
             <group position={[lx, 0, lz]} rotation={[0, -(s.angle * Math.PI) / 180, 0]}>
               <Chair3D style={decor.chair_style} seatType={table.seat_types?.[i]} occupied={!!gid} />
               {selected && name && (
-                <Html position={[0, 1.12, 0]} center className="pointer-events-none select-none">
+                <Html position={[0, 1.12, 0]} center zIndexRange={[10, 0]} className="pointer-events-none select-none">
                   <span className="px-1.5 py-0.5 rounded bg-charcoal-900/85 text-white text-[10px] font-medium whitespace-nowrap">{name}</span>
                 </Html>
               )}
@@ -201,7 +201,7 @@ function TableGroup({
         <FloatingActions label={`${table.label} · ${occupiedCount}/${table.seats}`} height={1.85}
           onRotate={onRotate} onDuplicate={onDuplicate} onDelete={onDelete} />
       ) : (
-        <Html position={[0, 1.45, 0]} center distanceFactor={14} className="pointer-events-none select-none">
+        <Html position={[0, 1.45, 0]} center distanceFactor={14} zIndexRange={[10, 0]} className="pointer-events-none select-none">
           <span className="px-2 py-0.5 rounded-md bg-white/90 text-charcoal-800 text-[11px] font-serif font-semibold shadow-sm border border-stone-200/80 whitespace-nowrap">
             {table.label} <span className="font-sans text-[10px] font-normal text-charcoal-400">{occupiedCount}/{table.seats}</span>
           </span>
@@ -244,7 +244,7 @@ function ItemGroup({
       {selected ? (
         <FloatingActions label={item.label || ''} height={2.35} onRotate={onRotate} onDuplicate={onDuplicate} onDelete={onDelete} />
       ) : item.label ? (
-        <Html position={[0, 1.9, 0]} center distanceFactor={15} className="pointer-events-none select-none">
+        <Html position={[0, 1.9, 0]} center distanceFactor={15} zIndexRange={[10, 0]} className="pointer-events-none select-none">
           <span className="px-2 py-0.5 rounded bg-white/85 text-charcoal-700 text-[10px] font-semibold shadow-sm whitespace-nowrap">{item.label}</span>
         </Html>
       ) : null}
@@ -322,7 +322,7 @@ export default function Scene3D({
         <color attach="background" args={[evening ? '#221f27' : '#EAE4DC']} />
         <fog attach="fog" args={[evening ? '#221f27' : '#EAE4DC', span * 1.9, span * 3.8]} />
 
-        <Suspense fallback={null}>
+        <Suspense fallback={<Html center><span className="px-3 py-1.5 rounded-full bg-white/90 text-xs text-charcoal-600 shadow whitespace-nowrap">Chargement de la salle…</span></Html>}>
           <ambientLight intensity={evening ? 0.28 : 0.55} />
           <hemisphereLight intensity={evening ? 0.25 : 0.55} color="#fff5e6" groundColor="#b89a78" />
           <directionalLight

@@ -1,7 +1,7 @@
 'use client';
 
 import ChampagneSpinner from '@/components/loaders/ChampagneSpinner';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useClientData } from '@/contexts/ClientDataContext';
 import { ArrowRight, Download, RefreshCw, Settings } from 'lucide-react';
@@ -34,7 +34,30 @@ export default function CoupleGazettePage() {
   const { user } = useAuth();
   const { event, client, loading: clientLoading } = useClientData();
 
-  const [gazette, setGazette] = useState<Gazette | null>(null);
+  const [gazette, setGazetteState] = useState<Gazette | null>(null);
+  // Toujours la dernière version connue (évite d'envoyer une version périmée quand les sauvegardes s'enchaînent)
+  const gazetteRef = useRef<Gazette | null>(null);
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const setGazette = (g: Gazette | null) => {
+    gazetteRef.current = g;
+    setGazetteState(g);
+  };
+  const isConflict = (e: unknown) => /conflit/i.test(String((e as Error)?.message || ''));
+  /** Sauvegardes en file (une à la fois) + 1 reprise automatique si la version a bougé entre-temps. */
+  const queuedSave = <T,>(fn: () => Promise<T>): Promise<T> => {
+    const run = saveQueue.current.then(async () => {
+      try {
+        return await fn();
+      } catch (e) {
+        if (!isConflict(e)) throw e;
+        const fresh = await repository.getByEventId(gazetteRef.current!.event_id).catch(() => null);
+        if (fresh) setGazette(fresh);
+        return fn();
+      }
+    });
+    saveQueue.current = run.catch(() => undefined);
+    return run;
+  };
   const [loading, setLoading] = useState(true);
   // Onglet par défaut : Feuilletoir & Édition Canva pour un impact immédiat !
   const [activeTab, setActiveTab] = useState<'preview' | 'editor' | 'guide'>('preview');
@@ -85,7 +108,7 @@ export default function CoupleGazettePage() {
           theme: newTheme,
           accent_color: gazette.layout.accent_color,
         },
-        expected_version: gazette.version,
+        expected_version: gazetteRef.current?.version ?? gazette.version,
       });
       setGazette(updated);
       toast.success(`Modèle « ${GAZETTE_THEMES[newTheme]?.label ?? newTheme} » activé.`);
@@ -130,7 +153,7 @@ export default function CoupleGazettePage() {
           accent_color: metadata.accent_color || gazette.layout.accent_color,
           font_family: metadata.font_family || gazette.layout.font_family,
         },
-        expected_version: gazette.version,
+        expected_version: gazetteRef.current?.version ?? gazette.version,
       });
       setGazette(updated);
       setShowMetadataModal(false);
@@ -144,14 +167,20 @@ export default function CoupleGazettePage() {
   const handleInlineMetadataUpdate = async (fields: Partial<Gazette>) => {
     if (!gazette) return;
     try {
-      const updated = await service.updateMetadata(gazette.event_id, {
-        ...fields,
-        expected_version: gazette.version,
-      });
+      const updated = await queuedSave(() =>
+        service.updateMetadata(gazette.event_id, {
+          ...fields,
+          expected_version: gazetteRef.current?.version ?? gazette.version,
+        })
+      );
       setGazette(updated);
     } catch (err: any) {
       console.error('Erreur auto-save:', err);
-      toast.error('Erreur lors de l’enregistrement automatique.');
+      toast.error(
+        isConflict(err)
+          ? 'Votre gazette a été modifiée ailleurs (autre onglet ou appareil). Rechargez la page pour retrouver la dernière version, puis refaites votre modification.'
+          : 'Votre dernière modification n’a pas pu être enregistrée. Vérifiez votre connexion et réessayez.'
+      );
     }
   };
 
@@ -162,16 +191,17 @@ export default function CoupleGazettePage() {
   ) => {
     if (!gazette) return;
     try {
-      const updated = await service.updateSection(
-        gazette.event_id,
-        sectionId,
-        updatedFields,
-        gazette.version
+      const updated = await queuedSave(() =>
+        service.updateSection(gazette.event_id, sectionId, updatedFields, gazetteRef.current?.version ?? gazette.version)
       );
       setGazette(updated);
     } catch (err: any) {
       console.error('Erreur mise à jour rubrique:', err);
-      toast.error('Erreur lors de la mise à jour de la rubrique.');
+      toast.error(
+        isConflict(err)
+          ? 'Votre gazette a été modifiée ailleurs (autre onglet ou appareil). Rechargez la page pour retrouver la dernière version.'
+          : 'Cette rubrique n’a pas pu être enregistrée. Réessayez.'
+      );
     }
   };
 
@@ -333,7 +363,7 @@ export default function CoupleGazettePage() {
     try {
       const updated = await service.updateMetadata(gazette.event_id, {
         [field]: null,
-        expected_version: gazette.version,
+        expected_version: gazetteRef.current?.version ?? gazette.version,
       });
       setGazette(updated);
       toast.success('Photo supprimée avec succès.');
@@ -358,7 +388,7 @@ export default function CoupleGazettePage() {
           title: updatedSection.title,
           content: updatedSection.content,
         },
-        gazette.version
+        gazetteRef.current?.version ?? gazette.version
       );
       setGazette(updated);
       setEditingSection(null);
@@ -379,7 +409,7 @@ export default function CoupleGazettePage() {
       const updated = await service.removeSection(
         gazette.event_id,
         sectionId,
-        gazette.version
+        gazetteRef.current?.version ?? gazette.version
       );
       setGazette(updated);
       toast.success('Rubrique supprimée.');
@@ -403,7 +433,7 @@ export default function CoupleGazettePage() {
       const updated = await service.reorderSections(
         gazette.event_id,
         orderedIds,
-        gazette.version
+        gazetteRef.current?.version ?? gazette.version
       );
       setGazette(updated);
     } catch (err: any) {
@@ -480,7 +510,7 @@ export default function CoupleGazettePage() {
           title: defaultTitle,
           content: defaultContent,
         },
-        gazette.version
+        gazetteRef.current?.version ?? gazette.version
       );
       setGazette(updated);
       toast.success(`« ${defaultTitle} » ajoutée au journal.`);
@@ -505,7 +535,7 @@ export default function CoupleGazettePage() {
       const updated = await service.syncProgramFromDayPlan(
         gazette.event_id,
         moments,
-        gazette.version
+        gazetteRef.current?.version ?? gazette.version
       );
       setGazette(updated);
       toast.success(`Programme repris du planning (${moments.length} moments).`);

@@ -15,6 +15,8 @@ interface SectionSelectorProps {
   onAddSection: (label: string, linkedMomentId?: string | null) => Promise<boolean>;
   onRemoveSection: (sectionId: string) => Promise<boolean>;
   onLinkMoment: (sectionId: string, momentId: string | null) => Promise<boolean>;
+  /** Mobile : contenu (liste des titres) affiché juste sous l'étape ouverte. */
+  inlineContent?: React.ReactNode;
 }
 
 export function SectionSelector({
@@ -27,6 +29,7 @@ export function SectionSelector({
   onAddSection,
   onRemoveSection,
   onLinkMoment,
+  inlineContent,
 }: SectionSelectorProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [newLabel, setNewLabel] = useState('');
@@ -46,8 +49,8 @@ export function SectionSelector({
   };
 
   return (
-    <nav aria-label="Moments musicaux" className="space-y-4">
-      <div className="flex items-center justify-between border-b border-stone-200/80 pb-2">
+    <nav aria-label="Moments musicaux" className="space-y-4 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-stone-200/80 pb-2">
         <span className="text-[10px] font-semibold tracking-[0.24em] uppercase text-stone-500">
           MOMENTS DU MARIAGE
         </span>
@@ -55,7 +58,7 @@ export function SectionSelector({
           type="button"
           onClick={() => setIsAdding(!isAdding)}
           disabled={busy}
-          className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider uppercase text-rose-700 hover:text-rose-900 transition-colors"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-wider uppercase text-rose-700 hover:text-rose-900 transition-colors whitespace-nowrap"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>AJOUTER UN MOMENT</span>
@@ -113,7 +116,7 @@ export function SectionSelector({
       )}
 
       {/* Sommaire des moments - ordinaux Bodoni, liseré rose actif */}
-      <div className="flex md:flex-col overflow-x-auto scrollbar-none pb-1 md:pb-0 -mx-1 px-1 md:mx-0 md:px-0">
+      <div className="flex flex-col">
         {sections.map((section, idx) => {
           const isActive = section.id === activeSectionId;
           const sectionTracks = tracks.filter((t) => t.section_id === section.id);
@@ -123,16 +126,16 @@ export function SectionSelector({
             : null;
 
           return (
+            <React.Fragment key={section.id}>
             <div
-              key={section.id}
               role="button"
               tabIndex={0}
               onClick={() => onSelectSection(section.id)}
               onKeyDown={(e) => e.key === 'Enter' && onSelectSection(section.id)}
-              className={`group flex items-baseline gap-3 text-left whitespace-nowrap md:whitespace-normal px-3 py-2.5 md:px-0 md:py-3 border-b-2 md:border-b-0 md:border-l-2 cursor-pointer transition-colors min-w-[190px] md:min-w-0 ${
+              className={`group flex items-baseline gap-3 text-left py-3 pl-4 border-l-2 cursor-pointer transition-colors ${
                 isActive
-                  ? 'border-rose-600 md:pl-4'
-                  : 'border-transparent md:pl-4 hover:border-stone-300'
+                  ? 'border-rose-600 bg-rose-50/40 lg:bg-transparent'
+                  : 'border-transparent hover:border-stone-300'
               }`}
             >
               {/* Ordinal Bodoni */}
@@ -182,13 +185,17 @@ export function SectionSelector({
                       onRemoveSection(section.id);
                     }
                   }}
-                  className="opacity-0 group-hover:opacity-100 md:opacity-0 md:group-hover:opacity-100 p-1 text-stone-300 hover:text-red-600 transition-opacity shrink-0 self-center"
+                  className="opacity-60 lg:opacity-0 lg:group-hover:opacity-100 p-1.5 text-stone-300 hover:text-red-600 transition-opacity shrink-0 self-center"
                   title="Supprimer ce moment"
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
               )}
             </div>
+            {isActive && inlineContent && (
+              <div className="lg:hidden border-l-2 border-rose-600 pl-3 py-3 -mt-px">{inlineContent}</div>
+            )}
+            </React.Fragment>
           );
         })}
       </div>

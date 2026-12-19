@@ -109,7 +109,7 @@ export default function AvisPublicPage() {
   const recalcVendorRating = async (vendorId: string) => {
     try {
       const all = await getDocuments('reviews', [{ field: 'vendor_id', operator: '==', value: vendorId }]);
-      const valid = (all as any[]).filter((r: any) => r.status !== 'archived');
+      const valid = (all as any[]).filter((r: any) => r.status === 'published' || r.status === 'verified' || r.status === undefined);
       const count = valid.length;
       const avg = count > 0 ? Math.round(valid.reduce((s: number, r: any) => s + (r.rating || 5), 0) / count * 10) / 10 : 0;
       await updateDocument('vendors', vendorId, { rating: avg, reviewCount: count });
@@ -130,9 +130,10 @@ export default function AvisPublicPage() {
           comment: comment.trim(),
           client_name: name.trim(),
           client_email: email.trim(),
+          status: 'pending',
           updated_at: now,
         });
-        toast.success('Votre avis a été mis à jour');
+        toast.success('Votre avis a été mis à jour. Il sera republié après validation par l’équipe LeOui.net.');
       } else {
         const existing = await getDocuments('reviews', [
           { field: 'vendor_id', operator: '==', value: vendor.id },
@@ -154,7 +155,7 @@ export default function AvisPublicPage() {
           client_photo: user.photoURL || '',
           rating,
           comment: comment.trim(),
-          status: 'published',
+          status: 'pending',
           source: token ? 'invitation' : 'public_link',
           invitation_token: token || null,
           created_at: now,
@@ -165,14 +166,7 @@ export default function AvisPublicPage() {
         if (token && invitation) {
           await updateDocument('review_invitations', token, { used: true, review_id: id, used_at: now });
         }
-        if (vendor.email) {
-          sendEmail({
-            to: vendor.email,
-            subject: `Nouvel avis de ${name.trim()} (${rating}/5)`,
-            html: renderNewReviewEmail({ vendorName: vendor.name || 'Prestataire', clientName: name.trim(), rating, comment: comment.trim() }),
-          });
-        }
-        toast.success('Votre avis a été publié');
+        toast.success('Merci ! Votre avis a bien été envoyé. Il sera publié après validation par l’équipe LeOui.net.');
       }
       await recalcVendorRating(vendor.id);
       setIsEditing(false);

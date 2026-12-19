@@ -517,6 +517,45 @@ Classement manuel : `vendors/{id}.adminRanks: { "<categorie-slug|tous>__<lieu-sl
 Prolongation : Stripe = `trial_end` décalé + `invoiceItem` du prorata (mois de 30 jours) ajouté au prochain prélèvement ; PayPal = accès prolongé côté site seulement (PayPal ne permet pas de décaler le prélèvement).
 Tâche planifiée : `GET /api/cron/subscriptions` (Vercel Cron, `CRON_SECRET`) → rappel J-3 puis retour en `free` des essais échus.
 
+## 12. Avis clients — `reviews/{id}` (modération) + coordonnées dans `conversations/{id}`
+
+`reviews/{id}` : `vendor_id`, `client_id`, `client_name`, `client_email` (jamais exposé publiquement), `client_photo`, `rating` (1-5), `comment`, `vendor_reply`, `source`, `created_at`, `updated_at`.
+
+| `status` | Sens | Visible sur la fiche |
+|---|---|---|
+| `pending` | Déposé (ou modifié) par le couple, en attente de validation LeOui.net | non |
+| `published` | Validé par l'équipe (aussi : `verified` et avis historiques sans statut) | oui |
+| `rejected` | Refusé, `rejection_reason` conservé | non |
+
+- Création / modification par le couple : toujours `status: 'pending'` (règle Firestore dédiée `match /reviews`).
+- Validation / refus : `PATCH /api/admin/reviews/{id}` (`features/review-moderation`). La validation recalcule `vendors.rating` + `vendors.reviewCount` (avis publiés uniquement), crée la notification `notifications` du prestataire et lui envoie l'e-mail « Nouvel avis ».
+- Le prestataire ne peut que répondre (`vendor_reply`) ; il ne peut plus publier un avis.
+- API publique `GET /api/public/vendors/{id}` : n'expose pas `client_email` / `invitation_token`, et résout `client_photo` côté serveur (visiteur non connecté inclus).
+
+`conversations/{id}` : champs ajoutés `client_email`, `client_phone` (obligatoires côté formulaire de contact, repris dans l'e-mail « Nouvelle demande » du prestataire). Conversation créée par un visiteur non connecté (`POST /api/public/conversations`) : crée aussi le message initial dans `messages`, la notification et l'e-mail du prestataire.
+
+## 13. Vérification des professionnels — `vendor_verifications/{vendor_id}`
+
+Collection **fermée aux clients** (règle Firestore : exclue du bloc générique) : tout passe par l'API (Admin SDK). Pièces jointes stockées en privé chez Cloudinary (`type: authenticated`, dossier `leoui_private/verifications/{uid}`), jamais d'URL publique ; l'admin les consulte via un lien signé de 5 min (`GET /api/admin/verifications/{id}/document`).
+
+Champs : `status` (`incomplete` → `submitted` → `changes_requested` ⇄ `submitted` → `validated` | `rejected`), `company{representative_name, legal_name, siren, siret, address, email, phone, category}`, `registration_type` (`kbis|rne|sirene`), `rc_pro` (`yes|no|in_progress|not_applicable`, déclaratif non bloquant), `documents{identity, registration, insurance}` (`public_id, resource_type, format, original_name, uploaded_at`), `review{<champ>: {status: approved|to_fix, note}}`, `admin_message`, `submitted_at`, `validated_at`, `rejected_at`, `deletion_scheduled_at`.
+
+- Les éléments `approved` sont verrouillés côté prestataire ; seuls les `to_fix` sont modifiables.
+- Validation : `vendors/{id}` passe à `status: 'active'`, `verified: true`, `verificationStatus: 'validated'`.
+- Refus : motif obligatoire, `vendors.status = 'inactive'`, suppression du profil et des pièces à J+30 (cron `GET /api/cron/verifications`, via `VendorErasureService`).
+
+## 14. Location d'articles (Market) — `market_rentals/{id}` + champs `market_listings`
+
+`market_listings` : `mode` (`sale` défaut | `rent` | `both`), `rental{price_per_day, price_per_weekend?, price_per_week?, deposit, min_days, max_days?}`. En `rent`, `price` = tarif journalier (affichage « dès X €/jour ») et l'achat est refusé côté serveur.
+
+`market_rentals/{id}` (fermée aux clients, API `/api/market/rentals`) : `listing_id`, `listing_snapshot`, `owner_id`, `renter_id`, `renter_name`, `start_date`/`end_date` (YYYY-MM-DD), `days`, `rental_price` (calculé côté serveur), `deposit`, `message`, `status` (`requested|accepted|declined|cancelled|completed`), `decline_reason`.
+
+Les dates d'une location `accepted` sont bloquées (le jour de retour reste libre). Paiement et caution : non gérés à cette étape.
+
+## Cloudinary : plusieurs comptes
+
+`NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` / `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` = compte des nouveaux envois. `NEXT_PUBLIC_CLOUDINARY_LEGACY_CLOUDS` (défaut `djdogxq0d`) = anciens comptes dont les URL déjà enregistrées restent valides. `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` : envois privés (justificatifs). Contrôle : `npx tsx scripts/cloudinary-selftest.ts`.
+
 ## Onglet « À venir » (Adnane)
 
 Pas de collection : liste statique dans `src/lib/upcoming-features.ts`

@@ -163,9 +163,9 @@ export default function MarketOverviewPage() {
           <p className="text-[#7d6e64]">Voici où en sont vos achats, vos ventes et vos annonces.</p>
         </div>
         <img
-          src="/mariage%20(5).jpg"
+          src="https://images.pexels.com/photos/21270889/pexels-photo-21270889.jpeg?auto=compress&cs=tinysrgb&w=900"
           alt=""
-          className="w-full h-40 md:h-[190px] object-cover object-[50%_30%] rounded-[10px]"
+          className="w-full h-40 md:h-[190px] object-cover object-[50%_28%] rounded-[10px]"
         />
       </header>
 

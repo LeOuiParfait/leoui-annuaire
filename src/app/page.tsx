@@ -468,6 +468,7 @@ export default function HomePage() {
                   { label: 'Restaurant mariage', href: '/prestataires-mariage/restaurant-mariage' },
                   { label: 'Salle mariage', href: '/prestataires-mariage/salle-mariage' },
                   { label: 'Château mariage', href: '/prestataires-mariage/chateau-mariage' },
+                  { label: 'Location de jardin', href: '/prestataires-mariage/location-de-jardin' },
                   { label: 'Mariages à la plage', href: '/prestataires-mariage/mariages-a-la-plage' },
                   { label: 'Bateau mariage', href: '/prestataires-mariage/bateau-mariage' },
                 ].map((link, i) => (
@@ -498,6 +499,7 @@ export default function HomePage() {
                   { label: 'Liste de mariage', href: '/prestataires-mariage/liste-de-mariage' },
                   { label: 'Organisation mariage', href: '/planifier-votre-mariage' },
                   { label: 'Lune de miel', href: '/prestataires-mariage/lune-de-miel' },
+                  { label: 'EVJF / EVG', href: '/prestataires-mariage/evjf-evg' },
                   { label: 'Wedding cake', href: '/prestataires-mariage/wedding-cake' },
                   { label: 'Food Truck', href: '/prestataires-mariage/food-truck' },
                   { label: 'Mariements', href: '/prestataires-mariage' },

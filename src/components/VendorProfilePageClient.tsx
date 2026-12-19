@@ -27,6 +27,18 @@ export default function VendorProfilePageClient({ routeParam }: { routeParam: st
   const [weddingDate, setWeddingDate] = useState<string | undefined>();
   const [isReserved, setIsReserved] = useState(false);
   const [hasReservedInCategory, setHasReservedInCategory] = useState(false);
+  const [prefill, setPrefill] = useState<{ name?: string; email?: string; phone?: string }>({});
+
+  useEffect(() => {
+    if (!user?.uid) { setPrefill({}); return; }
+    getDocument('profiles', user.uid)
+      .then((pr: any) => setPrefill({
+        name: `${pr?.name || ''}${pr?.name && pr?.partner ? ' & ' + pr.partner : ''}`.trim() || user.displayName || '',
+        email: user.email || pr?.email || '',
+        phone: pr?.phone || '',
+      }))
+      .catch(() => setPrefill({ name: user.displayName || '', email: user.email || '' }));
+  }, [user?.uid]);
 
   useEffect(() => {
     if (!id || authLoading) return;
@@ -163,12 +175,16 @@ export default function VendorProfilePageClient({ routeParam }: { routeParam: st
           last_message: form.message.trim(),
           last_message_at: new Date().toISOString(),
           unread_count_vendor: (existing.unread_count_vendor || 0) + 1,
+          client_email: form.email.trim(),
+          client_phone: form.phone.trim(),
         });
       } else {
         const ref = await addDocument('conversations', {
           client_id: clientId,
           vendor_id: vendorId,
           client_name: coupleName,
+          client_email: form.email.trim(),
+          client_phone: form.phone.trim(),
           vendor_name: vendor.name,
           vendor_email: vendor.email || '',
           type: 'vendor',
@@ -196,6 +212,7 @@ export default function VendorProfilePageClient({ routeParam }: { routeParam: st
         link: '/espace-prestataire/messages',
       });
       notifyMessageEmail(convId, form.message.trim());
+      if (form.phone.trim() && !prefill.phone) updateDocument('profiles', user.uid, { phone: form.phone.trim() }).catch(() => {});
       toast.success('Message envoyé');
     } catch {
       toast.error('Impossible d\'envoyer le message');
@@ -204,6 +221,7 @@ export default function VendorProfilePageClient({ routeParam }: { routeParam: st
 
   const sendMessageTo = async (targetVendor: any, message: string) => {
     if (!user) throw new Error('Not authenticated');
+    const contact = { email: prefill.email || user.email || '', phone: prefill.phone || '' };
     const vendorId = targetVendor?.uid || targetVendor?.id;
     let coupleName = user.displayName || user.email || 'Client';
     let clientId = user.uid;
@@ -226,12 +244,16 @@ export default function VendorProfilePageClient({ routeParam }: { routeParam: st
         last_message: message.trim(),
         last_message_at: new Date().toISOString(),
         unread_count_vendor: (existing.unread_count_vendor || 0) + 1,
+        ...(contact.email ? { client_email: contact.email } : {}),
+        ...(contact.phone ? { client_phone: contact.phone } : {}),
       });
     } else {
       const ref = await addDocument('conversations', {
         client_id: clientId,
         vendor_id: vendorId,
         client_name: coupleName,
+        client_email: contact.email,
+        client_phone: contact.phone,
         vendor_name: targetVendor.name,
         vendor_email: targetVendor.email || '',
         type: 'vendor',
@@ -280,6 +302,7 @@ export default function VendorProfilePageClient({ routeParam }: { routeParam: st
         vendorsIndexHref="/prestataires-mariage"
         similarHrefBase="/vendors"
         onSubmitContact={handleContact}
+        contactPrefill={prefill}
         onContactSimilar={handleContactSimilar}
         isLoggedIn={!!user}
         clientName={user?.displayName || user?.email || ''}

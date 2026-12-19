@@ -76,7 +76,7 @@ export default function ListingRow({ listing }: { listing: MarketListing }) {
         {/* Prix + action */}
         <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 flex-shrink-0 border-t sm:border-t-0 border-charcoal-50 pt-3 sm:pt-0">
           <span className="font-serif text-xl sm:text-2xl text-charcoal-900 whitespace-nowrap">
-            {listing.price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+            {listing.mode === 'rent' ? `Dès ${(listing.rental?.price_per_day ?? listing.price).toLocaleString('fr-FR')} € / jour` : `${listing.price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}
           </span>
           <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-charcoal-400 group-hover:text-rose-600 transition-colors">
             <span className="hidden sm:inline">Voir l'annonce</span>

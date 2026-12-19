@@ -53,9 +53,29 @@ export async function GET(req: Request, ctx: { params: { id: string } }) {
       );
     }
 
-    const reviews = reviewsSnap.docs
+    const publishedReviews = reviewsSnap.docs
       .map((d) => ({ ...d.data(), id: d.id }))
       .filter((r: any) => r.status !== 'pending');
+
+    // Photo de profil des couples résolue côté serveur : visible aussi pour un visiteur non connecté.
+    const missingIds = Array.from(new Set(publishedReviews.filter((r: any) => !r.client_photo && r.client_id).map((r: any) => String(r.client_id))));
+    const photoById: Record<string, string> = {};
+    await Promise.all(
+      missingIds.map(async (cid) => {
+        for (const col of ['clients', 'profiles']) {
+          try {
+            const c = (await adminDb.collection(col).doc(cid).get()).data() as any;
+            const photo = c?.photo || c?.photoURL || '';
+            if (photo) { photoById[cid] = photo; return; }
+          } catch {}
+        }
+      })
+    );
+    // Données personnelles des auteurs d'avis jamais exposées publiquement (e-mail, jeton d'invitation)
+    const reviews = publishedReviews.map((r: any) => {
+      const { client_email, invitation_token, ...safe } = r;
+      return { ...safe, client_photo: r.client_photo || photoById[String(r.client_id)] || '' };
+    });
     const promotions = promoSnap.docs.map((d) => ({ ...d.data(), id: d.id }));
 
     const vendor = {

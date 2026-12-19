@@ -99,6 +99,8 @@ export interface MarketSellerProfile {
   updated_at: string;
 }
 
+import type { ListingMode, RentalTerms } from './rental';
+
 export interface MarketListing {
   id: string;
   seller_id: string;
@@ -107,7 +109,11 @@ export interface MarketListing {
   description: string;
   category: string;
   subcategory?: string | null;
+  /** Prix de vente (mode `rent` : tarif journalier, pour l'affichage « dès X €/jour »). */
   price: number;
+  /** `sale` (défaut), `rent` ou `both`. */
+  mode?: ListingMode;
+  rental?: RentalTerms | null;
   quantity: number;
   quantity_reserved: number;
   condition: ListingCondition;
@@ -139,6 +145,8 @@ export interface CreateListingInput {
   category: string;
   subcategory?: string;
   price: number;
+  mode?: ListingMode;
+  rental?: RentalTerms | null;
   quantity: number;
   condition: ListingCondition;
   images: string[];

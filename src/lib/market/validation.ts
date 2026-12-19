@@ -8,6 +8,7 @@ import {
 } from './types';
 import { isValidMarketCategory, isValidMarketSubcategory } from './categories';
 import { ValidationError } from './errors';
+import { validateRentalTerms, type ListingMode } from './rental';
 
 const CONDITIONS: ListingCondition[] = ['neuf', 'comme_neuf', 'bon_etat', 'usage'];
 const MAX_IMAGES = 10;
@@ -38,9 +39,20 @@ export function validateListingInput(body: unknown): CreateListingInput {
   if (subcategory && !isValidMarketSubcategory(category, subcategory))
     fields.subcategory = 'Sous-catégorie invalide';
 
-  const price = toPositiveNumber(b.price);
-  // RM-006 : prix strictement positif
-  if (!(price > 0)) fields.price = 'Prix requis (> 0 €)';
+  const mode: ListingMode = b.mode === 'rent' || b.mode === 'both' ? b.mode : 'sale';
+  let rental: ReturnType<typeof validateRentalTerms> | null = null;
+  if (mode !== 'sale') {
+    try {
+      rental = validateRentalTerms(b.rental);
+    } catch (e) {
+      if (e instanceof ValidationError) Object.assign(fields, (e as any).fields ?? {});
+      else throw e;
+    }
+  }
+
+  // RM-006 : prix strictement positif (location seule : le prix affiché est le tarif journalier)
+  const price = mode === 'rent' ? (rental?.price_per_day ?? NaN) : toPositiveNumber(b.price);
+  if (!(price > 0) && mode !== 'rent') fields.price = 'Prix requis (> 0 €)';
 
   const quantity = Math.floor(toPositiveNumber(b.quantity));
   if (!(quantity >= 1)) fields.quantity = 'Quantité requise (≥ 1)';
@@ -77,6 +89,8 @@ export function validateListingInput(body: unknown): CreateListingInput {
     category,
     subcategory,
     price: Math.round(price * 100) / 100,
+    mode,
+    rental: mode === 'sale' ? null : rental,
     quantity,
     condition,
     images,
@@ -114,7 +128,7 @@ export function validateListingPatch(body: unknown): UpdateListingInput {
   }
 
   const updatable = [
-    'title', 'description', 'category', 'subcategory', 'price',
+    'title', 'description', 'category', 'subcategory', 'price', 'mode', 'rental',
     'quantity', 'condition', 'images', 'attributes', 'location', 'delivery',
   ];
   if (!Object.keys(b).some((k) => updatable.includes(k))) {

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Building2, ChevronDown, LayoutDashboard, ShoppingBag, Wallet, Tag, LogOut, User as UserIcon, Scale, Settings, Store } from 'lucide-react';
+import { Menu, X, Building2, ChevronDown, ChevronRight, LayoutDashboard, ShoppingBag, Wallet, Tag, LogOut, User as UserIcon, Scale, Settings, Store } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Avatar } from '@/components/market/ui';
 
@@ -58,8 +58,13 @@ export default function Header() {
             >
               {user && inMarket ? (
                 <>
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-400" aria-hidden />
-                  Vous êtes connecté
+                  <span className="w-[18px] h-[18px] rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center uppercase" aria-hidden>
+                    {firstName.charAt(0)}
+                  </span>
+                  <span className="text-white/70">Bonjour {firstName}</span>
+                  <span className="text-white/25" aria-hidden>·</span>
+                  <span>Mon espace Market</span>
+                  <ChevronRight className="w-3 h-3 opacity-60" />
                 </>
               ) : (
                 <>

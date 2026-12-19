@@ -7,6 +7,7 @@ export const VENDOR_CATEGORIES = [
   'Salle mariage',
   'Château mariage',
   'Bateau mariage',
+  'Location de jardin',
   'Mariages à la plage',
   // Traiteur & gourmandises
   'Traiteur mariage',
@@ -32,6 +33,8 @@ export const VENDOR_CATEGORIES = [
   'Organisation mariage',
   'Wedding Planner',
   'Lune de miel',
+  // EVJF & EVG
+  'EVJF / EVG',
   // Officiants & cérémonie
   'Officiants',
   // Boissons & food
@@ -65,7 +68,7 @@ export const LEGACY_CATEGORY_MAP: Record<string, string[]> = {
   'DJ & Musiciens': ['Musique mariage'],
   'DJ': ['Musique mariage'],
   'Musiciens': ['Musique mariage'],
-  'Lieu de réception': ['Domaine mariage', 'Auberge mariage', 'Hôtel mariage', 'Restaurant mariage', 'Salle mariage', 'Château mariage', 'Bateau mariage', 'Mariages à la plage'],
+  'Lieu de réception': ['Domaine mariage', 'Auberge mariage', 'Hôtel mariage', 'Restaurant mariage', 'Salle mariage', 'Château mariage', 'Bateau mariage', 'Location de jardin', 'Mariages à la plage'],
   'Faire-part': ['Faire part mariage'],
   'Cadeaux invités': ['Cadeaux invités mariage'],
   'Transport': ['Voiture mariage', 'Bus mariage'],
@@ -96,7 +99,7 @@ export function categoryMatchValues(category: string): string[] {
 export const VENDOR_CATEGORY_GROUPS = [
   {
     label: 'Lieux de mariage',
-    items: ['Domaine mariage', 'Auberge mariage', 'Hôtel mariage', 'Restaurant mariage', 'Salle mariage', 'Château mariage', 'Bateau mariage', 'Mariages à la plage'],
+    items: ['Domaine mariage', 'Auberge mariage', 'Hôtel mariage', 'Restaurant mariage', 'Salle mariage', 'Château mariage', 'Bateau mariage', 'Location de jardin', 'Mariages à la plage'],
   },
   {
     label: 'Traiteur & gourmandises',
@@ -125,6 +128,10 @@ export const VENDOR_CATEGORY_GROUPS = [
   {
     label: 'Planning & organisation',
     items: ['Organisation mariage', 'Wedding Planner', 'Lune de miel'],
+  },
+  {
+    label: 'EVJF & EVG',
+    items: ['EVJF / EVG'],
   },
   {
     label: 'Cérémonie',

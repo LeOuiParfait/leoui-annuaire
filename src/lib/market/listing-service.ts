@@ -51,6 +51,8 @@ export function createListingService(store: ListingStore) {
         category: input.category,
         subcategory: input.subcategory ?? null,
         price: input.price,
+        mode: input.mode ?? 'sale',
+        rental: input.rental ?? null,
         quantity: input.quantity,
         quantity_reserved: 0,
         condition: input.condition,

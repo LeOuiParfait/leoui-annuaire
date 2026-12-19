@@ -39,6 +39,9 @@ export default function ListingCard({ listing }: { listing: MarketListing }) {
         >
           {CONDITION_LABELS[listing.condition] || listing.condition}
         </span>
+        {listing.mode === 'rent' && (
+          <span className="absolute top-2 right-2 px-2 py-0.5 text-[0.68rem] font-semibold rounded-full bg-[#3a2620] text-white">À louer</span>
+        )}
       </div>
 
       <div className="p-4 flex flex-col gap-1.5 flex-1">
@@ -50,7 +53,20 @@ export default function ListingCard({ listing }: { listing: MarketListing }) {
         </h3>
         <p className="text-sm text-charcoal-500 truncate">{listing.location?.city || 'France'}</p>
         <p className="text-lg font-semibold text-charcoal-900 whitespace-nowrap mt-auto pt-1.5">
-          {listing.price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+          {listing.mode === 'rent' ? (
+            <>
+              <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-500 mr-1.5">Dès</span>
+              {(listing.rental?.price_per_day ?? listing.price).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+              <span className="text-xs font-normal text-charcoal-500"> / jour</span>
+            </>
+          ) : (
+            <>
+              {listing.price.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+              {listing.mode === 'both' && listing.rental && (
+                <span className="block text-xs font-medium text-rose-600 mt-0.5">ou à louer dès {listing.rental.price_per_day.toLocaleString('fr-FR')} € / jour</span>
+              )}
+            </>
+          )}
         </p>
         <div className="mt-2.5 pt-2.5 border-t border-charcoal-100 flex items-center justify-between gap-3">
           <span className="flex items-center gap-1.5 text-charcoal-400 flex-shrink-0">

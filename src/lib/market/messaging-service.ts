@@ -34,7 +34,7 @@ export interface MessagingDeps {
   notifier: MessageNotifier;
   clock?: Clock;
   /** Nom du compte Cloudinary autorisé pour les pièces jointes. */
-  cloudName?: string;
+  cloudName?: string | string[];
 }
 
 const UNREACHABLE = 'Cet utilisateur n’est pas joignable';

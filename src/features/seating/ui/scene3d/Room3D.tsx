@@ -155,10 +155,10 @@ export function Room3D({ room: rawRoom, decor }: { room?: RoomConfig; decor: Dec
       <FairyLights pts={pts} evening={evening} />
 
       {/* Cotes au sol */}
-      <Html position={[room.width_m / 2, 0.03, room.length_m + 0.45]} center className="pointer-events-none select-none">
+      <Html position={[room.width_m / 2, 0.03, room.length_m + 0.45]} center zIndexRange={[10, 0]} className="pointer-events-none select-none">
         <span className="text-[11px] font-semibold text-stone-500 bg-white/80 px-2 py-0.5 rounded">{room.width_m} m</span>
       </Html>
-      <Html position={[-0.45, 0.03, room.length_m / 2]} center className="pointer-events-none select-none">
+      <Html position={[-0.45, 0.03, room.length_m / 2]} center zIndexRange={[10, 0]} className="pointer-events-none select-none">
         <span className="text-[11px] font-semibold text-stone-500 bg-white/80 px-2 py-0.5 rounded">{room.length_m} m</span>
       </Html>
     </group>

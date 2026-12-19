@@ -23,6 +23,8 @@ interface VinylPlayerCardProps {
   momentTiming?: string | null;
   onNext?: () => void;
   onPrev?: () => void;
+  /** Incrémenté par le parent à chaque clic sur « lire » d'un titre : lance la lecture sans remonter vers le lecteur. */
+  playRequest?: number;
 }
 
 function parseCueToSeconds(cue?: string | null): number {
@@ -39,6 +41,7 @@ export function VinylPlayerCard({
   track,
   sectionLabel,
   momentTiming,
+  playRequest = 0,
 }: VinylPlayerCardProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -51,6 +54,9 @@ export function VinylPlayerCard({
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fallbackTriedRef = useRef(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const pendingAutoplayRef = useRef(false);
+  const [cardVisible, setCardVisible] = useState(true);
 
   const effectivePreviewUrl = resolvedPreviewUrl || track?.preview_url || null;
 
@@ -106,6 +112,33 @@ export function VinylPlayerCard({
       active = false;
     };
   }, [track?.id, track?.preview_url, track?.title, track?.artist]);
+
+  // Mini-lecteur : visible quand le grand lecteur n'est plus à l'écran
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setCardVisible(entry.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [track?.id]);
+
+  // Lecture immédiate au clic sur un titre (l'extrait peut arriver après une résolution asynchrone)
+  useEffect(() => {
+    if (playRequest > 0) pendingAutoplayRef.current = true;
+  }, [playRequest, track?.id]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!pendingAutoplayRef.current || !effectivePreviewUrl || !audio) return;
+    pendingAutoplayRef.current = false;
+    if (audio.getAttribute('src') !== effectivePreviewUrl) {
+      audio.src = effectivePreviewUrl;
+      audio.load();
+    }
+    const cueSec = parseCueToSeconds(track?.cue_time);
+    if (cueSec > 0) audio.currentTime = cueSec;
+    audio.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+  }, [playRequest, track?.id, effectivePreviewUrl]);
 
   const handleAudioError = async () => {
     if (track && !fallbackTriedRef.current) {
@@ -186,7 +219,8 @@ export function VinylPlayerCard({
     'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80';
 
   return (
-    <div className="bg-[#FFFEFC] border border-stone-200/90 shadow-sm p-5 sm:p-7 relative overflow-hidden transition-all">
+    <>
+    <div ref={cardRef} className="bg-[#FFFEFC] border border-stone-200/90 shadow-sm p-4 sm:p-7 relative overflow-hidden transition-all min-w-0">
       <audio
         ref={audioRef}
         onTimeUpdate={handleTimeUpdate}
@@ -196,8 +230,8 @@ export function VinylPlayerCard({
       />
 
       {/* Header bar */}
-      <div className="flex items-center justify-between border-b border-stone-200/70 pb-4 mb-6">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-stone-200/70 pb-4 mb-6">
+        <div className="min-w-0">
           <span className="text-[10px] font-semibold tracking-[0.24em] uppercase text-rose-700">
             STUDIO D'ÉCOUTE & BRIEFING DJ
           </span>
@@ -246,10 +280,10 @@ export function VinylPlayerCard({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-6 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] gap-6 lg:gap-10 items-center min-w-0">
           {/* Mode 1: Vinyle 3D avec pochette carrée */}
           {!isCanvasMode ? (
-            <div className="relative mx-auto flex items-center justify-start w-60 h-48 sm:w-72 sm:h-52 group">
+            <div className="relative mx-auto flex items-center justify-start w-60 h-48 sm:w-72 sm:h-52 group max-w-full">
               {/* Wrapper de translation (sortie du disque) */}
               <div
                 className={`absolute left-0 top-1/2 -translate-y-1/2 w-44 h-44 sm:w-52 sm:h-52 transition-transform duration-700 ease-out ${
@@ -593,5 +627,37 @@ export function VinylPlayerCard({
         </div>
       )}
     </div>
+
+    {/* Mini-lecteur fixe : on garde la main sur la lecture sans remonter en haut de page */}
+    {track && !cardVisible && (
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 backdrop-blur-md shadow-[0_-6px_24px_rgba(28,24,21,0.10)]"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <div className="relative h-0.5 bg-stone-200">
+          <div className="absolute inset-y-0 left-0 bg-rose-600" style={{ width: duration ? `${Math.min(100, (currentTime / duration) * 100)}%` : '0%' }} />
+        </div>
+        <div className="max-w-3xl mx-auto flex items-center gap-3 px-4 py-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={coverUrl} alt="" className="w-11 h-11 object-cover flex-shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="font-serif text-[15px] text-charcoal-900 truncate leading-tight">{track.title}</p>
+            <p className="text-xs text-charcoal-500 truncate">
+              {audioError ? 'Extrait indisponible' : resolvingPreview ? 'Chargement de l’extrait…' : track.artist}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={togglePlay}
+            disabled={!effectivePreviewUrl || audioError}
+            aria-label={isPlaying ? 'Mettre en pause' : 'Lire'}
+            className="w-11 h-11 flex-shrink-0 flex items-center justify-center bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-40 transition-colors"
+          >
+            {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
+          </button>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

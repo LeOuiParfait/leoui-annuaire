@@ -11,7 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { usePresenceHeartbeat, useUnreadCount } from '@/lib/market/client/realtime';
 import { marketApi } from '@/lib/market/client/api';
 import {
-  LayoutDashboard, ShoppingBag, Wallet, Tag, Scale, Settings, Plus, Mail, type LucideIcon,
+  LayoutDashboard, ShoppingBag, Wallet, Tag, Scale, Settings, Plus, Mail, Menu as MenuIcon, X, ArrowLeft, CalendarClock, type LucideIcon,
 } from 'lucide-react';
 
 interface NavItem {
@@ -29,7 +29,13 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { href: '/app/market/messages', label: 'Messages', icon: Mail },
     ],
   },
-  { title: 'Acheter', items: [{ href: '/app/market/mes-commandes', label: 'Mes achats', icon: ShoppingBag }] },
+  {
+    title: 'Acheter',
+    items: [
+      { href: '/app/market/mes-commandes', label: 'Mes achats', icon: ShoppingBag },
+      { href: '/app/market/mes-locations', label: 'Mes locations', icon: CalendarClock },
+    ],
+  },
   {
     title: 'Vendre',
     items: [
@@ -41,6 +47,19 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   { title: 'Compte', items: [{ href: '/app/market/profil', label: 'Mon profil', icon: Settings }] },
 ];
 
+const TAB_LEFT: NavItem[] = [
+  { href: '/app/market', label: 'Accueil', icon: LayoutDashboard, exact: true },
+  { href: '/app/market/mes-annonces', label: 'Annonces', icon: Tag },
+];
+const TAB_RIGHT: NavItem[] = [{ href: '/app/market/messages', label: 'Messages', icon: Mail }];
+const SHEET_ITEMS: NavItem[] = [
+  { href: '/app/market/mes-commandes', label: 'Mes achats', icon: ShoppingBag },
+  { href: '/app/market/mes-locations', label: 'Mes locations', icon: CalendarClock },
+  { href: '/app/market/mes-ventes', label: 'Mes ventes', icon: Wallet },
+  { href: '/app/market/litiges', label: 'Litiges', icon: Scale },
+  { href: '/app/market/profil', label: 'Mon profil', icon: Settings },
+];
+
 // Espace personnel Market : indépendant de l'espace couple / prestataire (CDC §1.1).
 export default function MarketSpaceLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -49,6 +68,13 @@ export default function MarketSpaceLayout({ children }: { children: React.ReactN
   const unread = useUnreadCount(user?.uid);
   usePresenceHeartbeat(!!user);
   const [connectOnboarded, setConnectOnboarded] = useState<boolean | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  useEffect(() => { setSheetOpen(false); }, [pathname]);
+  useEffect(() => {
+    document.body.classList.add('has-tabbar');
+    return () => document.body.classList.remove('has-tabbar');
+  }, []);
 
   const fetchConnectStatus = useCallback(async () => {
     try {
@@ -109,12 +135,34 @@ export default function MarketSpaceLayout({ children }: { children: React.ReactN
     </Link>
   );
 
+  const sheetActive = SHEET_ITEMS.some((i) => isActive(i));
+  const tab = (item: NavItem) => {
+    const active = isActive(item);
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        className={`relative flex flex-col items-center gap-1 py-1 text-[10.5px] ${active ? 'text-[#e11d48] font-semibold' : 'text-[#8a7b71] font-medium'}`}
+      >
+        <span className={`w-12 h-7 rounded-full flex items-center justify-center transition-colors ${active ? 'bg-[#fff1f3]' : ''}`}>
+          <item.icon className="w-[21px] h-[21px]" />
+        </span>
+        {item.label}
+        {item.href === '/app/market/messages' && unread > 0 && (
+          <span className="absolute top-0 right-[18%] min-w-[17px] h-[17px] px-1 rounded-full bg-[#e11d48] text-white text-[9.5px] font-bold flex items-center justify-center tabular-nums ring-2 ring-white">
+            {unread > 99 ? '99+' : unread}
+          </span>
+        )}
+      </Link>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#fcfbf9] flex flex-col">
       <Header />
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-[272px_minmax(0,1fr)] items-start">
-        <aside className="bg-white border-[#e6ddd6] border-b lg:border-b-0 lg:border-r lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto px-[18px] py-2 lg:py-[26px]">
+        <aside className="hidden lg:block bg-white border-[#e6ddd6] lg:border-r lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto px-[18px] lg:py-[26px]">
           {/* Identité */}
           <div className="hidden lg:block">
             <p className="text-[11.5px] font-bold tracking-[0.12em] uppercase text-[#a39287]">Espace Market</p>
@@ -153,16 +201,76 @@ export default function MarketSpaceLayout({ children }: { children: React.ReactN
             </Link>
           </nav>
 
-          {/* Mobile : barre horizontale scrollable */}
-          <nav className="lg:hidden flex gap-1 overflow-x-auto">
-            {NAV_GROUPS.flatMap((g) => g.items).map((item) => navLink(item, true))}
-          </nav>
         </aside>
 
-        <main className="min-w-0 w-full max-w-[1180px] px-4 sm:px-6 lg:px-12 py-[30px] pb-14">{children}</main>
+        <main className="min-w-0 w-full max-w-[1180px] px-4 sm:px-6 lg:px-12 py-[26px] lg:py-[30px] pb-10 lg:pb-14">{children}</main>
       </div>
 
-      <Footer />
+      <div className="pb-[84px] lg:pb-0">
+        <Footer />
+      </div>
+
+      {/* ── Barre d'onglets mobile, façon application ── */}
+      <nav
+        aria-label="Navigation Market"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white rounded-t-[24px] border-t border-[#efe7e1] shadow-[0_-10px_32px_rgba(58,38,32,0.12)]"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <div className="grid grid-cols-5 items-end px-1.5 pt-2 pb-1.5">
+          {TAB_LEFT.map((item) => tab(item))}
+          <Link
+            href="/occasions-mariage/deposer-une-annonce"
+            className="flex flex-col items-center gap-1 -mt-7 text-[10.5px] font-semibold text-[#e11d48]"
+          >
+            <span className="w-[58px] h-[58px] rounded-full bg-[#e11d48] text-white flex items-center justify-center shadow-[0_8px_20px_rgba(225,29,72,0.45)] ring-[5px] ring-white active:scale-95 transition-transform">
+              <Plus className="w-7 h-7" strokeWidth={2.2} />
+            </span>
+            Vendre
+          </Link>
+          {TAB_RIGHT.map((item) => tab(item))}
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            aria-expanded={sheetOpen}
+            className={`relative flex flex-col items-center gap-1 py-1 text-[10.5px] ${sheetActive ? 'text-[#e11d48] font-semibold' : 'text-[#8a7b71] font-medium'}`}
+          >
+            <span className={`w-12 h-7 rounded-full flex items-center justify-center transition-colors ${sheetActive ? 'bg-[#fff1f3]' : ''}`}>
+              <MenuIcon className="w-[21px] h-[21px]" />
+            </span>
+            Menu
+            {connectOnboarded === false && <span className="absolute top-0.5 right-[22%] w-2 h-2 rounded-full bg-[#f59e0b]" aria-label="Configuration requise" />}
+          </button>
+        </div>
+      </nav>
+
+      {sheetOpen && (
+        <div className="lg:hidden fixed inset-0 z-50">
+          <button type="button" aria-label="Fermer" onClick={() => setSheetOpen(false)} className="absolute inset-0 bg-[#2a1a15]/55" />
+          <div
+            className="absolute inset-x-0 bottom-0 bg-white rounded-t-[28px] px-5 pt-3 shadow-2xl"
+            style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 20px)' }}
+          >
+            <span className="block w-10 h-1 rounded-full bg-[#e6ddd6] mx-auto mb-4" />
+            <div className="flex items-center gap-3 pb-4 border-b border-[#efe7e1]">
+              <Avatar name={displayName} photoUrl={user.photoURL} size={44} />
+              <div className="min-w-0 flex-1">
+                <p className="font-serif text-xl leading-tight truncate">{displayName}</p>
+                {user.email && <p className="text-xs text-[#7d6e64] truncate">{user.email}</p>}
+              </div>
+              <button type="button" onClick={() => setSheetOpen(false)} aria-label="Fermer" className="w-9 h-9 rounded-full bg-[#f7f3f0] text-[#6b5d55] flex items-center justify-center">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="py-2">{SHEET_ITEMS.map((item) => navLink(item))}</div>
+            <Link
+              href="/occasions-mariage/annonces"
+              className="flex items-center gap-2 pt-3 mt-1 border-t border-[#efe7e1] text-[12px] font-bold tracking-[0.08em] uppercase text-[#7d6e64]"
+            >
+              <ArrowLeft className="w-4 h-4" /> Retour à la marketplace
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

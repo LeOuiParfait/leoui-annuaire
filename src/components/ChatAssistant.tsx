@@ -66,7 +66,7 @@ export default function ChatAssistant() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    <div className="lo-chat-fab fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
       {isOpen && (
         <div className="w-80 sm:w-[360px] bg-white rounded-2xl shadow-[0_20px_70px_rgba(0,0,0,0.18)] overflow-hidden border border-champagne-200 animate-slide-up">
           <div

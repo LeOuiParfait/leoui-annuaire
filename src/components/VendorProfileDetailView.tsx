@@ -136,6 +136,7 @@ export type VendorProfileDetailViewProps = {
   similarHrefBase: string;
   onSubmitContact: (form: ContactForm) => Promise<void>;
   contactSubmitDisabled?: (form: ContactForm) => boolean;
+  contactPrefill?: { name?: string; email?: string; phone?: string };
   contactIntroText?: string;
   isLoggedIn?: boolean;
   canReview?: boolean;
@@ -163,6 +164,7 @@ export default function VendorProfileDetailView({
   similarHrefBase,
   onSubmitContact,
   contactSubmitDisabled,
+  contactPrefill,
   contactIntroText,
   isLoggedIn = false,
   canReview = false,
@@ -204,6 +206,15 @@ export default function VendorProfileDetailView({
     phone: '',
     message: 'Bonjour, nous sommes en pleins préparatifs de mariage et nous aimerions en savoir plus sur vos services et disponibilités.',
   });
+  useEffect(() => {
+    if (!contactPrefill) return;
+    setContactForm((prev) => ({
+      ...prev,
+      name: prev.name || contactPrefill.name || '',
+      email: prev.email || contactPrefill.email || '',
+      phone: prev.phone || contactPrefill.phone || '',
+    }));
+  }, [contactPrefill?.name, contactPrefill?.email, contactPrefill?.phone]);
   const [sending, setSending] = useState(false);
   const [showSimilarModal, setShowSimilarModal] = useState(false);
   const [similarMessage, setSimilarMessage] = useState('');
@@ -407,13 +418,14 @@ export default function VendorProfileDetailView({
   ];
 
   const isPromoPath = Boolean(selectedPromo);
-  const isContactDisabled = contactSubmitDisabled
-    ? contactSubmitDisabled(contactForm)
-    : isLoggedIn
-      ? !contactForm.message.trim()
-      : isPromoPath
-        ? !contactForm.message.trim()
-        : (!contactForm.name || !contactForm.email);
+  const contactEmailOk = /^\S+@\S+\.\S+$/.test(contactForm.email.trim());
+  const contactPhoneOk = contactForm.phone.replace(/\D/g, '').length >= 9;
+  const isContactDisabled =
+    !contactForm.message.trim() ||
+    !contactForm.name.trim() ||
+    !contactEmailOk ||
+    !contactPhoneOk ||
+    (contactSubmitDisabled ? contactSubmitDisabled(contactForm) : false);
 
   const buildPromoMessage = (promo: any) => {
     const discount = promo.discount_type === 'percentage' ? `${promo.discount_value}%` : `${promo.discount_value} €`;
@@ -1497,7 +1509,7 @@ export default function VendorProfileDetailView({
                 }}
               >
                 <div>
-                  <label className="block text-xs font-medium text-charcoal-600 mb-1">Message</label>
+                  <label className="block text-xs font-medium text-charcoal-600 mb-1">Message *</label>
                   <textarea
                     rows={4}
                     value={contactForm.message}
@@ -1506,42 +1518,45 @@ export default function VendorProfileDetailView({
                     className="w-full px-4 py-3 bg-charcoal-50 border border-charcoal-200 rounded-xl text-sm text-charcoal-800 resize-none focus:ring-2 focus:ring-rose-200 focus:border-rose-300 outline-none transition-all"
                   />
                 </div>
-                {!isLoggedIn && !selectedPromo && (
-                  <>
-                    <div>
-                      <label className="block text-xs font-medium text-charcoal-600 mb-1">Prénom et Nom</label>
-                      <input
-                        type="text"
-                        value={contactForm.name}
-                        onChange={(e) => setContactForm((p) => ({ ...p, name: e.target.value }))}
-                        placeholder="Sophie Dupont"
-                        className="w-full px-4 py-3 bg-charcoal-50 border border-charcoal-200 rounded-xl text-sm focus:ring-2 focus:ring-rose-200 focus:border-rose-300 outline-none transition-all"
-                      />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-medium text-charcoal-600 mb-1">E-mail</label>
-                        <input
-                          type="email"
-                          value={contactForm.email}
-                          onChange={(e) => setContactForm((p) => ({ ...p, email: e.target.value }))}
-                          placeholder="sophie@email.fr"
-                          className="w-full px-4 py-3 bg-charcoal-50 border border-charcoal-200 rounded-xl text-sm focus:ring-2 focus:ring-rose-200 focus:border-rose-300 outline-none transition-all"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-charcoal-600 mb-1">Téléphone</label>
-                        <input
-                          type="tel"
-                          value={contactForm.phone}
-                          onChange={(e) => setContactForm((p) => ({ ...p, phone: e.target.value }))}
-                          placeholder="06 12 34 56 78"
-                          className="w-full px-4 py-3 bg-charcoal-50 border border-charcoal-200 rounded-xl text-sm focus:ring-2 focus:ring-rose-200 focus:border-rose-300 outline-none transition-all"
-                        />
-                      </div>
-                    </div>
-                  </>
-                )}
+                <div>
+                  <label className="block text-xs font-medium text-charcoal-600 mb-1">Prénom et Nom *</label>
+                  <input
+                    type="text"
+                    required
+                    autoComplete="name"
+                    value={contactForm.name}
+                    onChange={(e) => setContactForm((p) => ({ ...p, name: e.target.value }))}
+                    placeholder="Sophie Dupont"
+                    className="w-full px-4 py-3 bg-charcoal-50 border border-charcoal-200 rounded-xl text-sm focus:ring-2 focus:ring-rose-200 focus:border-rose-300 outline-none transition-colors"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-charcoal-600 mb-1">E-mail *</label>
+                    <input
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={contactForm.email}
+                      onChange={(e) => setContactForm((p) => ({ ...p, email: e.target.value }))}
+                      placeholder="sophie@email.fr"
+                      className="w-full px-4 py-3 bg-charcoal-50 border border-charcoal-200 rounded-xl text-sm focus:ring-2 focus:ring-rose-200 focus:border-rose-300 outline-none transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-charcoal-600 mb-1">Téléphone *</label>
+                    <input
+                      type="tel"
+                      required
+                      autoComplete="tel"
+                      value={contactForm.phone}
+                      onChange={(e) => setContactForm((p) => ({ ...p, phone: e.target.value }))}
+                      placeholder="06 12 34 56 78"
+                      className="w-full px-4 py-3 bg-charcoal-50 border border-charcoal-200 rounded-xl text-sm focus:ring-2 focus:ring-rose-200 focus:border-rose-300 outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+                <p className="text-[11px] text-charcoal-400 -mt-1">Votre e-mail et votre téléphone sont transmis au prestataire pour qu&apos;il puisse vous répondre rapidement.</p>
                 <button
                   type="submit"
                   disabled={sending || isContactDisabled}

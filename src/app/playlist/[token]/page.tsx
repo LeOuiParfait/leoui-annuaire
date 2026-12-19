@@ -19,6 +19,7 @@ import type {
 } from '@/features/playlist/domain/types';
 import { generateDjBriefingPdf } from '@/features/playlist/services/playlist-pdf.service';
 import { VinylPlayerCard } from '@/features/playlist/ui/VinylPlayerCard';
+import { useMediaQuery } from '@/lib/use-media-query';
 
 interface EventInfo {
   couple_names: string;
@@ -39,6 +40,8 @@ export default function DjPublicBriefingPage() {
 
   const [activeSectionId, setActiveSectionId] = useState<string>('');
   const [activeTrack, setActiveTrack] = useState<PlaylistTrack | null>(null);
+  const [playRequest, setPlayRequest] = useState(0);
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   useEffect(() => {
@@ -141,6 +144,98 @@ export default function DjPublicBriefingPage() {
     );
   }
 
+  const trackList = (
+          <div className="bg-stone-900/70 border border-stone-800 divide-y divide-stone-800">
+            <div className="p-4 flex items-center justify-between bg-stone-950/40">
+              <div>
+                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-rose-400 block">
+                  PROGRAMMATION DJ
+                </span>
+                <h3
+                  className="text-lg font-serif text-white uppercase"
+                  style={{ fontFamily: "'Bodoni Moda', serif" }}
+                >
+                  {activeSection?.label}
+                </h3>
+              </div>
+              <span className="text-xs text-stone-400 font-mono">
+                {activeSectionTracks.length} titre(s)
+              </span>
+            </div>
+
+            {activeSectionTracks.length === 0 ? (
+              <div className="p-8 text-center text-stone-500 text-xs italic">
+                Carte blanche pour ce moment ou aucun titre sélectionné.
+              </div>
+            ) : (
+              activeSectionTracks.map((track) => {
+                const isPlaying = activeTrack?.id === track.id;
+
+                return (
+                  <div
+                    key={track.id}
+                    className={`p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3 transition-colors ${
+                      isPlaying ? 'bg-rose-950/30' : 'hover:bg-stone-800/40'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => { setActiveTrack(track); setPlayRequest((n) => n + 1); }}
+                        className={`w-8 h-8 flex items-center justify-center shrink-0 border transition-colors ${
+                          isPlaying
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-stone-800 text-stone-300 border-stone-700 hover:border-stone-500'
+                        }`}
+                        title="Lire ce titre"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                      </button>
+
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs sm:text-sm font-medium text-white truncate">
+                            {track.title}
+                          </span>
+                          {track.flag === 'must_play' && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase bg-rose-950 text-rose-300 border border-rose-700">
+                              <Flame className="w-2.5 h-2.5 text-rose-400" />
+                              MUST-PLAY
+                            </span>
+                          )}
+                          {track.flag === 'banned' && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase bg-red-950 text-red-300 border border-red-700">
+                              <Ban className="w-2.5 h-2.5 text-red-400" />
+                              INTERDIT
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-stone-400 italic truncate mt-0.5">
+                          {track.artist}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      {track.cue_time && (
+                        <div className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-rose-400 bg-rose-950/60 px-2 py-0.5 border border-rose-900/60">
+                          <Clock className="w-3 h-3" />
+                          Lancer à {track.cue_time}
+                        </div>
+                      )}
+                      {track.notes && (
+                        <p className="text-[10px] text-stone-300 italic mt-0.5 max-w-xs truncate">
+                          « {track.notes} »
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+  );
+
   return (
     <div className="min-h-screen bg-[#141211] text-stone-100 selection:bg-rose-900 selection:text-white">
       {/* ── Top Bar DJ Booth ── */}
@@ -213,6 +308,7 @@ export default function DjPublicBriefingPage() {
           <VinylPlayerCard
             track={activeTrack}
             sectionLabel={activeSection?.label}
+            playRequest={playRequest}
           />
         </div>
 
@@ -228,8 +324,8 @@ export default function DjPublicBriefingPage() {
               const count = tracks.filter((t) => t.section_id === section.id).length;
 
               return (
+                <React.Fragment key={section.id}>
                 <button
-                  key={section.id}
                   type="button"
                   onClick={() => {
                     setActiveSectionId(section.id);
@@ -249,100 +345,13 @@ export default function DjPublicBriefingPage() {
                     {count}
                   </span>
                 </button>
+                {isActive && !isDesktop && <div className="-mx-3 mt-1.5 mb-2">{trackList}</div>}
+                </React.Fragment>
               );
             })}
           </div>
 
-          {/* Liste des titres de la section */}
-          <div className="bg-stone-900/70 border border-stone-800 divide-y divide-stone-800">
-            <div className="p-4 flex items-center justify-between bg-stone-950/40">
-              <div>
-                <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-rose-400 block">
-                  PROGRAMMATION DJ
-                </span>
-                <h3
-                  className="text-lg font-serif text-white uppercase"
-                  style={{ fontFamily: "'Bodoni Moda', serif" }}
-                >
-                  {activeSection?.label}
-                </h3>
-              </div>
-              <span className="text-xs text-stone-400 font-mono">
-                {activeSectionTracks.length} titre(s)
-              </span>
-            </div>
-
-            {activeSectionTracks.length === 0 ? (
-              <div className="p-8 text-center text-stone-500 text-xs italic">
-                Carte blanche pour ce moment ou aucun titre sélectionné.
-              </div>
-            ) : (
-              activeSectionTracks.map((track) => {
-                const isPlaying = activeTrack?.id === track.id;
-
-                return (
-                  <div
-                    key={track.id}
-                    className={`p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3 transition-colors ${
-                      isPlaying ? 'bg-rose-950/30' : 'hover:bg-stone-800/40'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <button
-                        type="button"
-                        onClick={() => setActiveTrack(track)}
-                        className={`w-8 h-8 flex items-center justify-center shrink-0 border transition-colors ${
-                          isPlaying
-                            ? 'bg-rose-600 text-white border-rose-600'
-                            : 'bg-stone-800 text-stone-300 border-stone-700 hover:border-stone-500'
-                        }`}
-                        title="Sélectionner dans le lecteur"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-                      </button>
-
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs sm:text-sm font-medium text-white truncate">
-                            {track.title}
-                          </span>
-                          {track.flag === 'must_play' && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase bg-rose-950 text-rose-300 border border-rose-700">
-                              <Flame className="w-2.5 h-2.5 text-rose-400" />
-                              MUST-PLAY
-                            </span>
-                          )}
-                          {track.flag === 'banned' && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase bg-red-950 text-red-300 border border-red-700">
-                              <Ban className="w-2.5 h-2.5 text-red-400" />
-                              INTERDIT
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-stone-400 italic truncate mt-0.5">
-                          {track.artist}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      {track.cue_time && (
-                        <div className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-rose-400 bg-rose-950/60 px-2 py-0.5 border border-rose-900/60">
-                          <Clock className="w-3 h-3" />
-                          Lancer à {track.cue_time}
-                        </div>
-                      )}
-                      {track.notes && (
-                        <p className="text-[10px] text-stone-300 italic mt-0.5 max-w-xs truncate">
-                          « {track.notes} »
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
+          {isDesktop && trackList}
         </div>
       </main>
     </div>

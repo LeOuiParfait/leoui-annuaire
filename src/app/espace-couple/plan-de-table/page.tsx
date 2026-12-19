@@ -31,7 +31,10 @@ import { ContextMenu } from '@/features/seating/ui/ContextMenu';
 import { ITEM_ICONS, ITEM_ICON_SMALL } from '@/features/seating/ui/item-icons';
 import dynamic from 'next/dynamic';
 
-const Scene3D = dynamic(() => import('@/features/seating/ui/Scene3D'), { ssr: false });
+const Scene3D = dynamic(() => import('@/features/seating/ui/Scene3D'), {
+  ssr: false,
+  loading: () => <PageLoader variant="rings" fullscreen label="Préparation de votre salle en 3D…" />,
+});
 
 const repo = new FirestoreSeatingRepository();
 const service = createSeatingService(repo);

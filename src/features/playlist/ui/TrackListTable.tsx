@@ -88,8 +88,8 @@ export function TrackListTable({
   return (
     <div className="space-y-4">
       {/* Header bar */}
-      <div className="flex items-center justify-between border-b border-stone-200/80 pb-2.5">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-stone-200/80 pb-2.5">
+        <div className="flex flex-wrap items-center gap-x-2 min-w-0">
           <span className="text-[10px] font-semibold tracking-[0.24em] uppercase text-stone-500">
             PROGRAMMATION DE CE MOMENT
           </span>
@@ -102,7 +102,7 @@ export function TrackListTable({
           type="button"
           onClick={onOpenAddModal}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase bg-rose-600 text-white hover:bg-rose-700 transition-colors shadow-soft"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase bg-rose-600 text-white hover:bg-rose-700 transition-colors shadow-soft whitespace-nowrap"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>AJOUTER UN MORCEAU</span>

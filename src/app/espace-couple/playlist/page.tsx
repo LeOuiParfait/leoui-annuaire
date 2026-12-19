@@ -21,6 +21,7 @@ import type {
 import { computePlaylistStats, formatMomentTime } from '@/features/playlist/domain/playlist-rules';
 import { formatLongDate } from '@/features/day-plan/domain/timeline';
 import { VinylPlayerCard } from '@/features/playlist/ui/VinylPlayerCard';
+import { useMediaQuery } from '@/lib/use-media-query';
 import { SectionSelector } from '@/features/playlist/ui/SectionSelector';
 import { TrackListTable } from '@/features/playlist/ui/TrackListTable';
 import { AddTrackModal } from '@/features/playlist/ui/AddTrackModal';
@@ -44,6 +45,8 @@ export default function CouplePlaylistPage() {
   const [moments, setMoments] = useState<DayPlanMomentRef[]>([]);
   const [activeSectionId, setActiveSectionId] = useState<string>('');
   const [activeTrack, setActiveTrack] = useState<PlaylistTrack | null>(null);
+  const [playRequest, setPlayRequest] = useState(0);
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -371,14 +374,27 @@ export default function CouplePlaylistPage() {
     { label: 'Moments', value: playlist?.sections.length ?? 0 },
   ];
 
+  const trackList = (
+        <TrackListTable
+          tracks={activeSectionTracks}
+          activeTrackId={activeTrack?.id}
+          busy={busy}
+          onPlayTrack={(t) => { setActiveTrack(t); setPlayRequest((n) => n + 1); }}
+          onUpdateTrack={handleUpdateTrack}
+          onRemoveTrack={handleRemoveTrack}
+          onReorder={handleReorderTracks}
+          onOpenAddModal={() => setIsAddModalOpen(true)}
+        />
+  );
+
   const outline = 'inline-flex items-center justify-center gap-2 h-11 px-5 border border-stone-300 text-charcoal-800 text-[13px] font-medium hover:border-charcoal-900 transition-colors rounded-sm';
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="space-y-6 pb-20 w-full max-w-full min-w-0 overflow-x-clip">
       {/* ── En-tête hero (pattern Jour J / Menu) ── */}
       <header className="relative bg-white border border-stone-200 overflow-hidden">
-        <div className="grid lg:grid-cols-[1fr_24rem]">
-          <div className="px-5 sm:px-9 lg:px-12 pt-8 sm:pt-11 pb-7">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="min-w-0 px-5 sm:px-9 lg:px-12 pt-8 sm:pt-11 pb-7">
             <p className="text-[10px] font-semibold tracking-[0.24em] uppercase text-rose-600">
               La playlist
             </p>
@@ -460,19 +476,20 @@ export default function CouplePlaylistPage() {
         </nav>
       </header>
 
-      <div className="space-y-6 px-4 sm:px-6 max-w-7xl mx-auto w-full">
+      <div className="space-y-6 px-4 sm:px-6 max-w-7xl mx-auto w-full min-w-0">
 
       {/* ── Studio d'écoute vinyle & Canvas ── */}
       <VinylPlayerCard
         track={activeTrack}
         sectionLabel={activeSection?.label}
         momentTiming={activeMomentTiming}
+        playRequest={playRequest}
       />
 
       {/* ── Grille principale : Sommaire moments (gauche) & Liste des titres (droite) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-6 lg:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[16rem_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
         {/* Colonne gauche : navigation des moments du mariage */}
-        <aside className="bg-[#FFFEFC] border border-stone-200/80 p-4">
+        <aside className="min-w-0 bg-[#FFFEFC] border border-stone-200/80 p-4">
           <SectionSelector
             sections={playlist?.sections ?? []}
             activeSectionId={activeSectionId}
@@ -483,21 +500,13 @@ export default function CouplePlaylistPage() {
             onAddSection={handleAddSection}
             onRemoveSection={handleRemoveSection}
             onLinkMoment={handleLinkMoment}
+            inlineContent={!isDesktop ? trackList : undefined}
           />
         </aside>
 
         {/* Colonne droite : Titres du moment + Blacklist */}
-        <div className="space-y-6">
-          <TrackListTable
-            tracks={activeSectionTracks}
-            activeTrackId={activeTrack?.id}
-            busy={busy}
-            onPlayTrack={(t) => setActiveTrack(t)}
-            onUpdateTrack={handleUpdateTrack}
-            onRemoveTrack={handleRemoveTrack}
-            onReorder={handleReorderTracks}
-            onOpenAddModal={() => setIsAddModalOpen(true)}
-          />
+        <div className="space-y-6 min-w-0">
+          {isDesktop && trackList}
 
           {/* Section d'alerte Blacklist globale si présente */}
           <BlacklistSummaryCard

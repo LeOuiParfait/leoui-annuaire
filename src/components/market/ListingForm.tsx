@@ -12,6 +12,7 @@ import { auth } from '@/lib/firebase';
 import { uploadImage } from '@/lib/storage';
 import { MARKET_CATEGORIES, CONDITION_LABELS } from '@/lib/market/categories';
 import { ListingCondition, MarketListing } from '@/lib/market/types';
+import type { ListingMode } from '@/lib/market/rental';
 import { splitCityLabel } from '@/lib/market/utils';
 import { Field, SectionTitle, inputCls, primaryBtn, ghostBtn } from './ui';
 
@@ -43,7 +44,16 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
   const [description, setDescription] = useState(initial?.description ?? '');
   const [category, setCategory] = useState(initial?.category ?? MARKET_CATEGORIES[0]?.slug ?? 'decoration');
   const [subcategory, setSubcategory] = useState(initial?.subcategory ?? '');
-  const [price, setPrice] = useState(initial ? String(initial.price) : '');
+  const [offer, setOffer] = useState<ListingMode>(initial?.mode ?? 'sale');
+  const [price, setPrice] = useState(initial && initial.mode !== 'rent' ? String(initial.price) : '');
+  const [rentDay, setRentDay] = useState(initial?.rental ? String(initial.rental.price_per_day) : '');
+  const [rentWeekend, setRentWeekend] = useState(initial?.rental?.price_per_weekend ? String(initial.rental.price_per_weekend) : '');
+  const [rentWeek, setRentWeek] = useState(initial?.rental?.price_per_week ? String(initial.rental.price_per_week) : '');
+  const [rentDeposit, setRentDeposit] = useState(initial?.rental ? String(initial.rental.deposit) : '');
+  const [rentMin, setRentMin] = useState(initial?.rental ? String(initial.rental.min_days) : '1');
+  const [rentMax, setRentMax] = useState(initial?.rental?.max_days ? String(initial.rental.max_days) : '');
+  const sells = offer !== 'rent';
+  const rents = offer !== 'sale';
   const [quantity, setQuantity] = useState(initial ? String(initial.quantity) : '1');
   const [condition, setCondition] = useState<ListingCondition>(initial?.condition ?? 'bon_etat');
   const [city, setCity] = useState(initial?.location.city ?? defaultCity);
@@ -103,7 +113,8 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
     if (photos.length === 0) return toast.error('Ajoutez au moins une photo');
     if (title.trim().length < 3) return toast.error('Le titre doit contenir au moins 3 caractères');
     if (description.trim().length < 10) return toast.error('La description doit contenir au moins 10 caractères');
-    if (!numPrice || numPrice <= 0) return toast.error('Indiquez un prix supérieur à 0 €');
+    if (sells && (!numPrice || numPrice <= 0)) return toast.error('Indiquez un prix de vente supérieur à 0 €');
+    if (rents && !(parseFloat(rentDay.replace(',', '.')) > 0)) return toast.error('Indiquez le tarif de location par jour');
     if (!splitCityLabel(city).city) return toast.error('Indiquez la ville de disponibilité');
     if (!shipping && !pickup) return toast.error('Proposez la livraison et/ou la remise en main propre');
 
@@ -124,7 +135,18 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
           description: description.trim(),
           category,
           subcategory: subcategory || undefined,
-          price: numPrice,
+          mode: offer,
+          price: sells ? numPrice : undefined,
+          rental: rents
+            ? {
+                price_per_day: rentDay,
+                price_per_weekend: rentWeekend,
+                price_per_week: rentWeek,
+                deposit: rentDeposit,
+                min_days: rentMin,
+                max_days: rentMax,
+              }
+            : null,
           quantity: parseInt(quantity, 10) || 1,
           condition,
           images: urls,
@@ -256,24 +278,34 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
         </Field>
       </section>
 
-      {/* 03 - Prix & état */}
+      {/* 03 - Offre, prix & état */}
       <section className="space-y-5">
         <SectionTitle eyebrow="03" title="Prix et état" />
+
+        <Field label="Que souhaitez-vous proposer ?" required>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {([
+              ['sale', 'Vendre', 'Paiement sécurisé, versé à la réception'],
+              ['rent', 'Louer', 'Vous fixez vos tarifs, les dates se réservent'],
+              ['both', 'Vendre ou louer', 'L’acheteur ou le locataire choisit'],
+            ] as [ListingMode, string, string][]).map(([value, label, hint]) => (
+              <button key={value} type="button" onClick={() => setOffer(value)} className={tile(offer === value)} aria-pressed={offer === value}>
+                <span className="block text-sm font-semibold text-charcoal-900">{label}</span>
+                <span className="block text-xs text-charcoal-500 mt-1">{hint}</span>
+              </button>
+            ))}
+          </div>
+        </Field>
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <Field label="Prix" required>
-            <div className="relative">
-              <input
-                type="number"
-                min="1"
-                step="0.01"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="120"
-                className={`${inputCls} pr-9 font-medium`}
-              />
-              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-charcoal-400">€</span>
-            </div>
-          </Field>
+          {sells && (
+            <Field label="Prix de vente" required>
+              <div className="relative">
+                <input type="number" min="1" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="120" className={`${inputCls} pr-9 font-medium`} />
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-charcoal-400">€</span>
+              </div>
+            </Field>
+          )}
           <Field label="Quantité" required>
             <input type="number" min="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={inputCls} />
           </Field>
@@ -285,6 +317,49 @@ export default function ListingForm({ mode, initial, defaultCity = '', defaultPo
             </select>
           </Field>
         </div>
+
+        {rents && (
+          <div className="border border-charcoal-200 bg-[#fcfbf9] p-5 space-y-5">
+            <div>
+              <p className="text-sm font-semibold text-charcoal-900">Conditions de location</p>
+              <p className="text-xs text-charcoal-500 mt-0.5">Les locataires envoient une demande avec leurs dates. Vous acceptez ou refusez ; les dates acceptées sont bloquées automatiquement.</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <Field label="Tarif par jour" required>
+                <div className="relative">
+                  <input type="number" min="1" step="0.01" value={rentDay} onChange={(e) => setRentDay(e.target.value)} placeholder="40" className={`${inputCls} pr-9`} />
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-charcoal-400">€</span>
+                </div>
+              </Field>
+              <Field label="Forfait week-end" hint="Ven./sam. → dim./lun. (facultatif)">
+                <div className="relative">
+                  <input type="number" min="1" step="0.01" value={rentWeekend} onChange={(e) => setRentWeekend(e.target.value)} className={`${inputCls} pr-9`} />
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-charcoal-400">€</span>
+                </div>
+              </Field>
+              <Field label="Forfait semaine" hint="Par tranche de 7 jours (facultatif)">
+                <div className="relative">
+                  <input type="number" min="1" step="0.01" value={rentWeek} onChange={(e) => setRentWeek(e.target.value)} className={`${inputCls} pr-9`} />
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-charcoal-400">€</span>
+                </div>
+              </Field>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <Field label="Caution" hint="Restituée au retour de l’article">
+                <div className="relative">
+                  <input type="number" min="0" step="1" value={rentDeposit} onChange={(e) => setRentDeposit(e.target.value)} placeholder="100" className={`${inputCls} pr-9`} />
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-charcoal-400">€</span>
+                </div>
+              </Field>
+              <Field label="Durée minimale (jours)">
+                <input type="number" min="1" max="60" value={rentMin} onChange={(e) => setRentMin(e.target.value)} className={inputCls} />
+              </Field>
+              <Field label="Durée maximale (jours)" hint="Facultatif">
+                <input type="number" min="1" max="365" value={rentMax} onChange={(e) => setRentMax(e.target.value)} className={inputCls} />
+              </Field>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 04 - Remise */}

@@ -32,8 +32,9 @@ export default function EspacePrestatairePage() {
           getDocuments('reviews', [{ field: 'vendor_id', operator: '==', value: user.uid }]),
           getDocuments('planning_events', [{ field: 'uid', operator: '==', value: user.uid }]),
         ]);
-        const avgRating = reviewsList.length > 0
-          ? Math.round(reviewsList.reduce((s: number, r: any) => s + (r.rating || 5), 0) / reviewsList.length * 10) / 10
+        const publishedReviewsList = (reviewsList as any[]).filter((r: any) => r.status === 'published' || r.status === 'verified' || r.status === undefined);
+        const avgRating = publishedReviewsList.length > 0
+          ? Math.round(publishedReviewsList.reduce((s: number, r: any) => s + (r.rating || 5), 0) / publishedReviewsList.length * 10) / 10
           : (vendorDoc as any)?.rating || 0;
         const today = new Date();
         today.setHours(0, 0, 0, 0);

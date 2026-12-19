@@ -74,9 +74,9 @@ export async function POST(req: NextRequest) {
       'Un utilisateur LeOui.net';
     const subject = `Nouveau message de ${senderName}`;
     const html = toPlanner
-      ? renderContactEmail({ vendorName: 'Équipe LeOui.net', clientName: conv.client_name || senderName, message: content || 'Pièce jointe', replyEmail: decoded.email || undefined })
+      ? renderContactEmail({ vendorName: 'Équipe LeOui.net', clientName: conv.client_name || senderName, message: content || 'Pièce jointe', replyEmail: decoded.email || undefined, clientEmail: conv.client_email || undefined, clientPhone: conv.client_phone || undefined })
       : toVendor
-      ? renderContactEmail({ vendorName: conv.vendor_name || 'Prestataire', clientName: conv.client_name || senderName, message: content || 'Pièce jointe', replyEmail: decoded.email || undefined })
+      ? renderContactEmail({ vendorName: conv.vendor_name || 'Prestataire', clientName: conv.client_name || senderName, message: content || 'Pièce jointe', replyEmail: decoded.email || undefined, clientEmail: conv.client_email || undefined, clientPhone: conv.client_phone || undefined })
       : renderClientMessageEmail({ clientName: conv.client_name || '', senderName: fromVendor ? conv.vendor_name || senderName : senderName, message: content || 'Pièce jointe' });
 
     const ok = await sendEmailServer({ to, subject, html });

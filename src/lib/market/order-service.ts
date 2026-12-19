@@ -45,6 +45,7 @@ import {
   ValidationError,
 } from './errors';
 import { stripUndefined, MARKET_COMMISSION_RATE } from './utils';
+import { listingAllowsSale } from './rental';
 
 export const DEFAULT_COMMISSION_RATE = MARKET_COMMISSION_RATE;
 
@@ -73,6 +74,10 @@ export function createOrderService(db: Firestore) {
 
         if (listing.status !== 'active') {
           throw new ConflictError('Cette annonce n’est plus disponible à la vente (RM-007)');
+        }
+
+        if (!listingAllowsSale(listing)) {
+          throw new ConflictError('Cet article est proposé à la location uniquement : faites une demande de location.');
         }
 
         if (listing.seller_id === buyerId) {

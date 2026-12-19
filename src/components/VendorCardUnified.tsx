@@ -36,6 +36,22 @@ interface VendorCardUnifiedProps {
   variant?: 'default' | 'compact' | 'horizontal';
 }
 
+/** « 2150 » → « 2 150 € » ; un prix déjà formaté (« 490€ », « 1 200 € ») est normalisé ; vide → « Sur devis ». */
+export function formatStartingPrice(raw?: string | number | null): string {
+  const t = String(raw ?? '').trim();
+  if (!t || t === '-') return 'Sur devis';
+  const m = t.match(/^(\d[\d\s.,]*)\s*(€|eur|euros?)?$/i);
+  if (!m) return t;
+  const n = parseFloat(m[1].replace(/\s/g, '').replace(',', '.'));
+  return Number.isFinite(n) ? `${n.toLocaleString('fr-FR')} €` : t;
+}
+
+export const PLACEHOLDER_IMG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450"><rect width="600" height="450" fill="#f1e9e4"/><path d="M300 262c-34-26-58-46-58-72 0-17 13-30 29-30 12 0 24 7 29 18 5-11 17-18 29-18 16 0 29 13 29 30 0 26-24 46-58 72z" fill="#e8c4cd"/></svg>',
+  );
+
 // Icônes par tier
 const TIER_ICONS: Record<SubscriptionTier, typeof Crown | null> = {
   free: null,
@@ -67,7 +83,7 @@ export default function VendorCardUnified({
 }: VendorCardUnifiedProps) {
   const tierBadge = TIER_BADGE[subscriptionTier];
   const TierIcon = TIER_ICONS[subscriptionTier];
-  const displayImage = images[0] || imageUrl || '/placeholder-vendor.jpg';
+  const displayImage = images[0] || imageUrl || PLACEHOLDER_IMG;
   
   // Style du badge selon le tier
   const getTierStyles = () => {
@@ -88,11 +104,13 @@ export default function VendorCardUnified({
     return (
       <article className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col sm:flex-row border-0 sm:border sm:border-charcoal-100 group">
         {/* Image */}
-        <Link href={`${vendorHref({ id, name, category }, hrefBase)}`} className="sm:w-48 h-44 sm:h-auto flex-shrink-0 overflow-hidden relative">
+        <Link href={`${vendorHref({ id, name, category }, hrefBase)}`} className="relative block sm:w-48 h-44 sm:h-auto sm:min-h-[230px] flex-shrink-0 overflow-hidden bg-stone-100">
           <img
             src={displayImage}
             alt={name}
-            className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+            loading="lazy"
+            onError={(e) => { const el = e.currentTarget; if (!el.src.endsWith(PLACEHOLDER_IMG)) el.src = PLACEHOLDER_IMG; }}
+            className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-500"
           />
           {tierBadge && (
             <span className={`absolute top-2 left-2 px-2 py-0.5 text-xs font-semibold rounded-full border flex items-center gap-1 ${getTierStyles()}`}>
@@ -102,11 +120,11 @@ export default function VendorCardUnified({
         </Link>
 
         {/* Content */}
-        <div className="flex-1 p-5 flex flex-col justify-between">
+        <div className="flex-1 min-w-0 p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-start justify-between mb-1">
               <Link href={`${vendorHref({ id, name, category }, hrefBase)}`}>
-                <h3 className="font-serif text-heading-md text-charcoal-900 hover:text-rose-600 transition-colors">
+                <h3 className="font-serif text-heading-md text-charcoal-900 hover:text-rose-600 transition-colors line-clamp-2 break-words">
                   {name}
                 </h3>
               </Link>
@@ -161,7 +179,7 @@ export default function VendorCardUnified({
           <div className="flex items-center justify-between mt-4 pt-3 border-t border-charcoal-100 gap-2">
             <div className="flex items-center gap-3 flex-shrink-0">
               <span className="text-sm text-charcoal-700 flex items-center gap-1.5 font-medium">
-                À partir de <span className="text-charcoal-900 font-semibold">{startingPrice || '-'}</span>
+                À partir de <span className="text-charcoal-900 font-semibold whitespace-nowrap">{formatStartingPrice(startingPrice)}</span>
               </span>
               {/* promo badge moved to image */}
             </div>
@@ -194,6 +212,8 @@ export default function VendorCardUnified({
           <img
             src={displayImage}
             alt={name}
+            loading="lazy"
+            onError={(e) => { const el = e.currentTarget; if (!el.src.endsWith(PLACEHOLDER_IMG)) el.src = PLACEHOLDER_IMG; }}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -258,10 +278,12 @@ export default function VendorCardUnified({
       <article className="bg-white border border-charcoal-100 overflow-hidden hover:shadow-lg transition-all duration-300">
         {/* Image */}
         <div className="relative aspect-[4/3] overflow-hidden">
-          <img 
-            src={displayImage} 
-            alt={name} 
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+          <img
+            src={displayImage}
+            alt={name}
+            loading="lazy"
+            onError={(e) => { const el = e.currentTarget; if (!el.src.endsWith(PLACEHOLDER_IMG)) el.src = PLACEHOLDER_IMG; }}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
           
           {/* Favorite */}
@@ -324,7 +346,7 @@ export default function VendorCardUnified({
           <div className="flex items-center justify-between mb-4">
             {startingPrice && (
               <span className="text-sm font-medium text-charcoal-900">
-                À partir de {startingPrice}
+                À partir de {formatStartingPrice(startingPrice)}
               </span>
             )}
             {hasPromo && (

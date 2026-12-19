@@ -215,9 +215,23 @@ service cloud.firestore {
     // Default fallback. Les collections market_*, guestbooks, guestbook_entries,
     // menus, playlists, clients, events et users sont volontairement exclues : les règles s'additionnent (OR),
     // il ne faut donc pas laisser le wildcard global court-circuiter leurs règles dédiées.
+    // Avis clients : un nouvel avis (ou un avis modifié) naît toujours « pending » et n'est publié que
+    // par l'équipe LeOui.net (API admin). Le prestataire ne peut que répondre à un avis.
+    match /reviews/{reviewId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.status == 'pending';
+      allow update: if isAdmin()
+        || (isSignedIn() && resource.data.client_id == request.auth.uid
+            && request.resource.data.status == 'pending'
+            && request.resource.data.vendor_id == resource.data.vendor_id)
+        || (isSignedIn() && resource.data.vendor_id == request.auth.uid
+            && request.resource.data.diff(resource.data).changedKeys().hasOnly(['vendor_reply', 'vendor_reply_at', 'updated_at']));
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.client_id == request.auth.uid);
+    }
+
     match /{collection}/{doc=**} {
       allow read, write: if isSignedIn()
-        && !collection.matches('market_.*|guestbooks|guestbook_entries|seating_plans|day_plans|gazettes|menus|playlists|support_tickets|email_log|subscription_events|clients|events|users|profiles');
+        && !collection.matches('market_.*|guestbooks|guestbook_entries|seating_plans|day_plans|gazettes|menus|playlists|support_tickets|email_log|subscription_events|clients|events|users|profiles|reviews|vendor_verifications');
     }
   }
 }

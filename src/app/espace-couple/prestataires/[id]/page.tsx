@@ -219,8 +219,17 @@ export default function ClientVendorProfilePage({ params }: { params: { id: stri
     } catch { toast.error('Erreur'); } finally { setCollabLoading(false); }
   };
 
-  const sendMessageTo = async (targetVendor: any, message: string) => {
+  const [prefill, setPrefill] = useState<{ name?: string; email?: string; phone?: string }>({});
+  useEffect(() => {
+    if (!user?.uid) return;
+    getDocument('profiles', user.uid)
+      .then((pr: any) => setPrefill({ name: coupleName || pr?.name || user.displayName || '', email: user.email || pr?.email || '', phone: pr?.phone || '' }))
+      .catch(() => setPrefill({ name: coupleName || user.displayName || '', email: user.email || '' }));
+  }, [user?.uid, coupleName]);
+
+  const sendMessageTo = async (targetVendor: any, message: string, contactOverride?: { email?: string; phone?: string }) => {
     if (!user) throw new Error('Not authenticated');
+    const contact = { email: contactOverride?.email || prefill.email || user.email || '', phone: contactOverride?.phone || prefill.phone || '' };
     const vendorId = targetVendor?.uid || targetVendor?.id;
     const clientId = client?.id || user.uid;
     let senderName = coupleName;
@@ -245,12 +254,16 @@ export default function ClientVendorProfilePage({ params }: { params: { id: stri
         last_message: message.trim(),
         last_message_at: new Date().toISOString(),
         unread_count_vendor: (existing.unread_count_vendor || 0) + 1,
+        ...(contact.email ? { client_email: contact.email } : {}),
+        ...(contact.phone ? { client_phone: contact.phone } : {}),
       });
     } else {
       const ref = await addDocument('conversations', {
         client_id: clientId,
         vendor_id: vendorId,
         client_name: senderName,
+        client_email: contact.email,
+        client_phone: contact.phone,
         vendor_name: targetVendor.name,
         vendor_email: targetVendor.email || '',
         type: 'vendor',
@@ -282,7 +295,8 @@ export default function ClientVendorProfilePage({ params }: { params: { id: stri
 
   const handleContact = async (form: { name: string; email: string; phone: string; message: string }) => {
     if (!user) { router.push('/login'); return; }
-    await sendMessageTo(vendor, form.message);
+    await sendMessageTo(vendor, form.message, { email: form.email.trim(), phone: form.phone.trim() });
+    if (form.phone.trim() && !prefill.phone) updateDocument('profiles', user.uid, { phone: form.phone.trim() }).catch(() => {});
     toast.success('Message envoyé !');
   };
 
@@ -314,36 +328,12 @@ export default function ClientVendorProfilePage({ params }: { params: { id: stri
       date: now,
       created_at: now,
       updated_at: now,
-      status: 'published',
+      status: 'pending',
       source: 'client_space',
       vendor_reply: '',
     });
-    const updatedReviews = [
-      { id: Date.now().toString(), vendor_id: resolvedVendorId, client_id: client.id, client_name: coupleName, rating: review.rating, comment: review.comment, date: now, created_at: now, updated_at: now, status: 'published', source: 'client_space', vendor_reply: '' },
-      ...reviews,
-    ];
     setExistingClientReview({ rating: review.rating, comment: review.comment });
-    setReviews(updatedReviews);
-    // Recalculer et enregistrer la note du prestataire dans son document
-    const newCount = updatedReviews.length;
-    const newAvg = Math.round(updatedReviews.reduce((s, r) => s + (r.rating || 5), 0) / newCount * 10) / 10;
-    updateDocument('vendors', resolvedVendorId, { rating: newAvg, reviewCount: newCount }).catch(() => {});
-    // Notifier le prestataire
-    createNotification({
-      recipientId: resolvedVendorId,
-      type: 'review',
-      title: `Nouvel avis de ${coupleName}`,
-      message: `${review.rating}/5, ${review.comment.slice(0, 80)}`,
-      link: '/espace-prestataire/avis',
-    });
-    if (vendor?.email) {
-      sendEmail({
-        to: vendor.email,
-        subject: `Nouvel avis de ${coupleName} (${review.rating}/5)`,
-        html: renderNewReviewEmail({ vendorName: vendor.name || 'Prestataire', clientName: coupleName, rating: review.rating, comment: review.comment }),
-      });
-    }
-    toast.success('Avis publié !');
+    toast.success('Merci ! Votre avis a bien été envoyé. Il sera publié après validation par l’équipe LeOui.net.');
   };
 
   if (loading) return (
@@ -403,7 +393,7 @@ export default function ClientVendorProfilePage({ params }: { params: { id: stri
         similarHrefBase="/espace-couple/prestataires"
         onSubmitContact={handleContact}
         onContactSimilar={handleContactSimilar}
-        contactSubmitDisabled={(form) => !form.message.trim()}
+        contactPrefill={prefill}
         contactIntroText="Votre message sera envoyé directement via la messagerie LeOui."
         isLoggedIn={Boolean(user)}
         clientName={coupleName}

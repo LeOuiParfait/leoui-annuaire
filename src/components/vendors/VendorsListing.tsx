@@ -1,5 +1,6 @@
 'use client';
 
+import { formatStartingPrice, PLACEHOLDER_IMG } from '@/components/VendorCardUnified';
 import PageLoader from '@/components/loaders/PageLoader';
 import { VendorSkeletonList } from '@/components/loaders/VendorCardSkeleton';
 import { useState, useEffect, Suspense, type ReactNode } from 'react';
@@ -542,11 +543,13 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
                 {pagedVendors.map((vendor: any) => (
                   <article key={vendor.id} className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col sm:flex-row border-0 sm:border sm:border-charcoal-100">
                     {/* Image */}
-                    <Link href={`${vendorHref(vendor)}`} className="sm:w-48 h-44 sm:h-auto flex-shrink-0 overflow-hidden relative">
+                    <Link href={`${vendorHref(vendor)}`} className="relative block sm:w-48 h-44 sm:h-auto sm:min-h-[230px] flex-shrink-0 overflow-hidden bg-stone-100">
                       <img
-                        src={vendor.imageUrl}
+                        src={vendor.imageUrl || PLACEHOLDER_IMG}
                         alt={vendor.name}
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                        onError={(e) => { const el = e.currentTarget; if (el.src !== PLACEHOLDER_IMG) el.src = PLACEHOLDER_IMG; }}
+                        className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                       />
                       {(() => {
                         const tier = (vendor.subscriptionTier || 'free') as SubscriptionTier;
@@ -560,11 +563,11 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
                     </Link>
 
                     {/* Content */}
-                    <div className="flex-1 p-5 flex flex-col justify-between">
+                    <div className="flex-1 min-w-0 p-5 flex flex-col justify-between">
                       <div>
                         <div className="flex items-start justify-between mb-1">
                           <Link href={`${vendorHref(vendor)}`}>
-                            <h3 className="font-serif text-heading-md text-charcoal-900 hover:text-rose-600 transition-colors">
+                            <h3 className="font-serif text-heading-md text-charcoal-900 hover:text-rose-600 transition-colors line-clamp-2 break-words">
                               {vendor.name}
                             </h3>
                           </Link>
@@ -596,24 +599,26 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
                             </>
                           )}
                           <span className="text-sm text-charcoal-500 flex items-center gap-1">
-                            <MapPin className="w-3 h-3" /> {vendor.location}
+                            <MapPin className="w-3 h-3" /> {vendor.location || 'France'}
                           </span>
                         </div>
-                        <p className="text-sm text-charcoal-600 line-clamp-2 leading-relaxed">
-                          {vendor.description}
+                        <p className="text-sm text-charcoal-600 line-clamp-2 leading-relaxed min-h-[2.75rem]">
+                          {vendor.description || `${vendor.category || 'Prestataire'} professionnel pour votre mariage.`}
                         </p>
                       </div>
 
                       <div className="flex items-center justify-between mt-4 pt-3 border-t border-charcoal-100 gap-2">
                         <div className="flex items-center gap-3 flex-shrink-0">
                           <span className="text-sm text-charcoal-700 flex items-center gap-1.5 font-medium">
-                            À partir de <span className="text-charcoal-900 font-semibold">{vendor.startingPrice}</span>
+                            À partir de <span className="text-charcoal-900 font-semibold whitespace-nowrap">{formatStartingPrice(vendor.startingPrice)}</span>
                           </span>
                         </div>
                         <div className="flex items-center justify-end gap-2 flex-shrink-0">
-                          <span className="hidden sm:flex text-xs text-charcoal-500 items-center gap-1">
-                            <Zap className="w-3 h-3 text-amber-500" /> Réponse en {vendor.responseTime}
-                          </span>
+                          {vendor.responseTime && (
+                            <span className="hidden sm:flex text-xs text-charcoal-500 items-center gap-1">
+                              <Zap className="w-3 h-3 text-amber-500" /> Réponse en {vendor.responseTime}
+                            </span>
+                          )}
                           <Link
                             href={`${vendorHref(vendor)}`}
                             className="group inline-flex items-center justify-center gap-1.5 bg-white border border-rose-200 text-charcoal-700 hover:border-rose-400 hover:bg-rose-50 font-medium px-3 sm:px-4 py-2 rounded-full text-sm transition-all duration-200 shadow-sm hover:shadow-md whitespace-nowrap flex-shrink-0"
@@ -635,7 +640,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
                 {pagedVendors.map((vendor: any) => (
                   <Link key={vendor.id} href={`${vendorHref(vendor)}`} className="group block">
                     <article className="relative h-64 rounded-2xl overflow-hidden shadow-soft hover:shadow-soft-lg transition-all duration-300">
-                      <img src={vendor.imageUrl} alt={vendor.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img src={vendor.imageUrl || PLACEHOLDER_IMG} alt={vendor.name} loading="lazy" onError={(e) => { const el = e.currentTarget; if (el.src !== PLACEHOLDER_IMG) el.src = PLACEHOLDER_IMG; }} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 p-4">
                         <div className="flex items-center gap-2 mb-1">

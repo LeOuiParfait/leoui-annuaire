@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   LayoutDashboard, Megaphone, MessageSquare,
-  CalendarDays, Settings, FileCheck2, Tag, Star, Bell, Crown,
+  CalendarDays, Settings, FileCheck2, Tag, Star, Bell, Crown, ShieldCheck,
 } from 'lucide-react';
 import DashboardSidebar from '@/components/layout/DashboardSidebar';
 import { useAuth } from '@/contexts/AuthContext';
@@ -16,6 +16,7 @@ import { db } from '@/lib/firebase';
 const NAV = [
   { href: '/espace-prestataire',                    label: 'Tableau de bord',  icon: LayoutDashboard, exact: true },
   { href: '/espace-prestataire/mon-annonce',        label: 'Mon profil',       icon: Megaphone },
+  { href: '/espace-prestataire/verification',       label: 'Vérification',     icon: ShieldCheck },
   { href: '/espace-prestataire/contacts',           label: 'Messages',         icon: MessageSquare },
   { href: '/espace-prestataire/documents',           label: 'Documents',        icon: FileCheck2 },
   { href: '/espace-prestataire/planning',           label: 'Planning',         icon: CalendarDays },

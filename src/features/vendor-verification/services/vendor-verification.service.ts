@@ -17,12 +17,24 @@ export class VendorVerificationService {
   // ───────── Côté prestataire ─────────
 
   /** Dossier du prestataire (créé et pré-rempli à la première ouverture). */
+  private async isGrandfathered(vendorId: string): Promise<boolean> {
+    const created = await this.deps.repo.vendorCreatedAt(vendorId);
+    return !!created && created < VERIFICATION_REQUIRED_FROM;
+  }
+
   async getOrCreate(vendorId: string): Promise<VendorVerification> {
     const existing = await this.deps.repo.get(vendorId);
-    if (existing) return existing;
+    if (existing) {
+      // Compte ancien avec un dossier jamais soumis : validé d'office
+      if (existing.status === 'incomplete' && (await this.isGrandfathered(vendorId))) {
+        const upgraded: VendorVerification = { ...existing, status: 'validated', grandfathered: true, validated_at: this.now().toISOString(), updated_at: this.now().toISOString() };
+        await this.deps.repo.save(upgraded);
+        return upgraded;
+      }
+      return existing;
+    }
     // Compte antérieur à la mise en place de la vérification : validé d'office, rien à fournir
-    const created = await this.deps.repo.vendorCreatedAt(vendorId);
-    if (created && created < VERIFICATION_REQUIRED_FROM) {
+    if (await this.isGrandfathered(vendorId)) {
       const legacy: VendorVerification = {
         vendor_id: vendorId, status: 'validated', company: {}, documents: {}, review: {},
         grandfathered: true, validated_at: this.now().toISOString(), updated_at: this.now().toISOString(),

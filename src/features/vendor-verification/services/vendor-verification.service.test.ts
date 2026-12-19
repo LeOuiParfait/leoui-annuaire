@@ -33,7 +33,7 @@ const make = () => {
   const files: PrivateFileStore = { destroy: async (d) => { destroyed.push(d.public_id); } };
   let clock = new Date('2026-03-01T10:00:00Z');
   const svc = new VendorVerificationService({ repo, notifier, files, now: () => clock });
-  return { svc, store, events, destroyed, setClock: (d: string) => { clock = new Date(d); }, get validated() { return validated; }, get erased() { return erased; } };
+  return { svc, repo, store, events, destroyed, setClock: (d: string) => { clock = new Date(d); }, get validated() { return validated; }, get erased() { return erased; } };
 };
 
 const fill = async (svc: VendorVerificationService) => {
@@ -56,6 +56,14 @@ describe('VendorVerificationService', () => {
 
   test('1b. compte antérieur à la vérification : validé d’office, sans justificatif', async () => {
     const { svc } = make();
+    const v = await svc.getOrCreate('old');
+    assert.equal(v.status, 'validated');
+    assert.equal(v.grandfathered, true);
+  });
+
+  test('1c. dossier « incomplet » d’un compte ancien : validé d’office à la prochaine visite', async () => {
+    const { svc, repo } = make();
+    await repo.save({ vendor_id: 'old', status: 'incomplete', company: {}, documents: {}, review: {}, updated_at: 'x' } as any);
     const v = await svc.getOrCreate('old');
     assert.equal(v.status, 'validated');
     assert.equal(v.grandfathered, true);

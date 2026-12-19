@@ -258,7 +258,7 @@ export default function VerificationPage() {
         kicker="Profil professionnel"
         title={<>Vérification de<br />votre entreprise</>}
         subtitle="Quelques informations et deux justificatifs suffisent à prouver l’existence légale de votre activité. Documents privés, consultables uniquement par notre équipe."
-        image="/mariage%20(5).jpg"
+        image="https://images.pexels.com/photos/27307453/pexels-photo-27307453.png?auto=compress&cs=tinysrgb&w=1200"
         position="center 25%"
       >
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">

@@ -57,10 +57,9 @@ export default function MarketHomePage() {
         <section className="-mx-2 sm:-mx-3">
           <div className="relative overflow-hidden bg-charcoal-900">
             <img
-              src="https://images.pexels.com/photos/21270889/pexels-photo-21270889.jpeg?auto=compress&cs=tinysrgb&w=1920"
-              alt="Mariés riant pendant la cérémonie"
-              className="absolute inset-0 w-full h-full object-cover"
-              style={{ objectPosition: '50% 28%' }}
+              src="/mariage%20(4).jpg"
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover object-center"
             />
             {/* Dégradé atmosphérique rose sombre / vignettage identique à la capture */}
             <div className="absolute inset-0 bg-gradient-to-r from-[#5B1A2E]/95 via-[#5B1A2E]/75 sm:via-[#5B1A2E]/60 to-black/35" />

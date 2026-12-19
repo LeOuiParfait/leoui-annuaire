@@ -1,5 +1,6 @@
 'use client';
 
+import { formatStartingPrice } from '@/components/VendorCardUnified';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { vendorHref } from '@/lib/vendor-slug';
@@ -221,7 +222,7 @@ export default function HomeFeaturedVendors() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
       {vendors.slice(0, 4).map((v) => {
-        const displayPrice = v.startingPrice || '';
+        const displayPrice = v.startingPrice ? formatStartingPrice(v.startingPrice) : '';
         const tierBadge = v.subscriptionTier ? TIER_BADGE[v.subscriptionTier] : null;
         const TierIcon = v.subscriptionTier ? TIER_ICONS[v.subscriptionTier] : null;
         

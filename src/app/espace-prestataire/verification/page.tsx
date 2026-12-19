@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, ExternalLink, FileText, Loader2, ShieldCheck, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import PageLoader from '@/components/loaders/PageLoader';
+import PrestataireDashboardLayout from '../PrestataireDashboardLayout';
 import { verificationApi } from '@/features/vendor-verification/ui/verificationClient';
 import { isLocked, validateCompanyField } from '@/features/vendor-verification/domain/rules';
 import {
@@ -52,7 +53,7 @@ export default function VerificationPage() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  if (loading || !v) return <PageLoader variant="toast" className="!py-12" />;
+  if (loading || !v) return <PrestataireDashboardLayout><PageLoader variant="toast" className="!py-12" /></PrestataireDashboardLayout>;
 
   const readOnly = v.status === 'submitted' || v.status === 'validated' || v.status === 'rejected';
   const locked = (k: ReviewKey) => isLocked(v, k);
@@ -152,6 +153,7 @@ export default function VerificationPage() {
     : null;
 
   return (
+    <PrestataireDashboardLayout>
     <div className="max-w-3xl space-y-8 pb-10">
       <header>
         <p className="text-[11px] font-bold tracking-[0.18em] uppercase text-rose-600">Profil professionnel</p>
@@ -249,5 +251,6 @@ export default function VerificationPage() {
         </div>
       )}
     </div>
+    </PrestataireDashboardLayout>
   );
 }

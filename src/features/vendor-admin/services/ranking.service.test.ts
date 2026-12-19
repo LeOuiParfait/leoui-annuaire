@@ -4,7 +4,7 @@ import { RankingService } from './ranking.service';
 import type { RankableVendor } from '../domain/ranking';
 import type { RankingRepository } from '../repositories/ranking.repository.interface';
 
-const v = (id: string): RankableVendor => ({ id, name: id, category: 'Photo mariage', location: 'Paris', tier: 'free', rating: 0, score: 0, status: 'active', imageUrl: '', adminRanks: {} });
+const v = (id: string): RankableVendor => ({ id, name: id, category: 'Photo mariage', location: 'Paris', tier: 'free', rating: 0, score: 0, scoreAdjustment: 0, status: 'active', imageUrl: '', adminRanks: {} });
 
 const make = () => {
   const vendors = ['a', 'b', 'c'].map(v);

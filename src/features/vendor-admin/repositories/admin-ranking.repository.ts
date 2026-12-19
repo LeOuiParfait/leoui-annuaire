@@ -4,7 +4,7 @@ import { computeVendorScore } from '@/lib/subscription-plans';
 import type { RankableVendor } from '../domain/ranking';
 import type { RankingRepository } from './ranking.repository.interface';
 
-const FIELDS = ['name', 'category', 'location', 'subscriptionTier', 'rating', 'reviewCount', 'weddingsCompleted', 'status', 'images', 'adminRanks'];
+const FIELDS = ['name', 'category', 'location', 'subscriptionTier', 'rating', 'reviewCount', 'weddingsCompleted', 'status', 'images', 'adminRanks', 'scoreAdjustment'];
 
 export class AdminRankingRepository implements RankingRepository {
   async listVendors(): Promise<RankableVendor[]> {
@@ -15,7 +15,7 @@ export class AdminRankingRepository implements RankingRepository {
       .filter(({ x }) => x.name)
       .map(({ x, id }) => ({
         id, name: String(x.name), category: String(x.category || ''), location: String(x.location || ''),
-        tier: String(x.subscriptionTier || 'free'), rating: Number(x.rating || 0), score: computeVendorScore(x),
+        tier: String(x.subscriptionTier || 'free'), rating: Number(x.rating || 0), score: computeVendorScore(x), scoreAdjustment: Number(x.scoreAdjustment) || 0,
         status: x.status === 'inactive' ? 'inactive' : 'active',
         imageUrl: (Array.isArray(x.images) && x.images[0]) || '',
         adminRanks: x.adminRanks && typeof x.adminRanks === 'object' ? x.adminRanks : {},

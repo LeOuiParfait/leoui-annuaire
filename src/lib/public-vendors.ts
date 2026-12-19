@@ -41,6 +41,7 @@ export const loadPublicVendors = cache(async () => {
       subscriptionTier: String(v.subscriptionTier || 'free'),
       subscriptionStatus: String(v.subscriptionStatus || 'inactive'),
       weddingsCompleted: Number(v.weddingsCompleted || 0),
+      scoreAdjustment: Number(v.scoreAdjustment) || 0,
       adminRanks: (v.adminRanks && typeof v.adminRanks === 'object' ? v.adminRanks : {}) as Record<string, number>,
     }));
 

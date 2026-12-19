@@ -12,6 +12,7 @@ import { VENDOR_CATEGORY_GROUPS } from '@/lib/vendor-categories';
 import { TIER_BADGE, type SubscriptionTier } from '@/lib/subscription-plans';
 import { compareWithManualRank, manualRankOf, matchesCategory, matchesLocation, rankScopeKey } from '@/lib/vendor-ranking';
 import type { RankableVendor } from '@/features/vendor-admin/domain/ranking';
+import { vendorAdminApi } from '@/features/vendor-admin/ui/vendorAdminClient';
 
 async function call<T>(init?: RequestInit): Promise<T> {
   const token = await auth.currentUser?.getIdToken();
@@ -22,6 +23,33 @@ async function call<T>(init?: RequestInit): Promise<T> {
 }
 
 const field = 'w-full border border-stone-300 focus:border-rose-600 focus:ring-0 outline-none text-sm px-3 py-2 bg-white';
+
+function ScoreAdjust({ vendor, onChange }: { vendor: RankableVendor; onChange: (adj: number) => void }) {
+  const [val, setVal] = useState(String(vendor.scoreAdjustment || 0));
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setVal(String(vendor.scoreAdjustment || 0)); }, [vendor.scoreAdjustment]);
+  const save = async (raw: string) => {
+    const n = Math.trunc(Number(raw));
+    if (!Number.isFinite(n) || Math.abs(n) > 10000) { toast.error('Entier entre −10 000 et 10 000'); setVal(String(vendor.scoreAdjustment || 0)); return; }
+    if (n === (vendor.scoreAdjustment || 0)) return;
+    setBusy(true);
+    try { await vendorAdminApi.patch(vendor.id, { scoreAdjustment: n }); onChange(n); toast.success(`Score de ${vendor.name} : ${n >= 0 ? '+' : ''}${n} pt${Math.abs(n) > 1 ? 's' : ''}`); }
+    catch (e) { toast.error(e instanceof Error ? e.message : 'Enregistrement impossible'); setVal(String(vendor.scoreAdjustment || 0)); }
+    finally { setBusy(false); }
+  };
+  const step = (d: number) => { const n = Math.trunc(Number(val)) || 0; setVal(String(n + d)); void save(String(n + d)); };
+  return (
+    <div className="flex items-center gap-1 flex-shrink-0" title="Ajustement du score (appliqué au tri « Pertinence »)">
+      <span className="hidden lg:block text-[10px] font-semibold uppercase tracking-wider text-charcoal-400 mr-1">Score</span>
+      <button type="button" onClick={() => step(-10)} disabled={busy} className="w-6 h-7 border border-stone-300 text-charcoal-500 hover:text-rose-600 hover:border-rose-400 text-xs disabled:opacity-40" aria-label="Baisser le score de 10">−</button>
+      <input value={val} onChange={(e) => setVal(e.target.value)} onBlur={(e) => save(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+        disabled={busy} inputMode="numeric" aria-label={`Ajustement du score de ${vendor.name}`}
+        className="w-14 h-7 border border-stone-300 text-center text-xs text-charcoal-900 focus:border-rose-600 outline-none disabled:opacity-50" />
+      <button type="button" onClick={() => step(10)} disabled={busy} className="w-6 h-7 border border-stone-300 text-charcoal-500 hover:text-rose-600 hover:border-rose-400 text-xs disabled:opacity-40" aria-label="Monter le score de 10">+</button>
+    </div>
+  );
+}
 
 export default function AdminClassementPage() {
   const [vendors, setVendors] = useState<RankableVendor[]>([]);
@@ -144,6 +172,7 @@ export default function AdminClassementPage() {
                       {badge ? badge.label : 'Gratuit'} · score {v.score} · {isPinned ? (dirty ? 'épinglé, à enregistrer' : 'épinglé') : 'ordre automatique'}
                     </p>
                   </div>
+                  <ScoreAdjust vendor={v} onChange={(adj) => setVendors((vs) => vs.map((x) => (x.id === v.id ? { ...x, score: x.score - (x.scoreAdjustment || 0) + adj, scoreAdjustment: adj } : x)))} />
                   <div className="flex gap-2">
                     {isPinned ? (
                       <>

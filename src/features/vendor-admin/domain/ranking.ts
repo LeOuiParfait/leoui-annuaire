@@ -8,6 +8,7 @@ export interface RankableVendor {
   tier: string;
   rating: number;
   score: number;
+  scoreAdjustment: number;
   status: string;
   imageUrl: string;
   adminRanks: Record<string, number>;

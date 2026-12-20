@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useClientData } from '@/contexts/ClientDataContext';
 import { getDocuments, updateDocument } from '@/lib/db';
 import { VENDOR_CATEGORIES } from '@/lib/vendor-categories';
+import Pagination from '@/components/ui/Pagination';
 import CategoryPicker from '@/components/CategoryPicker';
 import {
   Star, MapPin, Camera, ChevronLeft, ChevronRight,
@@ -416,25 +417,7 @@ export default function PrestatairesPage() {
             </div>
           )}
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 pt-2">
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-                className="flex items-center gap-1 px-3 py-2 bg-white rounded-xl border border-stone-200 text-sm text-charcoal-600 hover:bg-stone-100 disabled:opacity-40 transition-colors shadow-sm">
-                <ChevronLeft className="w-3.5 h-3.5" /> Préc.
-              </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-                <button key={p} onClick={() => setPage(p)}
-                  className={`w-9 h-9 rounded-xl text-sm font-medium transition-colors shadow-sm ${
-                    p === page ? 'bg-rose-600 text-white' : 'bg-white border border-stone-200 text-charcoal-700 hover:bg-stone-100'
-                  }`}>{p}</button>
-              ))}
-              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                className="flex items-center gap-1 px-3 py-2 bg-white rounded-xl border border-stone-200 text-sm text-charcoal-600 hover:bg-stone-100 disabled:opacity-40 transition-colors shadow-sm">
-                Suiv. <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
+          <Pagination page={page} total={totalPages} onChange={setPage} className="pt-2" />
         </div>
       </div>
 

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import PrestataireDashboardLayout from './PrestataireDashboardLayout';
-import { ArrowRight, Crown, User } from 'lucide-react';
+import { ArrowRight, Crown, User, ShieldAlert, X } from 'lucide-react';
 import ProPageHero from '@/components/layout/ProPageHero';
 import Link from 'next/link';
 import { getDocuments, getDocument } from '@/lib/db';
@@ -21,6 +21,8 @@ export default function EspacePrestatairePage() {
   const [clientPhotos, setClientPhotos] = useState<Record<string, string>>({});
   const [stripeCustomerId, setStripeCustomerId] = useState('');
   const [photoCount, setPhotoCount] = useState(0);
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [showVerifModal, setShowVerifModal] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -78,6 +80,9 @@ export default function EspacePrestatairePage() {
         setSubscriptionTier(status === 'active' ? tier : 'free');
         setSubscriptionStatus(status);
         setStripeCustomerId((vendorDoc as any)?.stripeCustomerId || '');
+        const unverified = (vendorDoc as any)?.verified !== true && (vendorDoc as any)?.verificationStatus !== 'validated';
+        setNeedsVerification(unverified);
+        setShowVerifModal(unverified);
       } catch {
         // silently fail
       } finally {
@@ -159,6 +164,51 @@ export default function EspacePrestatairePage() {
           ))}
         </dl>
       </ProPageHero>
+
+      {needsVerification && !loading && showVerifModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal-900/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Vérification du compte">
+          <div className="relative w-full max-w-2xl bg-white shadow-2xl overflow-hidden grid sm:grid-cols-[240px_1fr]">
+            <div className="relative hidden sm:block min-h-[300px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="https://images.pexels.com/photos/27307453/pexels-photo-27307453.png?auto=compress&cs=tinysrgb&w=600" alt="" className="absolute inset-0 w-full h-full object-cover" />
+            </div>
+            <div className="p-8 sm:p-9">
+              <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-rose-600">Dernière étape</p>
+              <h2 className="font-serif text-charcoal-900 mt-2" style={{ fontSize: 'clamp(1.5rem, 3vw, 1.9rem)', fontWeight: 400 }}>
+                Faites vérifier votre entreprise
+              </h2>
+              <p className="text-sm text-charcoal-500 mt-3 leading-relaxed">
+                Deux justificatifs et quelques informations suffisent. Votre fiche affichera le badge «&nbsp;Vérifié&nbsp;», inspirera confiance et apparaîtra dans l&rsquo;annuaire auprès des futurs mariés.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link href="/espace-prestataire/verification" className="inline-flex items-center h-11 px-7 bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-medium rounded-sm transition-colors">
+                  Vérifier mon compte
+                </Link>
+                <button type="button" onClick={() => setShowVerifModal(false)} className="text-[13px] text-charcoal-500 hover:text-charcoal-800 transition-colors">
+                  Plus tard
+                </button>
+              </div>
+            </div>
+            <button type="button" onClick={() => setShowVerifModal(false)} aria-label="Fermer"
+              className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-charcoal-600 flex items-center justify-center shadow-sm transition-colors">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {needsVerification && !loading && (
+        <div className="mb-8 flex flex-wrap items-center gap-4 bg-white border-l-4 border-rose-500 shadow-sm px-6 py-5">
+          <ShieldAlert className="w-6 h-6 text-rose-600 flex-shrink-0" />
+          <div className="flex-1 min-w-[240px]">
+            <p className="text-sm font-semibold text-charcoal-900">Votre compte n&rsquo;est pas encore vérifié</p>
+            <p className="text-[13px] text-charcoal-500 mt-0.5">Complétez votre dossier en quelques minutes : votre fiche affichera le badge «&nbsp;Vérifié&nbsp;» et apparaîtra dans l&rsquo;annuaire auprès des futurs mariés.</p>
+          </div>
+          <Link href="/espace-prestataire/verification" className="inline-flex items-center h-10 px-5 bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-medium rounded-sm transition-colors">
+            Vérifier mon compte
+          </Link>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
         <div className="lg:col-span-2 space-y-10">

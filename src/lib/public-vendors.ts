@@ -5,11 +5,13 @@ import { computeVendorScore } from '@/lib/subscription-plans';
 /** Prestataires publics + villes actives, déjà triés par score. Partagé par l'API et les pages serveur. */
 export const loadPublicVendors = cache(async () => {
   const now = new Date().toISOString();
-  const [vendorsSnap, citiesSnap, promosSnap] = await Promise.all([
+  const [vendorsSnap, citiesSnap, promosSnap, verifiedSnap] = await Promise.all([
     adminDb.collection('vendors').limit(500).get(),
     adminDb.collection('cities').where('active', '==', true).get(),
     adminDb.collection('promotions').where('status', '==', 'active').get(),
+    adminDb.collection('vendor_verifications').where('status', '==', 'validated').get(),
   ]);
+  const verifiedVendorIds = new Set<string>(verifiedSnap.docs.map((d) => String(d.id)));
 
   const activePromoVendorIds = new Set<string>();
   promosSnap.docs.forEach((d) => {
@@ -21,7 +23,7 @@ export const loadPublicVendors = cache(async () => {
 
   const rawVendors = vendorsSnap.docs
     .map((d) => ({ ...d.data(), id: d.id }))
-    .filter((v: any) => v?.name && v?.status !== 'inactive' && v?.status !== 'pending')
+    .filter((v: any) => v?.name && v?.status !== 'inactive' && v?.status !== 'pending' && (verifiedVendorIds.has(String(v.id)) || v.verified === true || v.verificationStatus === 'validated'))
     .map((v: any) => ({
       id: String(v.id),
       uid: String(v.uid || v.id),

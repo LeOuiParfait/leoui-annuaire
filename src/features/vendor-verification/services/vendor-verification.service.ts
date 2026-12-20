@@ -29,6 +29,7 @@ export class VendorVerificationService {
       if (existing.status === 'incomplete' && (await this.isGrandfathered(vendorId))) {
         const upgraded: VendorVerification = { ...existing, status: 'validated', grandfathered: true, validated_at: this.now().toISOString(), updated_at: this.now().toISOString() };
         await this.deps.repo.save(upgraded);
+        await this.deps.repo.setVendorValidated(vendorId, true).catch(() => {});
         return upgraded;
       }
       return existing;
@@ -40,6 +41,7 @@ export class VendorVerificationService {
         grandfathered: true, validated_at: this.now().toISOString(), updated_at: this.now().toISOString(),
       };
       await this.deps.repo.save(legacy);
+      await this.deps.repo.setVendorValidated(vendorId, true).catch(() => {});
       return legacy;
     }
     const pre = await this.deps.repo.prefill(vendorId);

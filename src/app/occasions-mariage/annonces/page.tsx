@@ -12,6 +12,7 @@ import TitleDecoration from '@/components/market/TitleDecoration';
 import { MARKET_CATEGORIES, CONDITION_LABELS } from '@/lib/market/categories';
 import { MarketListing } from '@/lib/market/types';
 import { Search, MapPin, SlidersHorizontal, Plus, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import Pagination from '@/components/ui/Pagination';
 
 const PER_PAGE = 12;
 
@@ -270,32 +271,13 @@ function CatalogueContent() {
               </div>
             )}
 
-            {/* Pagination - segmented control éditorial */}
             {!loading && listings.length > 0 && (offset > 0 || listings.length === PER_PAGE) && (
-              <div className="flex items-center justify-center mt-12">
-                <nav
-                  className="flex items-center bg-white border border-charcoal-200 rounded-full divide-x divide-charcoal-200 overflow-hidden"
-                  aria-label="Pagination"
-                >
-                  <button
-                    disabled={offset === 0}
-                    onClick={() => setParam('offset', String(Math.max(offset - PER_PAGE, 0)))}
-                    className="flex items-center gap-1.5 px-6 py-2.5 text-xs font-semibold uppercase tracking-wide text-charcoal-700 disabled:opacity-35 hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" /> Précédent
-                  </button>
-                  <span className="px-6 py-2.5 font-serif text-base text-charcoal-900 tabular-nums">
-                    {Math.floor(offset / PER_PAGE) + 1}
-                  </span>
-                  <button
-                    disabled={listings.length < PER_PAGE}
-                    onClick={() => setParam('offset', String(offset + PER_PAGE))}
-                    className="flex items-center gap-1.5 px-6 py-2.5 text-xs font-semibold uppercase tracking-wide text-charcoal-700 disabled:opacity-35 hover:bg-rose-50 hover:text-rose-600 transition-colors"
-                  >
-                    Suivant <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </nav>
-              </div>
+              <Pagination
+                page={Math.floor(offset / PER_PAGE) + 1}
+                hasNext={listings.length === PER_PAGE}
+                onChange={(p) => setParam('offset', String((p - 1) * PER_PAGE))}
+                className="mt-12"
+              />
             )}
           </main>
         </div>

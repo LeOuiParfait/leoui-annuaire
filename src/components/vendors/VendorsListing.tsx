@@ -20,6 +20,7 @@ import TitleDecoration from '@/components/market/TitleDecoration';
 import { LISTING_BASE, categoryHref } from '@/lib/vendor-slugs';
 import { resolveAreaCities } from '@/lib/geo-areas';
 import { compareWithManualRank, rankScopeKey } from '@/lib/vendor-ranking';
+import Pagination from '@/components/ui/Pagination';
 
 const bounceXKeyframes = `
 @keyframes bounce-x {
@@ -673,36 +674,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
               </div>
             )}
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="mt-10 flex items-center justify-center gap-3">
-                <button
-                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                    className="flex items-center gap-1 px-4 py-2 border border-charcoal-200 rounded-lg text-sm text-charcoal-600 hover:bg-charcoal-50 disabled:opacity-40 transition-colors"
-                  >
-                    <ChevronLeft className="w-4 h-4" /> Précédent
-                  </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-                  <button
-                    key={p}
-                    onClick={() => setCurrentPage(p)}
-                    className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
-                        p === currentPage ? 'bg-rose-600 text-white' : 'border border-charcoal-200 text-charcoal-700 hover:bg-charcoal-50'
-                      }`}
-                  >
-                    {p}
-                  </button>
-                ))}
-                <button
-                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                    disabled={currentPage === totalPages}
-                    className="flex items-center gap-1 px-4 py-2 border border-charcoal-200 rounded-lg text-sm text-charcoal-600 hover:bg-charcoal-50 disabled:opacity-40 transition-colors"
-                  >
-                    Suivant <ChevronRight className="w-4 h-4" />
-                  </button>
-              </div>
-            )}
+            <Pagination page={currentPage} total={totalPages} onChange={setCurrentPage} className="mt-10" />
           </main>
         </div>
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import Pagination from '@/components/ui/Pagination';
 import ChampagneSpinner from '@/components/loaders/ChampagneSpinner';
 import React, { useEffect, useState } from 'react';
 import { getDocuments, getDocument } from '@/lib/db';
@@ -292,17 +293,7 @@ export default function AdminPrestatairesPage() {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-3">
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-                className="p-2 rounded-xl border border-charcoal-200 disabled:opacity-40 hover:bg-white transition-colors">
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="text-sm text-charcoal-500">Page {page} / {totalPages}</span>
-              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                className="p-2 rounded-xl border border-charcoal-200 disabled:opacity-40 hover:bg-white transition-colors">
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+            <Pagination page={page} total={totalPages} onChange={setPage} className="mt-6" />
           )}
         </>
       )}

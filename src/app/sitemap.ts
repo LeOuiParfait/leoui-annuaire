@@ -37,10 +37,11 @@ async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
-  const [vendors, articles, listings] = await Promise.all([
+  const [vendors, articles, listings, verifiedIds] = await Promise.all([
     safe(async () => (await adminDb.collection('vendors').limit(2000).get()).docs, [] as any[]),
     safe(async () => (await adminDb.collection('articles').where('status', '==', 'published').get()).docs, [] as any[]),
     safe(async () => (await adminDb.collection('market_listings').where('status', '==', 'active').limit(2000).get()).docs, [] as any[]),
+    safe(async () => new Set((await adminDb.collection('vendor_verifications').where('status', '==', 'validated').get()).docs.map((d) => d.id)), new Set<string>()),
   ]);
 
   const landingVendors = await loadLandingVendors();
@@ -63,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...STATIC.map((s) => ({ url: `${SITE_URL}${s.path}`, lastModified: now, changeFrequency: s.changeFrequency, priority: s.priority })),
     ...landing,
     ...vendors
-      .filter((d) => (d.data() as any)?.name && (d.data() as any)?.status !== 'inactive')
+      .filter((d) => { const x = d.data() as any; return x?.name && x?.status !== 'inactive' && (verifiedIds.has(d.id) || x.verified === true || x.verificationStatus === 'validated'); })
       .map((d) => ({
         url: `${SITE_URL}${vendorCanonicalPath({ id: d.id, name: (d.data() as any).name, category: (d.data() as any).category })}`,
         lastModified: dated((d.data() as any).updated_at),

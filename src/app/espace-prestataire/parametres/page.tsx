@@ -9,17 +9,21 @@ import { getDocument, updateDocument } from '@/lib/db';
 import { toast } from 'sonner';
 import { sendEmail } from '@/lib/email';
 import { renderPasswordChangedEmail } from '@/lib/email-template';
-import { User, Lock, LogOut, ShieldCheck, Save, Eye, EyeOff } from 'lucide-react';
+import { User, Lock, LogOut, ShieldCheck, Save, Eye, EyeOff, BadgeCheck } from 'lucide-react';
+import Link from 'next/link';
+import { verificationApi } from '@/features/vendor-verification/ui/verificationClient';
 
 export default function ParametresPage() {
   const { user, signOut } = useAuth();
-  const [tab, setTab] = useState<'profil' | 'securite'>('profil');
+  const [tab, setTab] = useState<'profil' | 'securite' | 'verification'>('profil');
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
   const [showPwd, setShowPwd] = useState(false);
   const [saving, setSaving] = useState(false);
   const [phone, setPhone] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [profileLoaded, setProfileLoaded] = useState(false);
+  const [verifStatus, setVerifStatus] = useState<string | null>(null);
+  useEffect(() => { verificationApi.get().then((r) => setVerifStatus(r.verification.status)).catch(() => {}); }, []);
   const [savingProfile, setSavingProfile] = useState(false);
 
   useEffect(() => {
@@ -80,6 +84,7 @@ export default function ParametresPage() {
   const tabs = [
     { id: 'profil', label: 'Mon profil', icon: User },
     { id: 'securite', label: 'Sécurité', icon: ShieldCheck },
+    { id: 'verification', label: 'Vérification', icon: BadgeCheck },
   ] as const;
 
   return (
@@ -192,6 +197,53 @@ export default function ParametresPage() {
               <Save className="w-4 h-4" />
               {saving ? 'Mise à jour…' : 'Mettre à jour'}
             </button>
+          </div>
+        )}
+
+        {tab === 'verification' && (
+          <div className="bg-white border border-charcoal-100 rounded-2xl p-6 shadow-soft space-y-5">
+            <div className="flex items-center gap-2">
+              <BadgeCheck className="w-5 h-5 text-charcoal-400" />
+              <h2 className="font-display text-heading-sm text-charcoal-900">Vérification de l'entreprise</h2>
+            </div>
+            {verifStatus === 'validated' ? (
+              <div className="flex items-start gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+                <BadgeCheck className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-semibold text-emerald-800">Compte professionnel validé</p>
+                  <p className="text-xs text-emerald-700 mt-0.5">Votre dossier est vérifié : votre fiche affiche le badge de confiance et apparaît dans l'annuaire.</p>
+                </div>
+              </div>
+            ) : verifStatus === 'submitted' ? (
+              <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                <BadgeCheck className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-semibold text-amber-800">Dossier en cours de vérification</p>
+                  <p className="text-xs text-amber-700 mt-0.5">Notre équipe étudie votre dossier. Vous recevrez un e-mail dès que c'est terminé.</p>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-start gap-3 p-4 bg-rose-50 border border-rose-200 rounded-xl">
+                <BadgeCheck className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-semibold text-rose-800">
+                    {verifStatus === 'changes_requested' ? 'Des corrections sont demandées' : verifStatus === 'rejected' ? 'Dossier refusé' : 'Votre compte n’est pas encore vérifié'}
+                  </p>
+                  <p className="text-xs text-rose-700 mt-0.5">
+                    {verifStatus === 'changes_requested' || verifStatus === 'rejected'
+                      ? 'Consultez votre dossier pour voir les éléments à corriger.'
+                      : 'Complétez votre dossier pour afficher le badge « Vérifié » et apparaître dans l’annuaire auprès des futurs mariés.'}
+                  </p>
+                </div>
+              </div>
+            )}
+            <Link
+              href="/espace-prestataire/verification"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-600 text-white rounded-xl text-sm font-semibold hover:bg-rose-700 transition-all"
+            >
+              <BadgeCheck className="w-4 h-4" />
+              {verifStatus === 'validated' ? 'Voir mon dossier' : 'Accéder à la vérification'}
+            </Link>
           </div>
         )}
 

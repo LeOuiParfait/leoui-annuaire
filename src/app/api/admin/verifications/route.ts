@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 const GROUPS: Record<string, VerificationStatus[]> = {
   submitted: ['submitted'],
-  changes_requested: ['changes_requested', 'incomplete'],
+  changes_requested: ['changes_requested'],
   closed: ['validated', 'rejected'],
 };
 

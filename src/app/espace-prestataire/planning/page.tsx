@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import PrestataireDashboardLayout from '../PrestataireDashboardLayout';
 import { getDocuments, addDocument, deleteDocument, updateDocument } from '@/lib/db';
-import { syncGoogleCalendarSilently } from '@/features/google-calendar/ui/googleCalendarClient';
+import { syncGoogleCalendarSilently, GCAL_UI_ENABLED } from '@/features/google-calendar/ui/googleCalendarClient';
 import GoogleCalendarButton from '@/features/google-calendar/ui/GoogleCalendarButton';
 import { toast } from 'sonner';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, MapPin, Pencil, Plus, Trash2, User, X, Building2 } from 'lucide-react';
@@ -434,7 +434,7 @@ export default function PlanningPage() {
               </button>
             </div>
 
-            <GoogleCalendarButton backPath="/espace-prestataire/planning" />
+            {GCAL_UI_ENABLED && <GoogleCalendarButton backPath="/espace-prestataire/planning" />}
 
             <button
               onClick={() => setShowAdd(true)}

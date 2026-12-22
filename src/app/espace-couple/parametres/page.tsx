@@ -7,6 +7,7 @@ import { useClientData } from '@/contexts/ClientDataContext';
 import { updateDocument } from '@/lib/db';
 import { User, Lock, LogOut, Save, Camera, Eye, EyeOff } from 'lucide-react';
 import GoogleCalendarCard from '@/features/google-calendar/ui/GoogleCalendarCard';
+import { GCAL_UI_ENABLED } from '@/features/google-calendar/ui/googleCalendarClient';
 import { uploadFile } from '@/lib/storage';
 import { toast } from 'sonner';
 import { sendEmail } from '@/lib/email';
@@ -192,7 +193,7 @@ export default function ParametresPage() {
           </div>
 
           {/* Google Agenda */}
-          <GoogleCalendarCard backPath="/espace-couple/parametres" />
+          {GCAL_UI_ENABLED && <GoogleCalendarCard backPath="/espace-couple/parametres" />}
 
           {/* Logout */}
           <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5">

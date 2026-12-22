@@ -11,6 +11,7 @@ import { sendEmail } from '@/lib/email';
 import { renderPasswordChangedEmail } from '@/lib/email-template';
 import { User, Lock, LogOut, ShieldCheck, Save, Eye, EyeOff, BadgeCheck, Calendar } from 'lucide-react';
 import GoogleCalendarCard from '@/features/google-calendar/ui/GoogleCalendarCard';
+import { GCAL_UI_ENABLED } from '@/features/google-calendar/ui/googleCalendarClient';
 import Link from 'next/link';
 import { verificationApi } from '@/features/vendor-verification/ui/verificationClient';
 
@@ -82,12 +83,12 @@ export default function ParametresPage() {
     }
   };
 
-  const tabs = [
+  const tabs: { id: 'profil' | 'securite' | 'verification' | 'agenda'; label: string; icon: typeof User }[] = [
     { id: 'profil', label: 'Mon profil', icon: User },
     { id: 'securite', label: 'Sécurité', icon: ShieldCheck },
     { id: 'verification', label: 'Vérification', icon: BadgeCheck },
-    { id: 'agenda', label: 'Agenda', icon: Calendar },
-  ] as const;
+    ...(GCAL_UI_ENABLED ? [{ id: 'agenda' as const, label: 'Agenda', icon: Calendar }] : []),
+  ];
 
   return (
     <PrestataireDashboardLayout>
@@ -269,7 +270,7 @@ export default function ParametresPage() {
           </div>
         )}
 
-        {tab === 'agenda' && (
+        {GCAL_UI_ENABLED && tab === 'agenda' && (
           <GoogleCalendarCard backPath="/espace-prestataire/parametres" />
         )}
 

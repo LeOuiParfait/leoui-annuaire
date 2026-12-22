@@ -2,6 +2,9 @@
 
 import { auth } from '@/lib/firebase';
 
+/** Affichage de l'UI Google Agenda (bouton planning, carte paramètres). Remettre à `true` pour réactiver. */
+export const GCAL_UI_ENABLED = false;
+
 async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const token = await auth.currentUser?.getIdToken();
   const r = await fetch(path, {

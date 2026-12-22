@@ -134,7 +134,7 @@ const sections: Section[] = [
     title: '16. Droit applicable, médiation et litiges',
     paragraphs: [
       'Les présentes CGU sont soumises au droit français. En cas de litige, une solution amiable sera recherchée en priorité via contact@leoui.net.',
-      'Conformément aux articles L.612-1 et suivants du Code de la consommation, le consommateur peut recourir gratuitement au service de médiation de la consommation : [À COMPLÉTER — nom du médiateur, coordonnées et site web]. La plateforme européenne de règlement en ligne des litiges est accessible sur https://ec.europa.eu/consumers/odr.',
+      'Conformément aux articles L.612-1 et suivants du Code de la consommation, après une réclamation écrite préalable restée sans solution satisfaisante, le consommateur peut recourir gratuitement au médiateur de la consommation dont relève LE OUI PARFAIT : Société Médiation Professionnelle (SMP), rue Marc Sangnier, 33130 Bègles, France — saisine en ligne sur www.mediateur-consommation-smp.fr. La plateforme européenne de règlement en ligne des litiges est accessible sur https://ec.europa.eu/consumers/odr.',
       'À défaut d’accord amiable ou de médiation, le litige sera porté devant les tribunaux compétents conformément aux règles de droit commun ; pour le consommateur, au choix, ceux de son domicile ou du lieu de l’événement dommageable.',
     ],
   },

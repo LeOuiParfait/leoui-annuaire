@@ -33,10 +33,10 @@ export interface PaymentGateway {
 }
 
 export interface BillingMailer {
-  trialGranted(to: VendorContact, p: { planName: string; days: number; endsAt: string }): Promise<void>;
+  trialGranted(to: VendorContact, p: { planName: string; days: number; endsAt: string; perks?: string[] }): Promise<void>;
   trialEndingSoon(to: VendorContact, p: { planName: string; endsAt: string }): Promise<void>;
   trialExpired(to: VendorContact, p: { planName: string }): Promise<void>;
-  giftGranted(to: VendorContact, p: { planName: string; endsAt: string | null }): Promise<void>;
+  giftGranted(to: VendorContact, p: { planName: string; endsAt: string | null; perks?: string[] }): Promise<void>;
   giftEndingSoon(to: VendorContact, p: { planName: string; endsAt: string }): Promise<void>;
   giftExpired(to: VendorContact, p: { planName: string }): Promise<void>;
   periodExtended(to: VendorContact, p: { planName: string; days: number; newEnd: string; extraCharge: number; nextInvoice: number }): Promise<void>;

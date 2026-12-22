@@ -9,7 +9,7 @@ const send = (to: VendorContact, subject: string, html: string) =>
   to.email ? sendEmailServer({ to: to.email, subject, html }).then(() => undefined) : Promise.resolve();
 
 export class EmailBillingMailer implements BillingMailer {
-  trialGranted(to: VendorContact, p: { planName: string; days: number; endsAt: string }) {
+  trialGranted(to: VendorContact, p: { planName: string; days: number; endsAt: string; perks?: string[] }) {
     return send(to, `${p.days} jours offerts sur LeOui.net`, renderTrialGrantedEmail({ name: to.name, ...p }));
   }
   trialEndingSoon(to: VendorContact, p: { planName: string; endsAt: string }) {
@@ -18,7 +18,7 @@ export class EmailBillingMailer implements BillingMailer {
   trialExpired(to: VendorContact, p: { planName: string }) {
     return send(to, 'Votre période d’essai LeOui.net est terminée', renderTrialExpiredEmail({ name: to.name, ...p }));
   }
-  giftGranted(to: VendorContact, p: { planName: string; endsAt: string | null }) {
+  giftGranted(to: VendorContact, p: { planName: string; endsAt: string | null; perks?: string[] }) {
     return send(to, `L’offre ${p.planName} vous est offerte sur LeOui.net`, renderGiftGrantedEmail({ name: to.name, ...p }));
   }
   giftEndingSoon(to: VendorContact, p: { planName: string; endsAt: string }) {

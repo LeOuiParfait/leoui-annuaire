@@ -35,6 +35,7 @@ interface Vendor {
   email?: string;
   subscriptionTier?: SubscriptionTier;
   hasPromo?: boolean;
+  responseTime?: string;
   vendorScore?: number;
 }
 
@@ -380,6 +381,7 @@ export default function PrestatairesPage() {
                   subscriptionTier={vendor.subscriptionTier}
                   description={vendor.description}
                   hasPromo={vendor.hasPromo}
+                  responseTime={vendor.responseTime}
                   hrefBase="/espace-couple/prestataires"
                   variant="horizontal"
                   showFavorite
@@ -406,6 +408,7 @@ export default function PrestatairesPage() {
                   subscriptionTier={vendor.subscriptionTier}
                   description={vendor.description}
                   hasPromo={vendor.hasPromo}
+                  responseTime={vendor.responseTime}
                   hrefBase="/espace-couple/prestataires"
                   variant="compact"
                   showFavorite

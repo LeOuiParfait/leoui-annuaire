@@ -123,6 +123,15 @@ export function planShowcase(planName: string, opts: { includeStart?: boolean } 
   </table>${start}`;
 }
 
+/** Liste d'avantages réellement activés (sélection admin) — bloc clair avec coches. */
+export const perkList = (perks?: string[]) =>
+  perks && perks.length
+    ? `<table width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 20px;border:1px solid ${BRAND.line};"><tr><td style="padding:16px 20px;">
+        <p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:${BRAND.muted};">Activé sur votre compte</p>
+        ${perks.map((x) => `<p style="margin:5px 0;font-size:14px;color:${BRAND.text};"><span style="color:${BRAND.rose};font-weight:700;">✓</span>&nbsp;&nbsp;${esc(x)}</p>`).join('')}
+      </td></tr></table>`
+    : '';
+
 export const stars = (rating: number) =>
   `<div style="margin:0 0 14px;font-size:22px;letter-spacing:4px;color:${BRAND.rose};">${'&#9733;'.repeat(rating)}<span style="color:#E7E5E4;">${'&#9733;'.repeat(Math.max(0, 5 - rating))}</span></div>`;
 
@@ -433,7 +442,7 @@ export function renderPaymentFailedEmail(opts: { name: string }) {
 const frDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 const eur = (n: number) => `${n.toFixed(2).replace('.', ',')} €`;
 
-export function renderTrialGrantedEmail(opts: { name: string; planName: string; days: number; endsAt: string }) {
+export function renderTrialGrantedEmail(opts: { name: string; planName: string; days: number; endsAt: string; perks?: string[] }) {
   return renderEmailTemplate({
     kicker: 'Offre découverte',
     hero: 'ceremony',
@@ -443,6 +452,7 @@ export function renderTrialGrantedEmail(opts: { name: string; planName: string; 
       p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
       p(`Nous vous offrons <strong>${opts.days} jours</strong> pour découvrir l’offre <strong>${esc(opts.planName)}</strong> sur LeOui.net. Tous les avantages de l’offre sont actifs dès maintenant, sans aucun paiement.`) +
       infoTable([['Offre', esc(opts.planName)], ['Durée', `${opts.days} jours`], ['Fin de l’essai', frDate(opts.endsAt)]]) +
+      perkList(opts.perks) +
       planShowcase(opts.planName) +
       p('Vous pouvez souscrire à tout moment depuis votre espace pour continuer sans interruption après cette date.'),
     ctaLabel: 'Découvrir mon espace',
@@ -481,7 +491,7 @@ export function renderTrialExpiredEmail(opts: { name: string; planName: string }
   });
 }
 
-export function renderGiftGrantedEmail(opts: { name: string; planName: string; endsAt: string | null }) {
+export function renderGiftGrantedEmail(opts: { name: string; planName: string; endsAt: string | null; perks?: string[] }) {
   const rows: [string, string][] = [['Offre', esc(opts.planName)], ['Tarif', 'Offert']];
   if (opts.endsAt) rows.push(['Fin de la période offerte', frDate(opts.endsAt)]);
   else rows.push(['Durée', 'Sans limite de date']);
@@ -494,6 +504,7 @@ export function renderGiftGrantedEmail(opts: { name: string; planName: string; e
       p(`Bonjour <strong>${esc(opts.name)}</strong>,`) +
       p(`Bonne nouvelle : l’équipe LeOui.net vous offre la formule <strong>${esc(opts.planName)}</strong>, sans aucun paiement. Tous ses avantages sont actifs dès maintenant sur votre fiche.`) +
       infoTable(rows) +
+      perkList(opts.perks) +
       planShowcase(opts.planName) +
       (opts.endsAt
         ? p('À la fin de la période offerte, vous pourrez souscrire à tout moment depuis votre espace pour conserver ces avantages.')

@@ -26,6 +26,7 @@ export interface VendorSubscriptionPatch {
   subscriptionCurrentPeriodEnd?: string | null;
   subscriptionTrialEnd?: string | null;
   subscriptionEntitlements?: unknown;
+  subscriptionCustomPerks?: string[];
   subscriptionTrialReminderSent?: boolean;
   subscriptionGraceUntil?: string | null;
   updatedAt: string;

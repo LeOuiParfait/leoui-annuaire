@@ -1,4 +1,4 @@
-import { entitlementsFromTier } from '@/lib/subscription-access';
+import { entitlementsFromTier, perkLabels, sanitizeCustomPerks, sanitizeEntitlements } from '@/lib/subscription-access';
 import {
   TRIAL_REMINDER_DAYS, addDays, assertDays, assertGiftMonths, computeTotals, hasLiveProviderSubscription, isPaidTier,
   planName, planPrice, quoteExtension, toSubscriberView,
@@ -51,7 +51,7 @@ export class BillingAdminService {
     return this.repo.listEvents(vendorId, 30);
   }
 
-  async grantTrial(actorId: string, vendorId: string, tier: unknown, daysInput: unknown) {
+  async grantTrial(actorId: string, vendorId: string, tier: unknown, daysInput: unknown, opts?: { entitlements?: unknown; customPerks?: unknown }) {
     if (!isPaidTier(tier)) throw new BillingRuleError('Offre invalide');
     const days = this.guardDays(daysInput);
     const vendor = await this.requireVendor(vendorId);
@@ -60,6 +60,8 @@ export class BillingAdminService {
       throw new BillingRuleError('Ce prestataire a déjà un abonnement payant actif. Utilisez la prolongation.');
     }
     const endsAt = addDays(now, days);
+    const entitlements = sanitizeEntitlements(opts?.entitlements, tier);
+    const customPerks = sanitizeCustomPerks(opts?.customPerks);
     await this.repo.updateVendorSubscription(vendorId, {
       subscriptionTier: tier,
       subscriptionStatus: 'active',
@@ -67,17 +69,18 @@ export class BillingAdminService {
       subscriptionCurrentPeriodStart: now,
       subscriptionCurrentPeriodEnd: endsAt,
       subscriptionTrialEnd: endsAt,
-      subscriptionEntitlements: entitlementsFromTier(tier),
+      subscriptionEntitlements: entitlements,
+      subscriptionCustomPerks: customPerks,
       subscriptionTrialReminderSent: false,
       updatedAt: now,
     });
     await this.log(vendorId, 'trial_granted', actorId, { tier, days, previous_end: null, new_end: endsAt });
-    await this.mailer.trialGranted(contactOf(vendor), { planName: planName(tier), days, endsAt }).catch(() => {});
+    await this.mailer.trialGranted(contactOf(vendor), { planName: planName(tier), days, endsAt, perks: [...perkLabels(entitlements), ...customPerks] }).catch(() => {});
     return { endsAt };
   }
 
   /** Offre une formule payante sans paiement : durée en mois ou illimitée (months = null). */
-  async grantGift(actorId: string, vendorId: string, tier: unknown, monthsInput: unknown) {
+  async grantGift(actorId: string, vendorId: string, tier: unknown, monthsInput: unknown, opts?: { entitlements?: unknown; customPerks?: unknown }) {
     if (!isPaidTier(tier)) throw new BillingRuleError('Offre invalide');
     const months = this.guardMonths(monthsInput);
     const vendor = await this.requireVendor(vendorId);
@@ -86,6 +89,8 @@ export class BillingAdminService {
       throw new BillingRuleError('Ce prestataire paie déjà un abonnement actif. Annulez-le côté Stripe/PayPal avant d’offrir une formule.');
     }
     const endsAt = months ? addDays(now, months * 30) : null;
+    const entitlements = sanitizeEntitlements(opts?.entitlements, tier);
+    const customPerks = sanitizeCustomPerks(opts?.customPerks);
     await this.repo.updateVendorSubscription(vendorId, {
       subscriptionTier: tier,
       subscriptionStatus: 'active',
@@ -93,12 +98,13 @@ export class BillingAdminService {
       subscriptionCurrentPeriodStart: now,
       subscriptionCurrentPeriodEnd: endsAt,
       subscriptionTrialEnd: null,
-      subscriptionEntitlements: entitlementsFromTier(tier),
+      subscriptionEntitlements: entitlements,
+      subscriptionCustomPerks: customPerks,
       subscriptionTrialReminderSent: false,
       updatedAt: now,
     });
     await this.log(vendorId, 'gift_granted', actorId, { tier, days: months ? months * 30 : undefined, previous_end: null, new_end: endsAt });
-    await this.mailer.giftGranted(contactOf(vendor), { planName: planName(tier), endsAt }).catch(() => {});
+    await this.mailer.giftGranted(contactOf(vendor), { planName: planName(tier), endsAt, perks: [...perkLabels(entitlements), ...customPerks] }).catch(() => {});
     return { endsAt };
   }
 
@@ -117,6 +123,7 @@ export class BillingAdminService {
       subscriptionCurrentPeriodEnd: null,
       subscriptionTrialEnd: null,
       subscriptionEntitlements: entitlementsFromTier('free'),
+      subscriptionCustomPerks: [],
       updatedAt: now,
     });
     await this.log(vendorId, 'gift_revoked', actorId, { tier: isPaidTier(vendor.tier) ? vendor.tier : null, previous_end: vendor.periodEnd, note: wasGift ? 'Formule offerte retirée' : 'Essai offert retiré' });
@@ -205,6 +212,7 @@ export class BillingAdminService {
           subscriptionCurrentPeriodEnd: null,
           subscriptionTrialEnd: null,
           subscriptionEntitlements: entitlementsFromTier('free'),
+          subscriptionCustomPerks: [],
           updatedAt: now,
         });
         await this.log(v.id, isGift ? 'gift_expired' : 'trial_expired', null, { tier, previous_end: v.periodEnd });

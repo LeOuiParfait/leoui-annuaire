@@ -27,6 +27,7 @@ interface VendorCardUnifiedProps {
   subscriptionTier?: SubscriptionTier;
   description?: string;
   hasPromo?: boolean;
+  responseTime?: string;
   hrefBase?: string;
   featured?: boolean;
   showFavorite?: boolean;
@@ -73,6 +74,7 @@ export default function VendorCardUnified({
   subscriptionTier = 'free',
   description,
   hasPromo = false,
+  responseTime,
   hrefBase = '/vendors',
   featured = false,
   showFavorite = false,
@@ -184,8 +186,8 @@ export default function VendorCardUnified({
               {/* promo badge moved to image */}
             </div>
             <div className="flex items-center justify-end gap-2 flex-shrink-0">
-              <span className="hidden sm:flex text-xs text-charcoal-500 items-center gap-1">
-                <Zap className="w-3 h-3 text-amber-500" /> Réponse rapide
+              <span className="flex text-xs text-charcoal-500 items-center gap-1 whitespace-nowrap">
+                <Zap className="w-3 h-3 text-amber-500" /> Réponse en {responseTime || '24h'}
               </span>
               <Link
                 href={`${vendorHref({ id, name, category }, hrefBase)}`}
@@ -266,6 +268,14 @@ export default function VendorCardUnified({
             <p className="text-xs text-white/70 truncate flex items-center gap-1 mt-0.5">
               <MapPin className="w-3 h-3" /> {location || 'France'}
             </p>
+            <div className="flex items-center justify-between gap-2 mt-1">
+              <span className="text-[11px] font-medium text-white/90 truncate">
+                À partir de {formatStartingPrice(startingPrice)}
+              </span>
+              <span className="text-[11px] text-white/70 flex items-center gap-0.5 whitespace-nowrap">
+                <Zap className="w-3 h-3 text-amber-400" /> {responseTime || '24h'}
+              </span>
+            </div>
           </div>
         </article>
       </Link>
@@ -359,6 +369,12 @@ export default function VendorCardUnified({
           {/* CTA Button - Style unifié rose */}
           <div className="w-full bg-rose-600 hover:bg-rose-700 text-white text-center font-medium py-3 transition-colors tracking-wide rounded-none">
             Voir le profil
+          </div>
+
+          {/* Response time */}
+          <div className="flex items-center justify-center gap-1 mt-3 text-xs text-charcoal-400">
+            <Zap className="w-3.5 h-3.5 text-amber-500" />
+            Réponse en {responseTime || '24h'}
           </div>
         </div>
       </article>

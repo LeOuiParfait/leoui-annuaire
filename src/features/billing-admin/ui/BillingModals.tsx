@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import ChampagneSpinner from '@/components/loaders/ChampagneSpinner';
-import { PAID_PLANS } from '@/lib/subscription-plans';
+import { PAID_PLANS, type SubscriptionTier } from '@/lib/subscription-plans';
+import { ANALYTICS_LABELS, ENTITLEMENT_OPTIONS, entitlementsFromTier, type SubscriptionEntitlements } from '@/lib/subscription-access';
 import { MAX_GIFT_MONTHS } from '../domain/billing-rules';
 import { MAX_GRANT_DAYS, type ExtensionQuote, type SubscriberView } from '../domain/billing-rules';
 import type { BillingEvent } from '../domain/types';
@@ -55,6 +56,59 @@ function DaysPicker({ value, onChange, presets }: { value: number; onChange: (n:
   );
 }
 
+/** Options de formule : coches par défaut du tier, modifiables avant l'envoi du mail. */
+function EntitlementPicker({ value, onChange }: { value: SubscriptionEntitlements; onChange: (e: SubscriptionEntitlements) => void }) {
+  const toggle = (k: keyof Omit<SubscriptionEntitlements, 'analyticsLevel'>) => onChange({ ...value, [k]: !value[k] });
+  return (
+    <div>
+      <span className={label}>Options activées (listées dans l’e-mail)</span>
+      <div className="space-y-1 border border-stone-100 px-3 py-2.5">
+        {ENTITLEMENT_OPTIONS.map((o) => (
+          <label key={o.key} className="flex items-center gap-2.5 py-1 cursor-pointer text-sm text-charcoal-700">
+            <input
+              type="checkbox"
+              checked={value[o.key]}
+              onChange={() => toggle(o.key)}
+              className="w-4 h-4 accent-rose-600"
+            />
+            {o.label}
+          </label>
+        ))}
+        <div className="flex items-center gap-2.5 py-1">
+          <input type="checkbox" checked={value.analyticsLevel !== 'none'} readOnly disabled className="w-4 h-4 accent-rose-600 opacity-40" />
+          <select
+            value={value.analyticsLevel}
+            onChange={(e) => onChange({ ...value, analyticsLevel: e.target.value as SubscriptionEntitlements['analyticsLevel'] })}
+            className="flex-1 bg-transparent border-0 border-b border-stone-300 focus:border-rose-600 focus:ring-0 text-sm py-0.5 outline-none text-charcoal-700"
+          >
+            {Object.entries(ANALYTICS_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CustomPerksInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div>
+      <span className={label}>Avantages personnalisés (optionnel, un par ligne)</span>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        rows={2}
+        placeholder={'Ex : Shooting photo offert\nAppel onboarding 30 min'}
+        className={`${field} resize-none placeholder:text-charcoal-300`}
+      />
+    </div>
+  );
+}
+
+const perksPayload = (ent: SubscriptionEntitlements, perksText: string) => ({
+  entitlements: ent,
+  customPerks: perksText.split('\n').map((s) => s.trim()).filter(Boolean),
+});
+
 const Row = ({ k, v, strong }: { k: string; v: string; strong?: boolean }) => (
   <div className="flex items-baseline justify-between py-2.5">
     <dt className="text-charcoal-500">{k}</dt>
@@ -63,14 +117,18 @@ const Row = ({ k, v, strong }: { k: string; v: string; strong?: boolean }) => (
 );
 
 export function TrialModal({ vendor, onClose, onDone }: { vendor: SubscriberView; onClose: () => void; onDone: () => void }) {
-  const [tier, setTier] = useState<string>(PAID_PLANS[1].id);
+  const [tier, setTier] = useState<SubscriptionTier>(PAID_PLANS[1].id);
   const [days, setDays] = useState(14);
+  const [ent, setEnt] = useState<SubscriptionEntitlements>(() => entitlementsFromTier(PAID_PLANS[1].id));
+  const [perks, setPerks] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const changeTier = (t: SubscriptionTier) => { setTier(t); setEnt(entitlementsFromTier(t)); };
 
   const submit = async () => {
     setBusy(true);
     try {
-      const r = await billingAdminApi.grantTrial(vendor.id, tier, days);
+      const r = await billingAdminApi.grantTrial(vendor.id, tier, days, perksPayload(ent, perks));
       toast.success(`Essai accordé jusqu’au ${fmtDate(r.endsAt)}. Un e-mail a été envoyé.`);
       onDone();
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Action impossible'); }
@@ -82,11 +140,13 @@ export function TrialModal({ vendor, onClose, onDone }: { vendor: SubscriberView
       <div className="space-y-6">
         <div>
           <span className={label}>Offre offerte</span>
-          <select value={tier} onChange={(e) => setTier(e.target.value)} className={field}>
+          <select value={tier} onChange={(e) => changeTier(e.target.value as SubscriptionTier)} className={field}>
             {PAID_PLANS.map((p) => <option key={p.id} value={p.id}>{p.name} ({fmtEur(p.price)}/mois)</option>)}
           </select>
         </div>
         <DaysPicker value={days} onChange={setDays} presets={[7, 14, 30]} />
+        <EntitlementPicker value={ent} onChange={setEnt} />
+        <CustomPerksInput value={perks} onChange={setPerks} />
         <p className="text-xs text-charcoal-500 leading-relaxed border-l-2 border-stone-200 pl-3">
           Les avantages de l’offre sont actifs immédiatement, sans paiement. Le prestataire reçoit un e-mail de confirmation, un rappel 3 jours avant la fin, puis repasse en formule gratuite à l’échéance s’il n’a pas souscrit.
         </p>
@@ -101,14 +161,18 @@ export function TrialModal({ vendor, onClose, onDone }: { vendor: SubscriberView
 }
 
 export function GiftModal({ vendor, onClose, onDone }: { vendor: SubscriberView; onClose: () => void; onDone: () => void }) {
-  const [tier, setTier] = useState<string>(PAID_PLANS[1].id);
+  const [tier, setTier] = useState<SubscriptionTier>(PAID_PLANS[1].id);
   const [months, setMonths] = useState<number | null>(6);
+  const [ent, setEnt] = useState<SubscriptionEntitlements>(() => entitlementsFromTier(PAID_PLANS[1].id));
+  const [perks, setPerks] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const changeTier = (t: SubscriptionTier) => { setTier(t); setEnt(entitlementsFromTier(t)); };
 
   const submit = async () => {
     setBusy(true);
     try {
-      const r = await billingAdminApi.grantGift(vendor.id, tier, months);
+      const r = await billingAdminApi.grantGift(vendor.id, tier, months, perksPayload(ent, perks));
       toast.success(r.endsAt ? `Formule offerte jusqu’au ${fmtDate(r.endsAt)}. Un e-mail a été envoyé.` : 'Formule offerte sans limite de date. Un e-mail a été envoyé.');
       onDone();
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Action impossible'); }
@@ -120,7 +184,7 @@ export function GiftModal({ vendor, onClose, onDone }: { vendor: SubscriberView;
       <div className="space-y-6">
         <div>
           <span className={label}>Formule offerte</span>
-          <select value={tier} onChange={(e) => setTier(e.target.value)} className={field}>
+          <select value={tier} onChange={(e) => changeTier(e.target.value as SubscriptionTier)} className={field}>
             {PAID_PLANS.map((p) => <option key={p.id} value={p.id}>{p.name} ({fmtEur(p.price)}/mois)</option>)}
           </select>
         </div>
@@ -145,6 +209,8 @@ export function GiftModal({ vendor, onClose, onDone }: { vendor: SubscriberView;
             </div>
           )}
         </div>
+        <EntitlementPicker value={ent} onChange={setEnt} />
+        <CustomPerksInput value={perks} onChange={setPerks} />
         <p className="text-xs text-charcoal-500 leading-relaxed border-l-2 border-stone-200 pl-3">
           Tous les avantages de la formule sont actifs immédiatement, sans paiement. Le prestataire reçoit un e-mail de confirmation.
           {months ? ' Un rappel part 3 jours avant la fin, puis il repasse en gratuit à l’échéance.' : ' L’accès reste actif jusqu’à ce que vous le retiriez.'}

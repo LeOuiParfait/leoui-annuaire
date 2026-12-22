@@ -9,7 +9,7 @@ import type { VendorBillingRecord } from '../domain/billing-rules';
 const NOW = '2026-12-10T10:00:00.000Z';
 
 const vendor = (o: Partial<VendorBillingRecord> = {}): VendorBillingRecord => ({
-  id: 'v1', name: 'Studio Lumière', email: 'v@x.fr', category: 'Photo mariage', tier: 'free', status: '',
+  id: 'v1', uid: 'v1', name: 'Studio Lumière', email: 'v@x.fr', category: 'Photo mariage', tier: 'free', status: '',
   provider: null, periodEnd: null, cancelAtPeriodEnd: false, stripeSubscriptionId: null, stripeCustomerId: null,
   paypalSubscriptionId: null, trialReminderSent: false, ...o,
 });

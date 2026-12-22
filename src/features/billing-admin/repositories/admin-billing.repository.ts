@@ -1,4 +1,4 @@
-import { adminDb } from '@/lib/firebase-admin';
+import { adminAuth, adminDb } from '@/lib/firebase-admin';
 import type { VendorBillingRecord, BillingProvider } from '../domain/billing-rules';
 import type { BillingEvent, VendorSubscriptionPatch } from '../domain/types';
 import type { BillingRepository } from './billing.repository.interface';
@@ -7,7 +7,7 @@ const VENDORS = 'vendors';
 const EVENTS = 'subscription_events';
 const PAID = ['starter', 'pro', 'elite'];
 const FIELDS = [
-  'name', 'email', 'category', 'subscriptionTier', 'subscriptionStatus', 'subscriptionProvider',
+  'name', 'email', 'uid', 'category', 'subscriptionTier', 'subscriptionStatus', 'subscriptionProvider',
   'subscriptionCurrentPeriodEnd', 'subscriptionCancelAtPeriodEnd', 'stripeSubscriptionId',
   'stripeCustomerId', 'paypalSubscriptionId', 'subscriptionTrialReminderSent',
 ];
@@ -24,6 +24,7 @@ function toRecord(d: FirebaseFirestore.DocumentSnapshot): VendorBillingRecord {
   const str = (k: string) => (typeof x[k] === 'string' ? (x[k] as string) : '');
   return {
     id: d.id,
+    uid: str('uid') || d.id,
     name: str('name'),
     email: str('email'),
     category: str('category'),
@@ -40,6 +41,21 @@ function toRecord(d: FirebaseFirestore.DocumentSnapshot): VendorBillingRecord {
 }
 
 export class AdminBillingRepository implements BillingRepository {
+  /** Complète l'e-mail depuis Firebase Auth quand la fiche vendors n'en a pas (fiches anciennes). */
+  private async ensureEmail(v: VendorBillingRecord): Promise<VendorBillingRecord> {
+    if (v.email || !v.uid) return v;
+    try {
+      const u = await adminAuth.getUser(v.uid);
+      return u.email ? { ...v, email: u.email } : v;
+    } catch {
+      return v;
+    }
+  }
+
+  private ensureEmails(list: VendorBillingRecord[]) {
+    return Promise.all(list.map((v) => this.ensureEmail(v)));
+  }
+
   async listSubscribers(): Promise<VendorBillingRecord[]> {
     const [paid, pastDue] = await Promise.all([
       adminDb.collection(VENDORS).where('subscriptionTier', 'in', PAID).select(...FIELDS).limit(500).get(),
@@ -47,7 +63,7 @@ export class AdminBillingRepository implements BillingRepository {
     ]);
     const map = new Map<string, VendorBillingRecord>();
     [...paid.docs, ...pastDue.docs].forEach((d) => map.set(d.id, toRecord(d)));
-    return [...map.values()];
+    return this.ensureEmails([...map.values()]);
   }
 
   async searchVendors(query: string, limit: number) {
@@ -61,7 +77,7 @@ export class AdminBillingRepository implements BillingRepository {
 
   async getVendor(id: string) {
     const snap = await adminDb.collection(VENDORS).doc(id).get();
-    return snap.exists ? toRecord(snap) : null;
+    return snap.exists ? this.ensureEmail(toRecord(snap)) : null;
   }
 
   async listGrantsEndingBefore(beforeIso: string) {
@@ -70,7 +86,7 @@ export class AdminBillingRepository implements BillingRepository {
       .select(...FIELDS)
       .limit(500)
       .get();
-    return snap.docs.map(toRecord).filter((v) => v.periodEnd && v.periodEnd <= beforeIso);
+    return this.ensureEmails(snap.docs.map(toRecord).filter((v) => v.periodEnd && v.periodEnd <= beforeIso));
   }
 
   async listEvents(vendorId: string, limit = 30): Promise<BillingEvent[]> {

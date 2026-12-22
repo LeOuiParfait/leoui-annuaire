@@ -86,6 +86,7 @@ export type SubscriberState = 'trial' | 'gifted' | 'active' | 'past_due' | 'canc
 
 export interface VendorBillingRecord {
   id: string;
+  uid: string;
   name: string;
   email: string;
   category: string;

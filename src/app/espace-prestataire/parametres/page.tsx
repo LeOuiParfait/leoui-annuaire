@@ -9,13 +9,14 @@ import { getDocument, updateDocument } from '@/lib/db';
 import { toast } from 'sonner';
 import { sendEmail } from '@/lib/email';
 import { renderPasswordChangedEmail } from '@/lib/email-template';
-import { User, Lock, LogOut, ShieldCheck, Save, Eye, EyeOff, BadgeCheck } from 'lucide-react';
+import { User, Lock, LogOut, ShieldCheck, Save, Eye, EyeOff, BadgeCheck, Calendar } from 'lucide-react';
+import GoogleCalendarCard from '@/features/google-calendar/ui/GoogleCalendarCard';
 import Link from 'next/link';
 import { verificationApi } from '@/features/vendor-verification/ui/verificationClient';
 
 export default function ParametresPage() {
   const { user, signOut } = useAuth();
-  const [tab, setTab] = useState<'profil' | 'securite' | 'verification'>('profil');
+  const [tab, setTab] = useState<'profil' | 'securite' | 'verification' | 'agenda'>('profil');
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
   const [showPwd, setShowPwd] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -85,31 +86,52 @@ export default function ParametresPage() {
     { id: 'profil', label: 'Mon profil', icon: User },
     { id: 'securite', label: 'Sécurité', icon: ShieldCheck },
     { id: 'verification', label: 'Vérification', icon: BadgeCheck },
+    { id: 'agenda', label: 'Agenda', icon: Calendar },
   ] as const;
 
   return (
     <PrestataireDashboardLayout>
-      <div className="max-w-2xl mx-auto">
-        <div className="mb-6">
-          <p className="text-xs text-charcoal-400 uppercase tracking-wider mb-1">Espace prestataire</p>
-          <h1 className="font-serif text-charcoal-900" style={{ fontSize: 'clamp(1.4rem, 2.5vw, 1.8rem)', fontWeight: 400, letterSpacing: '-0.01em' }}>Paramètres</h1>
+      <div className="max-w-4xl">
+        <div className="mb-8">
+          <h1 className="font-serif text-charcoal-900" style={{ fontSize: 'clamp(1.5rem, 2.5vw, 1.9rem)', fontWeight: 400, letterSpacing: '-0.01em' }}>Paramètres du compte</h1>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-1 p-1 bg-charcoal-100 rounded-2xl mb-6 w-fit">
-          {tabs.map(t => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                tab === t.id ? 'bg-white text-charcoal-900 shadow-soft' : 'text-charcoal-500 hover:text-charcoal-700'
-              }`}
-            >
-              <t.icon className="w-4 h-4" />
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <div className="flex flex-col md:flex-row md:gap-10">
+          {/* Navigation — onglets fins soulignés sur mobile, colonne sur desktop */}
+          <nav className="md:w-52 shrink-0 mb-6 md:mb-0">
+            {/* Mobile : underline tabs */}
+            <div className="flex md:hidden gap-5 overflow-x-auto subtle-scroll border-b border-charcoal-100 -mx-1 px-1">
+              {tabs.map(t => (
+                <button
+                  key={t.id}
+                  onClick={() => setTab(t.id)}
+                  className={`pb-2.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 -mb-px transition-colors ${
+                    tab === t.id ? 'border-rose-600 text-charcoal-900 font-medium' : 'border-transparent text-charcoal-400 hover:text-charcoal-700'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            {/* Desktop : colonne */}
+            <div className="hidden md:flex md:flex-col gap-0.5">
+              {tabs.map(t => (
+                <button
+                  key={t.id}
+                  onClick={() => setTab(t.id)}
+                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm text-left transition-colors ${
+                    tab === t.id ? 'bg-charcoal-100 text-charcoal-900 font-medium' : 'text-charcoal-500 hover:text-charcoal-800 hover:bg-charcoal-50'
+                  }`}
+                >
+                  <t.icon className={`w-4 h-4 ${tab === t.id ? 'text-charcoal-700' : 'text-charcoal-400'}`} />
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </nav>
+
+          {/* Contenu */}
+          <div className="flex-1 min-w-0 space-y-6">
 
         {tab === 'profil' && (
           <div className="bg-white border border-charcoal-100 rounded-2xl p-6 shadow-soft space-y-5">
@@ -247,16 +269,22 @@ export default function ParametresPage() {
           </div>
         )}
 
-        {/* Danger zone */}
-        <div className="mt-6 bg-rose-50 border border-rose-200 rounded-2xl p-5">
-          <h3 className="text-sm font-semibold text-rose-800 mb-1">Zone de déconnexion</h3>
-          <p className="text-xs text-rose-600 mb-3">Vous serez redirigé vers la page de connexion.</p>
-          <button
-            onClick={signOut}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-rose-300 text-rose-700 rounded-xl text-sm font-medium hover:bg-rose-50 transition-colors"
-          >
-            <LogOut className="w-4 h-4" /> Se déconnecter
-          </button>
+        {tab === 'agenda' && (
+          <GoogleCalendarCard backPath="/espace-prestataire/parametres" />
+        )}
+
+            {/* Déconnexion */}
+            <div className="bg-white border border-charcoal-100 rounded-2xl p-6 shadow-soft">
+              <h3 className="font-display text-heading-sm text-charcoal-900 mb-1">Déconnexion</h3>
+              <p className="text-xs text-charcoal-500 mb-4">Vous serez redirigé vers la page de connexion.</p>
+              <button
+                onClick={signOut}
+                className="flex items-center gap-2 px-4 py-2.5 border border-charcoal-200 text-charcoal-700 rounded-xl text-sm font-medium hover:border-rose-400 hover:text-rose-700 transition-colors"
+              >
+                <LogOut className="w-4 h-4" /> Se déconnecter
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </PrestataireDashboardLayout>

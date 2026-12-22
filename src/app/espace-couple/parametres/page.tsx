@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useClientData } from '@/contexts/ClientDataContext';
 import { updateDocument } from '@/lib/db';
 import { User, Lock, LogOut, Save, Camera, Eye, EyeOff } from 'lucide-react';
+import GoogleCalendarCard from '@/features/google-calendar/ui/GoogleCalendarCard';
 import { uploadFile } from '@/lib/storage';
 import { toast } from 'sonner';
 import { sendEmail } from '@/lib/email';
@@ -189,6 +190,9 @@ export default function ParametresPage() {
               </button>
             </div>
           </div>
+
+          {/* Google Agenda */}
+          <GoogleCalendarCard backPath="/espace-couple/parametres" />
 
           {/* Logout */}
           <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5">

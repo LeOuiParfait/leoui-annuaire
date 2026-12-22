@@ -609,3 +609,45 @@ Ne supprimer le fallback `client_id` de `invites/page.tsx`, `mariage/page.tsx` e
 | Tokens révocables/expirables | Conventions, 3, 4, 5, 8 |
 | Matrice de transitions commande, source de vérité order/payment, séquestre **[À VALIDER]** | 1 |
 | Index composites listés | 1, 4, 5, 8 |
+
+## 9. Synchronisation Google Agenda — `google_*` (serveur uniquement)
+
+Code : `src/features/google-calendar/` (domaine, repositories, services, UI).
+Routes : `/api/google-calendar/{connect,callback,disconnect,status,sync}`.
+**Toutes ces collections sont inaccessibles au client** (`allow read, write: if false`) —
+accès exclusif via `adminDb` côté serveur. Les tokens OAuth sont chiffrés AES-256-GCM au repos.
+
+### `google_connections/{uid}` — connexion Google d'un utilisateur
+```
+uid, status: 'active' | 'revoked',
+google_email?, access_token, refresh_token,   // chiffrés
+token_expiry,                                  // ISO — expiration de l'access token
+scope, connected_at, last_sync_at?,
+sync_token?                                    // jeton de synchro incrémentale Google
+```
+
+### `google_oauth_states/{state}` — état OAuth à usage unique (TTL 10 min)
+```
+uid, back,          // page de retour après consentement
+created_at
+```
+
+### `google_synced_events/{uid}_{source}_{eventId}` — correspondance LeOui ↔ Google
+```
+uid, source: 'planning_event' | 'task' | 'client_planning_event',
+event_id, gcal_event_id,
+hash,                                          // empreinte du contenu LeOui poussé
+gcal_hash,                                     // empreinte du contenu vu côté Google
+updated_at
+```
+
+### Règles de synchronisation (bidirectionnelle)
+- Sources : `planning_events` (`uid` = pro) ; `tasks` + `client_planning_events` (`client_id` = couple).
+- Événement sans `time` → journée entière ; avec `time` → 1 h par défaut, fuseau `Europe/Paris`.
+- Diff par `hash` : seuls les événements modifiés sont repoussés ; les mappings orphelins
+  (événement LeOui supprimé) suppriment l'événement Google correspondant.
+- `extendedProperties.private.leoui_source/leoui_event_id` posés sur chaque événement Google.
+- **Pull (Google → LeOui)** : sync token incrémental — les événements modifiés/supprimés
+  dans Google sont réécrits dans `planning_events` / `tasks` / `client_planning_events`
+  (`writer`), uniquement si le contenu local n'a pas bougé depuis la dernière synchro
+  (conflit : la modification locale gagne et est repoussée).

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import PrestataireDashboardLayout from '../PrestataireDashboardLayout';
 import { getDocuments, addDocument, deleteDocument, updateDocument } from '@/lib/db';
+import { syncGoogleCalendarSilently } from '@/features/google-calendar/ui/googleCalendarClient';
+import GoogleCalendarButton from '@/features/google-calendar/ui/GoogleCalendarButton';
 import { toast } from 'sonner';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, MapPin, Pencil, Plus, Trash2, User, X, Building2 } from 'lucide-react';
 import { TableActionsMenu } from '@/components/TableActionsMenu';
@@ -181,6 +183,8 @@ export default function PlanningPage() {
   useEffect(() => {
     if (!user) return;
     setVendorName(user.displayName || user.email?.split('@')[0] || 'Prestataire');
+    // Tire les modifications faites dans Google Agenda, puis recharge
+    syncGoogleCalendarSilently();
     fetchData();
     const uid = user.uid;
     getDocuments('collaborations', [{ field: 'vendor_id', operator: '==', value: uid }])
@@ -272,6 +276,7 @@ export default function PlanningPage() {
           await Promise.all(linkedDocs.map((ce) => deleteDocument('client_planning_events', ce.id)));
         }
         toast.success('Événement mis à jour');
+        syncGoogleCalendarSilently();
       } else {
         const ref = await addDocument('planning_events', { ...payload, created_at: new Date().toISOString() });
         const newId = ref.id;
@@ -292,6 +297,7 @@ export default function PlanningPage() {
           });
         }
         toast.success('Événement ajouté');
+        syncGoogleCalendarSilently();
       }
       await fetchData();
       setShowAdd(false);
@@ -317,6 +323,7 @@ export default function PlanningPage() {
       await fetchData();
       setSelectedEvent(null);
       toast.success('Événement supprimé');
+      syncGoogleCalendarSilently();
     } catch {
       toast.error('Erreur lors de la suppression');
     }
@@ -426,6 +433,8 @@ export default function PlanningPage() {
                 Liste
               </button>
             </div>
+
+            <GoogleCalendarButton backPath="/espace-prestataire/planning" />
 
             <button
               onClick={() => setShowAdd(true)}
@@ -572,9 +581,15 @@ export default function PlanningPage() {
               <div className="flex gap-3">
                   <button
                     onClick={() => setSelectedEvent(null)}
-                    className="flex-1 py-3 bg-rose-600 text-white rounded-xl font-medium hover:bg-charcoal-700 transition-colors min-h-[48px]"
+                    className="flex-1 py-3 border border-charcoal-200 text-charcoal-700 rounded-xl font-medium hover:bg-charcoal-50 transition-colors min-h-[48px]"
                   >
                     Fermer
+                  </button>
+                  <button
+                    onClick={() => { const ev = selectedEvent; setSelectedEvent(null); handleEdit(ev); }}
+                    className="flex-1 py-3 bg-rose-600 text-white rounded-xl font-medium hover:bg-charcoal-700 transition-colors min-h-[48px] flex items-center justify-center gap-2"
+                  >
+                    <Pencil className="w-4 h-4" /> Modifier
                   </button>
                   <button
                     onClick={(e) => handleDeleteEvent(selectedEvent, e)}

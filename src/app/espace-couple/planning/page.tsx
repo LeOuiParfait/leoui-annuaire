@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useClientData } from '@/contexts/ClientDataContext';
 import { getDocuments, addDocument, deleteDocument, updateDocument } from '@/lib/db';
+import { syncGoogleCalendarSilently } from '@/features/google-calendar/ui/googleCalendarClient';
+import GoogleCalendarButton from '@/features/google-calendar/ui/GoogleCalendarButton';
 import { toast } from 'sonner';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, MapPin, Pencil, Plus, Trash2, User, X, Building2 } from 'lucide-react';
 import { TableActionsMenu } from '@/components/TableActionsMenu';
@@ -118,8 +120,8 @@ function EventsTable({
                   <TableActionsMenu
                     items={[
                       { label: 'Voir', icon: CalendarIcon, onClick: () => onSelect(ev) },
-                      { label: 'Modifier', icon: Pencil, hidden: !onEdit || ev.source !== 'couple', onClick: () => onEdit?.(ev) },
-                      { label: 'Supprimer', icon: Trash2, danger: true, hidden: ev.source !== 'couple', onClick: () => onDelete(ev) },
+                      { label: 'Modifier', icon: Pencil, hidden: !onEdit, onClick: () => onEdit?.(ev) },
+                      { label: 'Supprimer', icon: Trash2, danger: true, onClick: () => onDelete(ev) },
                     ]}
                   />
                 </td>
@@ -144,6 +146,7 @@ export default function PlanningPage() {
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingSource, setEditingSource] = useState<'couple' | 'provider'>('couple');
   const [form, setForm] = useState({
     title: '',
     date: '',
@@ -158,6 +161,7 @@ export default function PlanningPage() {
     if (!showAdd) {
       setForm({ title: '', date: '', time: '', location: '', with_whom: '', description: '', type: 'RDV' });
       setEditingId(null);
+      setEditingSource('couple');
     }
   }, [showAdd]);
 
@@ -201,7 +205,10 @@ export default function PlanningPage() {
   };
 
   useEffect(() => {
-    if (!dataLoading) fetchData();
+    if (!dataLoading) {
+      syncGoogleCalendarSilently();
+      fetchData();
+    }
   }, [event?.id, client?.id, dataLoading]);
 
   const allEvents = useMemo<CalendarEvent[]>(() => {
@@ -257,7 +264,21 @@ export default function PlanningPage() {
         event_id: eventId || null,
         client_id: clientId || null,
       };
-      if (editingId) {
+      if (editingId && editingSource === 'provider') {
+        // RDV envoyé par un prestataire : le couple modifie sa copie locale
+        const linkedPayload: any = {
+          title: payload.title,
+          date: payload.date,
+          time: payload.time,
+          location: payload.location,
+          type: payload.type,
+          notes: payload.description,
+        };
+        await updateDocument('client_planning_events', editingId, linkedPayload);
+        setVendorEvents((prev) => prev.map((v) => (v.id === editingId ? { ...v, ...linkedPayload } : v)));
+        toast.success('Rendez-vous mis à jour');
+        syncGoogleCalendarSilently();
+      } else if (editingId) {
         await updateDocument('tasks', editingId, payload);
         setAppointments((prev) =>
           prev.map((a) => (a.id === editingId ? { ...a, ...payload } : a)).sort(
@@ -265,6 +286,7 @@ export default function PlanningPage() {
           )
         );
         toast.success('Rendez-vous mis à jour');
+        syncGoogleCalendarSilently();
       } else {
         const ref = await addDocument('tasks', { ...payload, created_at: new Date().toISOString() });
         setAppointments((prev) =>
@@ -273,12 +295,14 @@ export default function PlanningPage() {
           )
         );
         toast.success('Rendez-vous ajouté');
+        syncGoogleCalendarSilently();
       }
       await refresh();
       await fetchData();
       setShowAdd(false);
       setForm({ title: '', date: '', time: '', location: '', with_whom: '', description: '', type: 'RDV' });
       setEditingId(null);
+      setEditingSource('couple');
     } catch {
       toast.error('Erreur lors de l\'enregistrement');
     } finally {
@@ -288,13 +312,15 @@ export default function PlanningPage() {
 
   const handleDeleteEvent = async (ev: CalendarEvent, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (ev.source !== 'couple') {
-      toast.error('Impossible de supprimer cet événement');
-      return;
-    }
     if (!confirm(`Supprimer « ${ev.title} » ?`)) return;
     try {
-      await deleteDocument('tasks', ev.id);
+      if (ev.source === 'provider') {
+        await deleteDocument('client_planning_events', ev.id);
+        setVendorEvents((prev) => prev.filter((v) => v.id !== ev.id));
+      } else {
+        await deleteDocument('tasks', ev.id);
+      }
+      syncGoogleCalendarSilently();
       await refresh();
       await fetchData();
       setSelectedEvent(null);
@@ -305,6 +331,7 @@ export default function PlanningPage() {
   };
 
   const handleEdit = (ev: CalendarEvent) => {
+    setEditingSource(ev.source);
     setForm({
       title: ev.title,
       date: ev.date,
@@ -420,6 +447,8 @@ export default function PlanningPage() {
                 Liste
               </button>
             </div>
+
+            <GoogleCalendarButton backPath="/espace-couple/planning" />
 
             <button
               onClick={() => setShowAdd(true)}
@@ -563,29 +592,26 @@ export default function PlanningPage() {
               </div>
             </div>
             <div className="px-4 sm:px-6 py-4 border-t border-charcoal-100 flex-shrink-0">
-              {selectedEvent.source === 'couple' ? (
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setSelectedEvent(null)}
-                    className="flex-1 py-3 bg-rose-600 text-white rounded-xl font-medium hover:bg-charcoal-700 transition-colors min-h-[48px]"
-                  >
-                    Fermer
-                  </button>
-                  <button
-                    onClick={(e) => handleDeleteEvent(selectedEvent, e)}
-                    className="py-3 px-4 border border-rose-200 text-rose-600 rounded-xl font-medium hover:bg-rose-50 transition-colors"
-                  >
-                    <Trash2 className="w-5 h-5" />
-                  </button>
-                </div>
-              ) : (
+              <div className="flex gap-3">
                 <button
                   onClick={() => setSelectedEvent(null)}
-                  className="w-full py-3 bg-rose-600 text-white rounded-xl font-medium hover:bg-charcoal-700 transition-colors min-h-[48px]"
+                  className="flex-1 py-3 border border-charcoal-200 text-charcoal-700 rounded-xl font-medium hover:bg-charcoal-50 transition-colors min-h-[48px]"
                 >
                   Fermer
                 </button>
-              )}
+                <button
+                  onClick={() => { const ev = selectedEvent; setSelectedEvent(null); handleEdit(ev); }}
+                  className="flex-1 py-3 bg-rose-600 text-white rounded-xl font-medium hover:bg-charcoal-700 transition-colors min-h-[48px] flex items-center justify-center gap-2"
+                >
+                  <Pencil className="w-4 h-4" /> Modifier
+                </button>
+                <button
+                  onClick={(e) => handleDeleteEvent(selectedEvent, e)}
+                  className="py-3 px-4 border border-rose-200 text-rose-600 rounded-xl font-medium hover:bg-rose-50 transition-colors"
+                >
+                  <Trash2 className="w-5 h-5" />
+                </button>
+              </div>
             </div>
           </div>
         </div>

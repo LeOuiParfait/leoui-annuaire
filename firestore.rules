@@ -229,9 +229,20 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isSignedIn() && resource.data.client_id == request.auth.uid);
     }
 
+    // Synchro Google Agenda : tokens OAuth + correspondances — serveur uniquement (adminDb).
+    match /google_connections/{doc=**} {
+      allow read, write: if false;
+    }
+    match /google_oauth_states/{doc=**} {
+      allow read, write: if false;
+    }
+    match /google_synced_events/{doc=**} {
+      allow read, write: if false;
+    }
+
     match /{collection}/{doc=**} {
       allow read, write: if isSignedIn()
-        && !collection.matches('market_.*|guestbooks|guestbook_entries|seating_plans|day_plans|gazettes|menus|playlists|support_tickets|email_log|subscription_events|clients|events|users|profiles|reviews|vendor_verifications');
+        && !collection.matches('market_.*|guestbooks|guestbook_entries|seating_plans|day_plans|gazettes|menus|playlists|support_tickets|email_log|subscription_events|clients|events|users|profiles|reviews|vendor_verifications|google_.*');
     }
   }
 }

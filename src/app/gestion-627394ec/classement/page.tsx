@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import ChampagneSpinner from '@/components/loaders/ChampagneSpinner';
 import { DoubleConfirmModal } from '@/components/admin/DoubleConfirmModal';
-import { btnDanger, btnOutline, btnPrimary, small } from '@/components/admin/buttons';
+import { btnDanger, btnPrimary, small } from '@/components/admin/buttons';
 import { LocationFilterInput, useLocationFilter } from '@/components/admin/LocationFilter';
+import { ChevronDown, ChevronsUp, ChevronUp, PinOff } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { VENDOR_CATEGORY_GROUPS } from '@/lib/vendor-categories';
 import { TIER_BADGE, type SubscriptionTier } from '@/lib/subscription-plans';
@@ -23,6 +24,8 @@ async function call<T>(init?: RequestInit): Promise<T> {
 }
 
 const field = 'w-full border border-stone-300 focus:border-rose-600 focus:ring-0 outline-none text-sm px-3 py-2 bg-white';
+const iconBtn = 'w-8 h-8 inline-flex items-center justify-center border border-stone-300 text-charcoal-500 hover:text-rose-600 hover:border-rose-400 transition-colors disabled:opacity-40';
+const iconBtnDanger = 'w-8 h-8 inline-flex items-center justify-center border border-rose-300 text-rose-700 hover:bg-rose-50 hover:border-rose-500 transition-colors disabled:opacity-40';
 
 function ScoreAdjust({ vendor, onChange }: { vendor: RankableVendor; onChange: (adj: number) => void }) {
   const [val, setVal] = useState(String(vendor.scoreAdjustment || 0));
@@ -161,26 +164,26 @@ export default function AdminClassementPage() {
                 <li key={v.id} draggable onDragStart={() => setDragId(v.id)} onDragEnd={() => setDragId(null)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => { if (dragId && isPinned) pin(dragId, i); setDragId(null); }}
-                  className={`flex items-center gap-4 px-5 py-3 border-b border-stone-100 last:border-0 ${isPinned ? 'bg-rose-50/40' : 'bg-white'} ${dragId === v.id ? 'opacity-40' : ''}`}>
-                  <span className="w-8 text-center font-serif text-xl text-charcoal-900" aria-label={isPinned ? `Position ${i + 1}` : 'Non épinglé'}>{isPinned ? i + 1 : '·'}</span>
-                  <span className="cursor-grab text-charcoal-300 select-none text-lg" title="Glisser pour déplacer" aria-hidden>⋮⋮</span>
-                  <div className="w-12 h-12 bg-stone-100 flex-shrink-0 overflow-hidden">{v.imageUrl && <img src={v.imageUrl} alt="" className="w-full h-full object-cover" />}</div>
-                  <div className="flex-1 min-w-0">
+                  className={`flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-2.5 px-4 sm:px-5 py-3 border-b border-stone-100 last:border-0 ${isPinned ? 'bg-rose-50/40' : 'bg-white'} ${dragId === v.id ? 'opacity-40' : ''}`}>
+                  <span className="w-6 sm:w-8 text-center font-serif text-lg sm:text-xl text-charcoal-900" aria-label={isPinned ? `Position ${i + 1}` : 'Non épinglé'}>{isPinned ? i + 1 : '·'}</span>
+                  <span className="hidden sm:inline cursor-grab text-charcoal-300 select-none text-lg" title="Glisser pour déplacer" aria-hidden>⋮⋮</span>
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-stone-100 flex-shrink-0 overflow-hidden">{v.imageUrl && <img src={v.imageUrl} alt="" className="w-full h-full object-cover" />}</div>
+                  <div className="flex-1 min-w-0 basis-40 sm:basis-auto">
                     <Link href={`/gestion-627394ec/prestataires/${v.id}`} className="text-sm font-medium text-charcoal-900 hover:text-rose-600 truncate block">{v.name}</Link>
                     <p className="text-xs text-charcoal-400 truncate">{v.category} · {v.location || 'Lieu non renseigné'}</p>
                     <p className="text-[11px] text-charcoal-400 mt-0.5">
                       {badge ? badge.label : 'Gratuit'} · score {v.score} · {isPinned ? (dirty ? 'épinglé, à enregistrer' : 'épinglé') : 'ordre automatique'}
                     </p>
                   </div>
-                  <ScoreAdjust vendor={v} onChange={(adj) => setVendors((vs) => vs.map((x) => (x.id === v.id ? { ...x, score: x.score - (x.scoreAdjustment || 0) + adj, scoreAdjustment: adj } : x)))} />
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2 flex-wrap justify-end w-full sm:w-auto">
+                    <ScoreAdjust vendor={v} onChange={(adj) => setVendors((vs) => vs.map((x) => (x.id === v.id ? { ...x, score: x.score - (x.scoreAdjustment || 0) + adj, scoreAdjustment: adj } : x)))} />
                     {isPinned ? (
-                      <>
-                        <button onClick={() => move(i, 0)} disabled={i === 0} className={`${btnOutline} ${small}`} title="Mettre en premier">En premier</button>
-                        <button onClick={() => move(i, i - 1)} disabled={i === 0} className={`${btnOutline} ${small}`} aria-label="Monter" title="Monter">Monter</button>
-                        <button onClick={() => move(i, i + 1)} disabled={i === pinned.length - 1} className={`${btnOutline} ${small}`} aria-label="Descendre" title="Descendre">Descendre</button>
-                        <button onClick={() => unpin(v.id)} className={`${btnDanger} ${small}`} title="Retirer du classement">Désépingler</button>
-                      </>
+                      <div className="flex gap-1.5">
+                        <button onClick={() => move(i, 0)} disabled={i === 0} className={iconBtn} aria-label="Mettre en premier" title="Mettre en premier"><ChevronsUp className="w-4 h-4" /></button>
+                        <button onClick={() => move(i, i - 1)} disabled={i === 0} className={iconBtn} aria-label="Monter" title="Monter"><ChevronUp className="w-4 h-4" /></button>
+                        <button onClick={() => move(i, i + 1)} disabled={i === pinned.length - 1} className={iconBtn} aria-label="Descendre" title="Descendre"><ChevronDown className="w-4 h-4" /></button>
+                        <button onClick={() => unpin(v.id)} className={iconBtnDanger} aria-label="Désépingler" title="Retirer du classement"><PinOff className="w-4 h-4" /></button>
+                      </div>
                     ) : (
                       <button onClick={() => pin(v.id)} className={`${btnPrimary} ${small}`} title="Ajouter à la fin des prestataires épinglés">Épingler</button>
                     )}

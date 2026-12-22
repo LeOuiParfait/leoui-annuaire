@@ -1,9 +1,10 @@
 'use client';
 
-import { formatStartingPrice } from '@/components/VendorCardUnified';
+import { formatStartingPrice, PLACEHOLDER_IMG } from '@/components/VendorCardUnified';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { vendorHref } from '@/lib/vendor-slug';
+import { compareWithManualRank, rankScopeKey } from '@/lib/vendor-ranking';
 import { Star, MapPin, Heart, Zap, Tag, ChevronLeft, ChevronRight, Crown, Award, BadgeCheck } from 'lucide-react';
 import type { SubscriptionTier } from '@/lib/subscription-plans';
 import { TIER_BADGE, TIER_WEIGHTS } from '@/lib/subscription-plans';
@@ -23,6 +24,7 @@ interface Vendor {
   hasPromo?: boolean;
   responseTime?: string;
   vendorScore?: number;
+  adminRanks?: Record<string, number>;
 }
 
 // Mapping des anciens tiers vers les nouveaux
@@ -51,7 +53,8 @@ const STATIC_FALLBACK = [
 function ImageSlider({ images, vendorName }: { images: string[]; vendorName: string }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const allImages = images.length >= 3 ? images.slice(0, 3) : images;
+  const clean = images.filter(Boolean);
+  const allImages = clean.length === 0 ? [PLACEHOLDER_IMG] : clean.length >= 3 ? clean.slice(0, 3) : clean;
   
   const nextImage = (e?: React.MouseEvent) => {
     e?.preventDefault();
@@ -88,6 +91,7 @@ function ImageSlider({ images, vendorName }: { images: string[]; vendorName: str
           <img
             src={img}
             alt={`${vendorName} - ${idx + 1}`}
+            onError={(e) => { const el = e.currentTarget; if (!el.src.endsWith(PLACEHOLDER_IMG)) el.src = PLACEHOLDER_IMG; }}
             className="w-full h-full object-cover"
           />
         </div>
@@ -155,8 +159,8 @@ export default function HomeFeaturedVendors() {
         // 🔄 Utiliser vendorScore de l'API (formule + note + avis)
         const mapped = (docs as any[])
           .filter(d => d.name && d.status !== 'inactive')
-          // Déjà triés par l'API, mais on s'assure qu'ils le sont
-          .sort((a, b) => (b.vendorScore || 0) - (a.vendorScore || 0))
+          // Même ordre que la liste publique : épinglés admin d'abord, puis score
+          .sort(compareWithManualRank<any>(rankScopeKey('Tous', ''), (a, b) => (b.vendorScore || 0) - (a.vendorScore || 0)))
           .slice(0, 4)
           .map(d => {
             // Mapper l'ancien tier vers le nouveau si nécessaire
@@ -178,6 +182,7 @@ export default function HomeFeaturedVendors() {
               hasPromo: d.hasPromo || d.promotions?.length > 0 || false,
               responseTime: d.responseTime || '24h',
               vendorScore: d.vendorScore || 0,
+              adminRanks: d.adminRanks || {},
             };
           });
         setVendors(mapped.length > 0 ? mapped : STATIC_FALLBACK);

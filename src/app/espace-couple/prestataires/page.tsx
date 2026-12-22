@@ -16,6 +16,7 @@ import {
 import VendorSearchAutocomplete from '@/components/VendorSearchAutocomplete';
 import CityAutocompleteInput from '@/components/CityAutocompleteInput';
 import VendorCardUnified from '@/components/VendorCardUnified';
+import { compareWithManualRank, rankScopeKey } from '@/lib/vendor-ranking';
 import type { SubscriptionTier } from '@/lib/subscription-plans';
 
 interface Vendor {
@@ -36,6 +37,7 @@ interface Vendor {
   subscriptionTier?: SubscriptionTier;
   hasPromo?: boolean;
   responseTime?: string;
+  adminRanks?: Record<string, number>;
   vendorScore?: number;
 }
 
@@ -180,10 +182,10 @@ export default function PrestatairesPage() {
         if (sortBy === 'note') return ((b as any).rating || 0) - ((a as any).rating || 0);
         if (sortBy === 'prix-asc') return parsePrice(a.startingPrice || '') - parsePrice(b.startingPrice || '');
         if (sortBy === 'prix-desc') return parsePrice(b.startingPrice || '') - parsePrice(a.startingPrice || '');
-        // Par défaut: garder l'ordre de l'API (vendorScore = formule + note + avis)
-        return (b.vendorScore || 0) - (a.vendorScore || 0);
+        // Tri « Recommandés » : épinglés admin d'abord, puis vendorScore — identique à la liste publique
+        return compareWithManualRank<Vendor>(rankScopeKey(category, citySearch), (x, y) => (y.vendorScore || 0) - (x.vendorScore || 0))(a, b);
       });
-  }, [baseVendors, category, sortBy]);
+  }, [baseVendors, category, sortBy, citySearch]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);

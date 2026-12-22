@@ -1,12 +1,18 @@
 'use client';
 
 import BubbleSpinner from '@/components/loaders/BubbleSpinner';
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, type SyntheticEvent } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import VendorCard from '@/components/VendorCard';
+import { PLACEHOLDER_IMG } from '@/components/VendorCardUnified';
 import { vendorHref } from '@/lib/vendor-slug';
 import { normalizeReportages, reportageCover, reportagePhotoCount, reportageHeading, reportageHref, formatReportageDate } from '@/lib/reportages';
+
+const imgOnError = (e: SyntheticEvent<HTMLImageElement>) => {
+  const el = e.currentTarget;
+  if (!el.src.endsWith(PLACEHOLDER_IMG)) el.src = PLACEHOLDER_IMG;
+};
 import SimilarVendorsCarousel from '@/components/SimilarVendorsCarousel';
 import { toast } from 'sonner';
 import { incrementDocumentFields, addDocument, getDocument } from '@/lib/db';
@@ -237,7 +243,7 @@ export default function VendorProfileDetailView({
   const contactButtonRef = useRef<HTMLDivElement>(null);
 
 
-  const photos: string[] = vendor.images || [];
+  const photos: string[] = (vendor.images || []).filter(Boolean);
   const videos: string[] = hasActivePlan(vendor) ? (vendor.videos || []) : [];
   const portfolioVideos: string[] = hasActivePlan(vendor) ? (vendor.portfolioVideos || []) : [];
   const faqs: { q: string; a: string }[] = vendor.faqs || [];
@@ -1192,7 +1198,7 @@ export default function VendorProfileDetailView({
             <div className="sm:hidden w-full">
               <div className="grid grid-cols-2 gap-1">
                 <div className="col-span-2 aspect-[16/10] overflow-hidden cursor-pointer relative" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
-                  <img src={photos[0]} alt="Photo principale" className="w-full h-full object-cover" />
+                  <img src={photos[0]} alt="Photo principale" onError={imgOnError} className="w-full h-full object-cover" />
                   <div className="absolute bottom-2 left-2 flex gap-1.5" onClick={(e) => e.stopPropagation()}>
                     <button onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }} className="flex items-center gap-1.5 px-2.5 py-1.5 bg-black/60 backdrop-blur-sm text-white text-xs font-medium rounded-full">
                       <ImageIcon className="w-3.5 h-3.5" /> {photos.length} photo{photos.length > 1 ? 's' : ''}
@@ -1206,7 +1212,7 @@ export default function VendorProfileDetailView({
                 </div>
                 {photos.slice(1, 3).map((p, i) => (
                   <div key={i} className="aspect-square overflow-hidden cursor-pointer" onClick={() => { setCurrentPhotoIndex(i + 1); setShowGallery(true); }}>
-                    <img src={p} alt={`Photo ${i + 2}`} className="w-full h-full object-cover" />
+                    <img src={p} alt={`Photo ${i + 2}`} onError={imgOnError} className="w-full h-full object-cover" />
                   </div>
                 ))}
               </div>
@@ -1216,7 +1222,7 @@ export default function VendorProfileDetailView({
               <div className="grid grid-cols-12 grid-rows-2 gap-1 h-[420px] sm:h-[460px] lg:h-[520px]">
                 {/* Main large image */}
                 <div className="col-span-7 row-span-2 h-full overflow-hidden cursor-pointer relative" onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }}>
-                  <img src={photos[0]} alt="Photo principale" className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-700" />
+                  <img src={photos[0]} alt="Photo principale" onError={imgOnError} className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-700" />
                   <div className="absolute bottom-3 left-3 flex gap-2" onClick={(e) => e.stopPropagation()}>
                     <button onClick={() => { setCurrentPhotoIndex(0); setShowGallery(true); }} className="flex items-center gap-1.5 px-3 py-2 bg-black/60 backdrop-blur-sm hover:bg-black/75 text-white text-xs font-medium rounded-full transition-colors">
                       <ImageIcon className="w-3.5 h-3.5" /> {photos.length} photo{photos.length > 1 ? 's' : ''}
@@ -1231,7 +1237,7 @@ export default function VendorProfileDetailView({
                 {/* Side images */}
                 <div className="col-span-5 row-span-2 grid grid-rows-2 gap-1 h-full">
                   <div className="overflow-hidden relative h-full cursor-pointer" onClick={() => { setCurrentPhotoIndex(1); setShowGallery(true); }}>
-                    <img src={photos[1] || photos[0]} alt="Photo 2" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                    <img src={photos[1] || photos[0]} alt="Photo 2" onError={imgOnError} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
                     <button
                       onClick={() => onFavoriteToggle ? onFavoriteToggle() : setInternalFavorite((f) => !f)}
                       className="absolute top-3 right-3 w-9 h-9 bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-colors z-10"
@@ -1241,10 +1247,10 @@ export default function VendorProfileDetailView({
                   </div>
                   <div className="grid grid-cols-2 gap-1 h-full">
                     <div className="overflow-hidden h-full cursor-pointer" onClick={() => { setCurrentPhotoIndex(2); setShowGallery(true); }}>
-                      <img src={photos[2] || photos[0]} alt="Photo 3" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                      <img src={photos[2] || photos[0]} alt="Photo 3" onError={imgOnError} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
                     </div>
                     <div className="overflow-hidden relative cursor-pointer h-full" onClick={() => { setCurrentPhotoIndex(3); setShowGallery(true); }}>
-                      <img src={photos[3] || photos[0]} alt="Photo 4" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                      <img src={photos[3] || photos[0]} alt="Photo 4" onError={imgOnError} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
                       <div className="absolute inset-0 bg-ivory-900/60 flex items-center justify-center">
                         <span className="flex items-center gap-1.5 text-white text-sm font-medium">
                           <ImageIcon className="w-4 h-4" /> +{Math.max(0, photos.length - 4)}
@@ -1746,6 +1752,7 @@ export default function VendorProfileDetailView({
             <img
               src={photos[currentPhotoIndex]}
               alt={`Photo ${currentPhotoIndex + 1}`}
+              onError={imgOnError}
               className="w-auto h-auto max-w-full max-h-[80vh] object-contain select-none"
             />
             {photos.length > 1 && (

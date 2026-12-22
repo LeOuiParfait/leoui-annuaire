@@ -212,7 +212,7 @@ export default function Header() {
             className="absolute inset-0 bg-charcoal-900/40"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="absolute left-0 top-0 bottom-0 w-80 bg-white flex flex-col shadow-soft-xl">
+          <aside className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white flex flex-col shadow-soft-xl overflow-y-auto overscroll-contain">
 
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-5 border-b border-charcoal-100">

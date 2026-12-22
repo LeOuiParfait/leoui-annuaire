@@ -52,6 +52,10 @@ export default function ParametresPage() {
         phone: cleanedPhone || null,
         name: cleanedName || null,
       });
+      await updateDocument('vendors', user.uid, {
+        email: user.email || null,
+        phone: cleanedPhone || null,
+      }).catch(() => {});
       if (cleanedName && cleanedName !== auth.currentUser.displayName) {
         await updateProfile(auth.currentUser, { displayName: cleanedName });
       }

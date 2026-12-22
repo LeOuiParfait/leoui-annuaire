@@ -46,6 +46,8 @@ export async function POST(req: Request) {
       await vendorRef.set({
         id: uid,
         uid,
+        email,
+        phone: phone || null,
         name: businessName || name,
         category: category || '',
         location: city || '',

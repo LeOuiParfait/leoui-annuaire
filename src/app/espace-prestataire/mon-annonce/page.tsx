@@ -541,16 +541,16 @@ export default function MonAnnoncePage() {
                     {!form.category && !form.location && <span className="italic text-charcoal-400">Complétez votre fiche ci-dessous</span>}
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 w-full sm:w-auto">
                   {announcementId && (
                     <Link href={`/vendors/${announcementId}`} target="_blank"
-                      className="flex items-center gap-2 text-sm text-charcoal-600 hover:text-rose-600 border border-charcoal-200 hover:border-rose-300 px-3.5 py-2.5 rounded-xl transition-all">
-                      <Eye className="w-4 h-4" /> Voir ma fiche <ExternalLink className="w-3 h-3" />
+                      className="flex-1 sm:flex-none flex items-center justify-center gap-2 whitespace-nowrap text-sm text-charcoal-600 hover:text-rose-600 border border-charcoal-200 hover:border-rose-300 px-3.5 py-2.5 rounded-xl transition-all">
+                      <Eye className="w-4 h-4 flex-shrink-0" /> Voir ma fiche <ExternalLink className="w-3 h-3 flex-shrink-0" />
                     </Link>
                   )}
                   <button onClick={handleSave} disabled={saving}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-rose-600 text-white rounded-xl text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors">
-                    <Save className="w-4 h-4" />{saving ? 'Sauvegarde…' : 'Sauvegarder'}
+                    className="flex-1 sm:flex-none flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2.5 bg-rose-600 text-white rounded-xl text-sm font-medium hover:bg-rose-700 disabled:opacity-50 transition-colors">
+                    <Save className="w-4 h-4 flex-shrink-0" />{saving ? 'Sauvegarde…' : 'Sauvegarder'}
                   </button>
                 </div>
               </div>

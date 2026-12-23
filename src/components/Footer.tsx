@@ -38,8 +38,8 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
 ];
 
 const SOCIALS = [
-  { href: '#', label: 'Instagram', icon: Instagram },
-  { href: '#', label: 'Facebook', icon: Facebook },
+  { href: 'https://www.instagram.com/leoui.net_officiel/', label: 'Instagram', icon: Instagram },
+  { href: 'https://www.facebook.com/people/LeOuinet/61597248556559/', label: 'Facebook', icon: Facebook },
   { href: '#', label: 'YouTube', icon: Youtube },
   { href: '#', label: 'LinkedIn', icon: Linkedin },
   { href: '#', label: 'X (Twitter)', icon: Twitter },
@@ -87,6 +87,7 @@ export default function Footer() {
                   key={s.label}
                   href={s.href}
                   aria-label={s.label}
+                  {...(s.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   className="w-9 h-9 rounded-full border border-white/15 text-ivory-50/60 hover:text-rose-400 hover:border-rose-400/50 flex items-center justify-center transition-colors"
                 >
                   <s.icon className="w-4 h-4" />

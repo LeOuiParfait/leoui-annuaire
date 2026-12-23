@@ -250,7 +250,7 @@ export default function AvisPublicPage() {
             </div>
             <div className="px-6 pb-8 text-center space-y-4">
               <p className="text-charcoal-700 font-medium">Connectez-vous pour laisser un avis</p>
-              <p className="text-sm text-charcoal-500">Comme sur Google, un compte est nécessaire pour garantir l’authenticité des avis.</p>
+              <p className="text-sm text-charcoal-500">Votre avis sera lié à votre compte — c’est ce qui garantit des avis authentiques sur LeOui.net.</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link href={loginUrl} className="flex items-center justify-center gap-2 px-5 py-2.5 bg-rose-600 text-white rounded-xl text-sm font-medium hover:bg-rose-700 transition-colors">
                   <LogIn className="w-4 h-4" /> Se connecter

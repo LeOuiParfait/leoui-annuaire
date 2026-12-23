@@ -121,7 +121,9 @@ export default function EspacePrestatairePage() {
   }, [user?.uid, subscriptionTier, stripeCustomerId]);
 
   const firstName = user?.displayName ? user.displayName.split(' ')[0] : '';
-  const planLabel = subscriptionTier && subscriptionTier !== 'free' ? (getPlanById(subscriptionTier)?.name ?? subscriptionTier) : null;
+  const plan = subscriptionTier && subscriptionTier !== 'free' ? getPlanById(subscriptionTier) : null;
+  const planLabel = plan?.name ?? (subscriptionTier && subscriptionTier !== 'free' ? subscriptionTier : null);
+  const planGoal = plan?.goals?.[0] ? plan.goals[0].charAt(0).toLowerCase() + plan.goals[0].slice(1) : null;
 
   const kpis = [
     { label: 'Vues de votre annonce', value: stats.views },
@@ -304,7 +306,9 @@ export default function EspacePrestatairePage() {
               {planLabel && subscriptionStatus === 'active' ? (
                 <>
                   <p className="font-serif text-white text-xl mt-3">Plan {planLabel} actif</p>
-                  <p className="text-white/70 text-xs mt-2 leading-relaxed">Votre profil bénéficie de votre accompagnement LeOui.</p>
+                  <p className="text-white/70 text-xs mt-2 leading-relaxed">
+                    {planGoal ? `Objectif : ${planGoal}.` : 'Votre profil bénéficie de votre accompagnement LeOui.'}
+                  </p>
                 </>
               ) : (
                 <>

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import PrestataireDashboardLayout from '../PrestataireDashboardLayout';
 import ProPageHero from '@/components/layout/ProPageHero';
-import { Star, MessageCircle, ThumbsUp, X, Send, Mail, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Star, MessageCircle, ThumbsUp, X, Send, Mail, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { getDocument, getDocuments, setDocument, updateDocument } from '@/lib/db';
 import { createNotification, resolveClientRecipientId } from '@/lib/notifications';
 import { renderReviewInvitationEmail, renderReviewReplyEmail } from '@/lib/email-template';
@@ -51,7 +51,7 @@ export default function AvisPage() {
   const [replySaving, setReplySaving] = useState(false);
   const [filterRating, setFilterRating] = useState(0);
   const [inviteModal, setInviteModal] = useState(false);
-  const [inviteEmails, setInviteEmails] = useState('');
+  const [inviteEmails, setInviteEmails] = useState<string[]>(['']);
   const [sendingInvites, setSendingInvites] = useState(false);
   const [vendorInfo, setVendorInfo] = useState<any>(null);
   const [clientPhotos, setClientPhotos] = useState<Record<string, string>>({});
@@ -159,7 +159,6 @@ export default function AvisPage() {
   const handleSendInvites = async () => {
     if (!user || !vendorInfo) return;
     const emails = inviteEmails
-      .split(/[\n,;]+/)
       .map(e => e.trim())
       .filter(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
     if (emails.length === 0) {
@@ -198,7 +197,7 @@ export default function AvisPage() {
       }
     }
     setSendingInvites(false);
-    setInviteEmails('');
+    setInviteEmails(['']);
     if (failed) toast.warning(`${sent} invitation(s) envoyée(s), ${failed} échec(s)`);
     else toast.success(`${sent} invitation(s) envoyée(s)`);
     setInviteModal(false);
@@ -368,14 +367,37 @@ export default function AvisPage() {
               </div>
             </div>
             <div className="p-6">
-              <p className="text-sm text-charcoal-500 mb-3">Saisissez une ou plusieurs adresses email (séparées par des virgules, points-virgules ou retours à la ligne).</p>
-              <textarea
-                value={inviteEmails}
-                onChange={(e) => setInviteEmails(e.target.value)}
-                rows={5}
-                placeholder="client1@email.com, client2@email.com"
-                className="w-full px-4 py-3 bg-stone-50 border border-charcoal-200 rounded-xl text-sm resize-none focus:outline-none focus:border-rose-400 transition-colors"
-              />
+              <p className="text-sm text-charcoal-500 mb-3">Ajoutez les adresses email de vos clients, une par champ.</p>
+              <div className="space-y-2.5 max-h-56 overflow-y-auto pr-0.5">
+                {inviteEmails.map((email, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setInviteEmails(prev => prev.map((v, idx) => idx === i ? e.target.value : v))}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (i === inviteEmails.length - 1) setInviteEmails(prev => [...prev, '']); } }}
+                      placeholder={`client${i + 1}@email.com`}
+                      autoFocus={i === inviteEmails.length - 1 && i > 0}
+                      className="flex-1 min-w-0 px-4 py-2.5 bg-stone-50 border border-charcoal-200 rounded-xl text-sm focus:outline-none focus:border-rose-400 transition-colors"
+                    />
+                    {inviteEmails.length > 1 && (
+                      <button
+                        onClick={() => setInviteEmails(prev => prev.filter((_, idx) => idx !== i))}
+                        title="Retirer cette adresse"
+                        className="p-2 text-charcoal-300 hover:text-red-500 transition-colors flex-shrink-0"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <button
+                onClick={() => setInviteEmails(prev => [...prev, ''])}
+                className="mt-3 flex items-center gap-1.5 text-sm font-medium text-rose-600 hover:text-rose-700 transition-colors"
+              >
+                <Plus className="w-4 h-4" /> Ajouter une adresse
+              </button>
               <p className="text-xs text-charcoal-400 mt-2">Chaque invité recevra un lien unique valable 30 jours.</p>
             </div>
             <div className="flex gap-3 p-6 border-t border-stone-100">

@@ -7,6 +7,7 @@ import { ArrowRight, Crown, User, ShieldAlert, X } from 'lucide-react';
 import ProPageHero from '@/components/layout/ProPageHero';
 import Link from 'next/link';
 import { getDocuments, getDocument } from '@/lib/db';
+import { getPlanById } from '@/lib/subscription-plans';
 import type { SubscriptionTier } from '@/lib/subscription-plans';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
@@ -120,7 +121,7 @@ export default function EspacePrestatairePage() {
   }, [user?.uid, subscriptionTier, stripeCustomerId]);
 
   const firstName = user?.displayName ? user.displayName.split(' ')[0] : '';
-  const planLabel = subscriptionTier && subscriptionTier !== 'free' ? subscriptionTier : null;
+  const planLabel = subscriptionTier && subscriptionTier !== 'free' ? (getPlanById(subscriptionTier)?.name ?? subscriptionTier) : null;
 
   const kpis = [
     { label: 'Vues de votre annonce', value: stats.views },

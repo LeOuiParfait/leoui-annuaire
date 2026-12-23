@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import PrestataireDashboardLayout from '../PrestataireDashboardLayout';
 import CityAutocompleteInput from '@/components/CityAutocompleteInput';
 import { VENDOR_CATEGORY_GROUPS } from '@/lib/vendor-categories';
-import { Camera, MapPin, Save, Plus, X, Eye, ExternalLink, Globe, Star, Clock, Euro, CheckCircle, Instagram, Linkedin, Upload, Loader2, Trash2, ChevronDown, ChevronUp, Video, ArrowUp, ArrowDown, Lock, Play, Image as ImageIcon } from 'lucide-react';
+import { Camera, MapPin, Save, Plus, X, Eye, ExternalLink, Globe, Star, Clock, Euro, CheckCircle, Instagram, Linkedin, Upload, Loader2, Trash2, ChevronDown, ChevronUp, Video, ArrowUp, ArrowDown, Lock, Play, Image as ImageIcon, Pencil } from 'lucide-react';
 import { hasActivePlan } from '@/lib/subscription-access';
 import { normalizeReportages, reportageCover, formatReportageDate } from '@/lib/reportages';
 import { getDocuments, setDocument, updateDocument } from '@/lib/db';
@@ -147,6 +147,8 @@ export default function MonAnnoncePage() {
   const [dragOverVideoIndex, setDragOverVideoIndex] = useState<number | null>(null);
   // FAQ
   const [newFaq, setNewFaq] = useState<Faq>({ q: '', a: '' });
+  const [editFaqIndex, setEditFaqIndex] = useState<number | null>(null);
+  const [editFaq, setEditFaq] = useState<Faq>({ q: '', a: '' });
   // Team
   const [newMember, setNewMember] = useState<TeamMember>({ name: '', role: '', bio: '', photo: '' });
   const [uploadingMemberPhoto, setUploadingMemberPhoto] = useState(false);
@@ -448,7 +450,13 @@ export default function MonAnnoncePage() {
       setNewFaq({ q: '', a: '' });
     }
   };
-  const removeFaq = (i: number) => setForm(p => ({ ...p, faqs: p.faqs.filter((_, idx) => idx !== i) }));
+  const removeFaq = (i: number) => { setEditFaqIndex(null); setForm(p => ({ ...p, faqs: p.faqs.filter((_, idx) => idx !== i) })); };
+  const startEditFaq = (i: number) => { setEditFaqIndex(i); setEditFaq({ ...form.faqs[i] }); };
+  const saveEditFaq = () => {
+    if (editFaqIndex === null || !editFaq.q.trim() || !editFaq.a.trim()) return;
+    setForm(p => ({ ...p, faqs: p.faqs.map((f, idx) => (idx === editFaqIndex ? { q: editFaq.q.trim(), a: editFaq.a.trim() } : f)) }));
+    setEditFaqIndex(null);
+  };
   const moveFaq = (i: number, dir: -1 | 1) => setForm(p => {
     const j = i + dir;
     if (j < 0 || j >= p.faqs.length) return p;
@@ -955,23 +963,48 @@ export default function MonAnnoncePage() {
                   <div className="space-y-3 mb-4">
                     {form.faqs.map((faq, i) => (
                       <div key={i} className="bg-stone-50 rounded-xl p-3 border border-charcoal-100">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1">
-                            <p className="text-sm font-medium text-charcoal-800 mb-1">{faq.q}</p>
-                            <p className="text-xs text-charcoal-500">{faq.a}</p>
+                        {editFaqIndex === i ? (
+                          <div className="space-y-2.5">
+                            <input type="text" value={editFaq.q} onChange={e => setEditFaq(p => ({ ...p, q: e.target.value }))}
+                              className="w-full px-3 py-2 border border-charcoal-200 rounded-xl text-sm bg-white focus:outline-none focus:border-rose-400 transition-all"
+                              placeholder="Question" autoFocus />
+                            <textarea rows={2} value={editFaq.a} onChange={e => setEditFaq(p => ({ ...p, a: e.target.value }))}
+                              className="w-full px-3 py-2 border border-charcoal-200 rounded-xl text-sm bg-white focus:outline-none focus:border-rose-400 transition-all resize-none"
+                              placeholder="Réponse…" />
+                            <div className="flex gap-2">
+                              <button onClick={saveEditFaq} disabled={!editFaq.q.trim() || !editFaq.a.trim()}
+                                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-xs font-medium rounded-lg transition-colors">
+                                <CheckCircle className="w-3.5 h-3.5" /> Enregistrer
+                              </button>
+                              <button onClick={() => setEditFaqIndex(null)}
+                                className="px-3.5 py-1.5 border border-charcoal-200 text-charcoal-600 hover:bg-stone-100 text-xs font-medium rounded-lg transition-colors">
+                                Annuler
+                              </button>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-1 flex-shrink-0">
-                            <button onClick={() => moveFaq(i, -1)} disabled={i === 0} title="Monter"
-                              className="p-1 text-charcoal-300 hover:text-charcoal-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
-                              <ArrowUp className="w-4 h-4" />
-                            </button>
-                            <button onClick={() => moveFaq(i, 1)} disabled={i === form.faqs.length - 1} title="Descendre"
-                              className="p-1 text-charcoal-300 hover:text-charcoal-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
-                              <ArrowDown className="w-4 h-4" />
-                            </button>
-                            <button onClick={() => removeFaq(i)} title="Supprimer" className="text-charcoal-300 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                        ) : (
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1">
+                              <p className="text-sm font-medium text-charcoal-800 mb-1">{faq.q}</p>
+                              <p className="text-xs text-charcoal-500">{faq.a}</p>
+                            </div>
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              <button onClick={() => startEditFaq(i)} title="Modifier"
+                                className="p-1 text-charcoal-300 hover:text-rose-600 transition-colors">
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                              <button onClick={() => moveFaq(i, -1)} disabled={i === 0} title="Monter"
+                                className="p-1 text-charcoal-300 hover:text-charcoal-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                                <ArrowUp className="w-4 h-4" />
+                              </button>
+                              <button onClick={() => moveFaq(i, 1)} disabled={i === form.faqs.length - 1} title="Descendre"
+                                className="p-1 text-charcoal-300 hover:text-charcoal-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                                <ArrowDown className="w-4 h-4" />
+                              </button>
+                              <button onClick={() => removeFaq(i)} title="Supprimer" className="text-charcoal-300 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     ))}
                   </div>

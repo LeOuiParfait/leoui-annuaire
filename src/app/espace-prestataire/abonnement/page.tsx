@@ -9,7 +9,7 @@ import PrestataireDashboardLayout from '../PrestataireDashboardLayout';
 import { useAuth } from '@/contexts/AuthContext';
 import { getDocument } from '@/lib/db';
 import { auth, db } from '@/lib/firebase';
-import { PAID_PLANS } from '@/lib/subscription-plans';
+import { PAID_PLANS, getPlanById } from '@/lib/subscription-plans';
 import type { SubscriptionTier } from '@/lib/subscription-plans';
 import {
   Check, Crown, Loader2, Zap, AlertCircle, CheckCircle2, ExternalLink, RefreshCw,
@@ -256,7 +256,7 @@ export default function AbonnementPage() {
             </div>
             <div>
               <p className="font-semibold text-charcoal-900 text-sm flex items-center gap-2">
-                Plan <span className="capitalize">{currentTier === 'free' ? 'Gratuit' : currentTier}</span>
+                Plan <span>{currentTier === 'free' ? 'Gratuit' : (getPlanById(currentTier)?.name ?? currentTier)}</span>
                 {currentTier !== 'free' && isActive && (
                   <span className="px-2 py-0.5 text-xs rounded-full bg-green-100 text-green-700 border border-green-200 font-medium">Actif</span>
                 )}

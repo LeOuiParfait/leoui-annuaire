@@ -11,13 +11,14 @@ import Footer from '@/components/Footer';
 import { Search, MapPin, Star, Heart, Zap, ChevronDown, Grid3X3, List, Tag, ChevronLeft, ChevronRight, Crown, ArrowRight, Gift } from 'lucide-react';
 import { TIER_BADGE } from '@/lib/subscription-plans';
 import type { SubscriptionTier } from '@/lib/subscription-plans';
-import { VENDOR_CATEGORIES, categoryMatchValues } from '@/lib/vendor-categories';
+import { VENDOR_CATEGORIES, categoryMatchValues, RECEPTION_PARENT } from '@/lib/vendor-categories';
 import CategoryPicker from '@/components/CategoryPicker';
 import VendorSearchAutocomplete from '@/components/VendorSearchAutocomplete';
 import { vendorHref } from '@/lib/vendor-slug';
 import CityAutocompleteInput, { LocationSuggestion } from '@/components/CityAutocompleteInput';
 import TitleDecoration from '@/components/market/TitleDecoration';
 import { LISTING_BASE, categoryHref } from '@/lib/vendor-slugs';
+import { RECEPTION_BASE } from '@/lib/seo-geo';
 import { resolveAreaCities } from '@/lib/geo-areas';
 import { compareWithManualRank, rankScopeKey } from '@/lib/vendor-ranking';
 import Pagination from '@/components/ui/Pagination';
@@ -36,6 +37,8 @@ export interface VendorsListingProps {
   initialCategory?: string;
   /** Ville imposée par l'URL (page /prestataires-mariage/[categorie]/[ville]). */
   initialCity?: string;
+  /** Zone officielle imposée par l'URL (page /ville) : filtre par communes du département/de la région. */
+  initialLocation?: LocationSuggestion | null;
   /** Prestataires chargés côté serveur : visibles par les moteurs de recherche, évite un aller-retour réseau. */
   initialVendors?: any[];
   /** Contenu serveur affiché sous la liste (FAQ, maillage interne). */
@@ -68,7 +71,7 @@ const titleWithDecoration = (category: string) => {
   );
 };
 
-function VendorsListingContent({ initialCategory, initialCity, initialVendors, belowContent }: VendorsListingProps) {
+function VendorsListingContent({ initialCategory, initialCity, initialLocation, initialVendors, belowContent }: VendorsListingProps) {
   const searchParams = useSearchParams();
   const catFromUrl = initialCategory || searchParams.get('cat');
   const [selectedCategory, setSelectedCategory] = useState(catFromUrl || 'Tous');
@@ -84,7 +87,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
   const [currentPage, setCurrentPage] = useState(1);
   const [ratingFilter, setRatingFilter] = useState<number | null>(null);
   const [cityFilter, setCityFilter] = useState(initialCity || '');
-  const [selectedLocation, setSelectedLocation] = useState<LocationSuggestion | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<LocationSuggestion | null>(initialLocation ?? null);
   const [areaCities, setAreaCities] = useState<Set<string>>(new Set());
   const [areaLoading, setAreaLoading] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -136,7 +139,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
     const locCode = searchParams.get('locCode') || '';
     if (city) {
       setCityFilter(city);
-    } else if (initialCity) {
+    } else if (initialCity || initialLocation) {
       return;
     }
     if (locType && locCode && locType !== 'city') {
@@ -184,6 +187,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
   VENDOR_CATEGORIES.forEach(c => { categoryMapping[c] = categoryMatchValues(c); });
 
   const scopeKey = rankScopeKey(selectedCategory, cityFilter);
+  const categoryLabel = selectedCategory === RECEPTION_PARENT ? 'Lieux de réception' : selectedCategory;
   const normalizedLocation = (loc: string) => (loc || '').split(',')[0].trim().toLowerCase();
 
   const filteredVendors = allVendors
@@ -272,9 +276,9 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
                   <Link href={LISTING_BASE} className="hover:text-white transition-colors">Prestataires</Link>
                   <span>/</span>
                   {initialCity ? (
-                    <Link href={categoryHref(selectedCategory)} className="hover:text-white transition-colors">{selectedCategory}</Link>
+                    <Link href={selectedCategory === RECEPTION_PARENT ? RECEPTION_BASE : categoryHref(selectedCategory)} className="hover:text-white transition-colors">{categoryLabel}</Link>
                   ) : (
-                    <span className="text-white/90">{selectedCategory}</span>
+                    <span className="text-white/90">{categoryLabel}</span>
                   )}
                   {initialCity && (
                     <>
@@ -296,7 +300,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
                 </>
               ) : (
                 <>
-                  {titleWithDecoration(selectedCategory)}
+                  {titleWithDecoration(categoryLabel)}
                   {initialCity ? ` à ${initialCity}` : ''}
                 </>
               )}
@@ -308,7 +312,7 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
             <div className="flex flex-col sm:flex-row items-stretch bg-white compact-search rounded-2xl sm:rounded-full p-1 shadow-soft-xl max-w-lg">
               <div className="flex items-center flex-[1.4] px-3 border-b sm:border-b-0 sm:border-r border-charcoal-100">
                 <VendorSearchAutocomplete
-                  placeholder={selectedCategory === 'Tous' ? 'Photographe, traiteur...' : selectedCategory + '...'}
+                  placeholder={selectedCategory === 'Tous' ? 'Photographe, traiteur...' : categoryLabel + '...'}
                   value={searchQuery}
                   onValueChange={v => { setSearchQuery(v); setCurrentPage(1); }}
                   dropdownPosition="top"
@@ -346,13 +350,13 @@ function VendorsListingContent({ initialCategory, initialCity, initialVendors, b
       <div className="bg-white border-b border-charcoal-100 sticky top-0 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex items-center gap-2 overflow-x-auto py-3">
-            {['Tous', ...VENDOR_CATEGORIES].map(cat => (
+            {['Tous', 'Lieux de réception', ...VENDOR_CATEGORIES].map(cat => (
               <Link
                 key={cat}
-                href={cat === 'Tous' ? LISTING_BASE : categoryHref(cat)}
+                href={cat === 'Tous' ? LISTING_BASE : cat === 'Lieux de réception' ? RECEPTION_BASE : categoryHref(cat)}
                 scroll={false}
                 className={`px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-all flex-shrink-0 rounded-full ${
-                  selectedCategory === cat
+                  selectedCategory === cat || (cat === 'Lieux de réception' && selectedCategory === RECEPTION_PARENT)
                     ? 'bg-rose-600 text-white'
                     : 'bg-charcoal-50 text-charcoal-700 hover:bg-charcoal-100 border border-charcoal-200'
                 }`}

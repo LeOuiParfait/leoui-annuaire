@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { adminDb } from '@/lib/firebase-admin';
 import { SITE_URL } from '@/lib/seo';
 import { CATEGORY_SLUGS, citiesOf, loadLandingVendors, vendorsForCategory } from '@/lib/seo-landing';
+import { VILLE_BASE, VILLE_SLUGS, RECEPTION_BASE } from '@/lib/seo-geo';
 import { vendorCanonicalPath } from '@/lib/vendor-slug';
 
 export const dynamic = 'force-dynamic';
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic';
 const STATIC: { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' }[] = [
   { path: '/', priority: 1, changeFrequency: 'daily' },
   { path: '/prestataires-mariage', priority: 0.9, changeFrequency: 'weekly' },
+  { path: '/prestataires-mariage/reception', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/occasions-mariage', priority: 0.8, changeFrequency: 'daily' },
   { path: '/occasions-mariage/annonces', priority: 0.8, changeFrequency: 'daily' },
   { path: '/inspiration', priority: 0.7, changeFrequency: 'weekly' },
@@ -63,6 +65,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...STATIC.map((s) => ({ url: `${SITE_URL}${s.path}`, lastModified: now, changeFrequency: s.changeFrequency, priority: s.priority })),
     ...landing,
+    ...VILLE_SLUGS.map((slug) => ({
+      url: `${SITE_URL}${VILLE_BASE}/${slug}`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    })),
+    ...VILLE_SLUGS.map((slug) => ({
+      url: `${SITE_URL}${RECEPTION_BASE}/${slug}`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    })),
     ...vendors
       .filter((d) => { const x = d.data() as any; return x?.name && x?.status !== 'inactive' && (verifiedIds.has(d.id) || x.verified === true || x.verificationStatus === 'validated'); })
       .map((d) => ({

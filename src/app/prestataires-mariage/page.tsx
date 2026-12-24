@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { permanentRedirect } from 'next/navigation';
 import VendorsListing from '@/components/vendors/VendorsListing';
 import SeoExtras from '@/components/seo/SeoExtras';
 import { jsonLd, absoluteUrl, pageMeta } from '@/lib/seo';
 import { loadPublicVendors } from '@/lib/public-vendors';
 import { CATEGORY_SLUGS, LISTING_BASE } from '@/lib/vendor-slugs';
+import { villeHref } from '@/lib/seo-geo';
 import { VENDOR_CATEGORY_GROUPS } from '@/lib/vendor-categories';
 
 export const revalidate = 3600;
@@ -15,7 +17,16 @@ export const metadata: Metadata = pageMeta({
   path: LISTING_BASE,
 });
 
-export default async function PrestatairesPage() {
+export default async function PrestatairesPage({ searchParams }: { searchParams: { city?: string; cat?: string; q?: string } }) {
+  // Anciennes URLs ?city=X → landing SEO /ville/x (canonicalisation)
+  const city = searchParams?.city?.trim();
+  if (city) {
+    const rest = new URLSearchParams();
+    if (searchParams.cat) rest.set('cat', searchParams.cat);
+    if (searchParams.q) rest.set('q', searchParams.q);
+    const qs = rest.toString();
+    permanentRedirect(`${villeHref(city)}${qs ? `?${qs}` : ''}`);
+  }
   let vendors: any[] | undefined;
   try {
     vendors = (await loadPublicVendors()).vendors;

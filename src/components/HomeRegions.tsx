@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { getDocuments } from '@/lib/db';
 
 const REGIONS = [
-  { name: 'Paris',    key: 'paris',     img: 'https://images.pexels.com/photos/338515/pexels-photo-338515.jpeg?auto=compress&cs=tinysrgb&w=500',  terms: ['Paris', 'Île-de-France', 'paris'] },
-  { name: 'Lyon',     key: 'lyon',      img: 'https://images.pexels.com/photos/2901215/pexels-photo-2901215.jpeg?auto=compress&cs=tinysrgb&w=500', terms: ['Lyon', 'Auvergne', 'Rhône'] },
-  { name: 'Provence', key: 'provence',  img: 'https://images.pexels.com/photos/208637/pexels-photo-208637.jpeg?auto=compress&cs=tinysrgb&w=500',  terms: ['Provence', 'Marseille', 'PACA', 'Nice', 'Côte d'] },
-  { name: 'Bordeaux', key: 'bordeaux',  img: 'https://images.pexels.com/photos/1974596/pexels-photo-1974596.jpeg?auto=compress&cs=tinysrgb&w=500', terms: ['Bordeaux', 'Gironde', 'Aquitaine', 'Saint-Émilion'] },
+  { name: 'Paris',    key: 'paris',     href: '/prestataires-mariage/ville/paris',                    img: 'https://images.pexels.com/photos/338515/pexels-photo-338515.jpeg?auto=compress&cs=tinysrgb&w=500',  terms: ['Paris', 'Île-de-France', 'paris'] },
+  { name: 'Lyon',     key: 'lyon',      href: '/prestataires-mariage/ville/lyon',                     img: 'https://images.pexels.com/photos/2901215/pexels-photo-2901215.jpeg?auto=compress&cs=tinysrgb&w=500', terms: ['Lyon', 'Auvergne', 'Rhône'] },
+  { name: 'Provence', key: 'provence',  href: '/prestataires-mariage/ville/provence-alpes-cote-d-azur', img: 'https://images.pexels.com/photos/208637/pexels-photo-208637.jpeg?auto=compress&cs=tinysrgb&w=500',  terms: ['Provence', 'Marseille', 'PACA', 'Nice', 'Côte d'] },
+  { name: 'Bordeaux', key: 'bordeaux',  href: '/prestataires-mariage/ville/bordeaux',                 img: 'https://images.pexels.com/photos/1974596/pexels-photo-1974596.jpeg?auto=compress&cs=tinysrgb&w=500', terms: ['Bordeaux', 'Gironde', 'Aquitaine', 'Saint-Émilion'] },
 ];
 
 export default function HomeRegions() {
@@ -38,7 +38,7 @@ export default function HomeRegions() {
       {REGIONS.map((city) => (
         <Link
           key={city.name}
-          href={`/prestataires-mariage?city=${encodeURIComponent(city.name)}`}
+          href={city.href}
           className="group block relative overflow-hidden"
           style={{ height: 'clamp(180px, 25vw, 280px)' }}
         >

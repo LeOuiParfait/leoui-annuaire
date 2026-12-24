@@ -55,6 +55,9 @@ export const VENDOR_CATEGORIES = [
 
 export type VendorCategory = (typeof VENDOR_CATEGORIES)[number];
 
+/** Catégorie « parente » regroupant tous les lieux de réception (domaine, château, salle…). */
+export const RECEPTION_PARENT = 'Lieu de réception';
+
 // Anciens noms de catégories (liens existants, SEO, favoris) → catégories actuelles.
 export const LEGACY_CATEGORY_MAP: Record<string, string[]> = {
   'Photographes': ['Photo mariage'],
